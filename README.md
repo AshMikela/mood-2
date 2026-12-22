@@ -11,14 +11,16 @@ It's here: **https://ashmikela.github.io/mood-2/**
 - There's no account, no server and no AI. What you write is kept in your browser's storage on the phone.
 - The app can only load its own files. The one exception is the typeface: until its files are part of the app, your browser gets it from Google Fonts once. Nothing you write is sent there.
 - A backup is a text file that you save yourself. You can read it, and the app can read it back.
-- A page can't wake itself up at a set time. For a daily reminder, Settings opens a ready-made event in your Google Calendar, at the time you chose. The event holds that time, your time zone, "How are you?" and the app's address, nothing from your diary.
+- A page can't wake itself up at a set time. For a daily reminder, Settings opens a ready-made event in your Google Calendar, at the time you chose. The event holds that time, your time zone, "How are you?" and the app's address, nothing from your diary. On an iPhone it also points to the Reminders app.
 - If you clear your browser's data, the diary is gone too. Version 1 and this app share one address (`ashmikela.github.io`), so clearing that site's data removes both diaries. Save a backup now and then.
 
-## Put it on your Android phone
+## Put it on your phone
 
 1. Open https://ashmikela.github.io/mood-2/ in Chrome, not inside another app such as a chat.
 2. Tap ⋮ at the top right, then **Add to home screen** or **Install app**. In Samsung Internet, tap ☰, then **Add page to**, then **Home screen**.
 3. Open it from your home screen. It works without internet.
+
+On an iPhone, open the address in Safari, tap ⋯ next to the address, then **Share**, then **Add to Home Screen**, and start from there. Do that first: the app on an iPhone's home screen keeps a diary of its own, apart from the one in the browser, and Safari can delete what a page has kept after a week without a visit ([WebKit](https://webkit.org/tracking-prevention/)). It's been tried in Safari's engine on a Mac, not on a real iPhone yet.
 
 If version 1 is on the same phone and in the same browser, the app offers to copy that diary once. Version 1 keeps its own diary, unchanged.
 

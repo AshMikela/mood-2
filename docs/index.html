@@ -2,9 +2,18 @@
 <html lang="en" data-view="today">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-HWFfL9YmBitG97RNoHPpkO9os6mRhjCfPoyOr3FlmjU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-TG5Rrv9l6jOL5foQN5kbmA7ooj6hEZfDDq8RwQw2I48='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Mood 2</title>
 <meta name="description" content="A diary in one sentence: what you feel, what it’s about, what you did. Everything stays on your phone.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mood 2, a diary in one sentence">
+<meta property="og:description" content="What you feel, what it’s about, what you did. No account, and everything stays on your phone.">
+<meta property="og:url" content="https://ashmikela.github.io/mood-2/">
+<meta property="og:image" content="https://ashmikela.github.io/mood-2/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A soft sphere in two colours, and the question: How are you?">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f3f3f7">
 <meta name="referrer" content="no-referrer">
@@ -12,7 +21,6 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mood 2">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -47,7 +55,7 @@
 @property --tint { syntax: '<color>'; inherits: true; initial-value: #808080; }
 :root { transition: --ink .3s linear, --soft .3s linear, --press .3s linear, --on-press .3s linear, --chip .3s linear, --chip-press .3s linear, --in-room .3s linear, --on-dock .3s linear, --sheet .3s linear, --on-sheet .3s linear, --ground .3s linear, --tint .3s linear; }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--bg); }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--roof, var(--bg)); } /* an iPhone gives its top bar the colour of the page, so this is the colour the day has at the top */
 body { color: var(--ink); font: 430 17px/1.45 var(--sans); overflow-wrap: break-word; font-variation-settings: 'ROND' 30; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; }
 h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; font: inherit; } li { list-style: none; } ul, ol { padding: 0; }
 button, input, textarea { font: inherit; font-variation-settings: inherit; color: inherit; letter-spacing: inherit; }
@@ -55,7 +63,7 @@ a { color: inherit; text-decoration: none; }
 button { border: 0; background: none; padding: 0; text-align: inherit; cursor: pointer; touch-action: manipulation; }
 :focus { outline: none; } :focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; border-radius: 8px; } input:focus-visible, textarea:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--ink); border-radius: 14px; }
 img { display: block; -webkit-user-drag: none; }
-#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--roof, var(--bg)); }
 #app { position: fixed; inset: 0; }
 [hidden] { display: none !important; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1773,7 +1781,7 @@ b { font-weight: 560; }
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)'), night = window.matchMedia('(prefers-color-scheme: dark)'), wide = window.matchMedia('(min-width: 940px), (min-width: 600px) and (max-height: 500px)');
 
   // What to call the thing you're holding.
-  var DEV = /iPad|Tablet|Android(?!.*Mobile)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'tablet' : /Android|iPhone|iPod/i.test(navigator.userAgent) ? 'phone' : 'computer';
+  var DEV = /iPad|Tablet|Android(?!.*Mobile)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'tablet' : /Android|iPhone|iPod/i.test(navigator.userAgent) ? 'phone' : 'computer', BROWSER = /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'Safari' : 'Chrome';
 
   // ---------- Keeping things ----------
   // The diary stays in this browser, on this phone. How it's kept and checked is in store.js.
@@ -1789,7 +1797,7 @@ b { font-weight: 560; }
     if (first && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* it decides for itself */ });
     return true;
   }
-  function why() { return keep.state === 'newer' ? 'There’s a newer version. Close the app and open it again.' : keep.state === 'nostore' ? 'This browser can’t keep a diary. Try Chrome, not in a private tab.' : 'Is this ' + DEV + '’s storage full?'; }
+  function why() { return keep.state === 'newer' ? 'There’s a newer version. Close the app and open it again.' : keep.state === 'nostore' ? 'This browser can’t keep a diary. Try ' + BROWSER + ', not in a private tab.' : 'Is this ' + DEV + '’s storage full?'; }
   function load() { data = D.data = keep.open(); ui.zone = new Date().getTimezoneOffset(); }
   // While this window was asleep, another one may have saved something, or the phone may have travelled.
   function fresh() {
@@ -1858,7 +1866,7 @@ b { font-weight: 560; }
     var dk = root.classList.contains('dark'), W = L.room(look, dk), U, set; look = look.tone || look; U = L.ui(look, dk); set = function (n, c, a) { root.style.setProperty(n, L.css(c, a)); };
     set('--ink', U.ink); set('--soft', U.soft); set('--press', U.press); set('--on-press', U.onPress); set('--sheet', U.sheet); set('--on-sheet', U.onSheet); set('--ground', W.floor);
     set('--chip', U.chip, dk ? 0.09 : 0.62); set('--chip-press', U.chip, dk ? 0.17 : 0.92); set('--in-room', U.chip, dk ? 0.07 : 0.46); set('--on-dock', U.piece, dk ? 0.17 : 1);
-    root.style.setProperty('--tint', hue(look)); $('meta[name=theme-color]').content = hex(W.top);
+    root.style.setProperty('--tint', hue(look)); root.style.setProperty('--roof', hex(W.top)); $('meta[name=theme-color]').content = hex(W.top);
   }
 
   // ---------- Moving between screens ----------
@@ -2462,8 +2470,9 @@ b { font-weight: 560; }
     var face = document.getElementById('face'), here = function () { face.media = 'all'; }; if (face) { if (face.sheet) here(); else face.addEventListener('load', here); }
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (ui.view === 'me') window.dispatchEvent(new Event('resize')); else place(); });
     if (keep.lost) ui.note = (keep.lost === 1 ? 'One entry' : keep.lost + ' entries') + ' couldn’t be read, so ' + (keep.lost === 1 ? 'it isn’t' : 'they aren’t') + ' shown. The original is kept on this ' + DEV + '.';
-    if (keep.state === 'copy') ui.note = 'Your diary couldn’t be read. This is the copy from the last day before. The damaged one is kept too.'; if (keep.state === 'broken') ui.note = 'Your diary couldn’t be read, and there’s no copy of it here. The damaged one is kept. If you have a backup, you can bring it back in Me, under Settings.'; if (keep.state === 'newer') ui.note = 'This diary was saved by a newer version of the app. Close the app and open it again.'; if (keep.state === 'nostore') ui.note = 'This browser can’t keep a diary, so nothing will be saved. Open the app in Chrome, not in a private tab.';
+    if (keep.state === 'copy') ui.note = 'Your diary couldn’t be read. This is the copy from the last day before. The damaged one is kept too.'; if (keep.state === 'broken') ui.note = 'Your diary couldn’t be read, and there’s no copy of it here. The damaged one is kept. If you have a backup, you can bring it back in Me, under Settings.'; if (keep.state === 'newer') ui.note = 'This diary was saved by a newer version of the app. Close the app and open it again.'; if (keep.state === 'nostore') ui.note = 'This browser can’t keep a diary, so nothing will be saved. Open the app in ' + BROWSER + ', not in a private tab.';
     if (keep.state === 'new' || !unpark()) go(keep.state === 'new' ? window.App.first() : 'today'); S.cur = null; S.first(); if (window.App.ready) window.App.ready();
+    document.body.addEventListener('touchstart', function () { /* an iPhone only shows that something is being pressed when the page listens */ }, { passive: true });
   }
   // What setup.js needs: the first page, settings, backup, numbers and the home screen.
   window.App = { ui: ui, keep: keep, V: V, AFTER: AFTER, A: A, D: D, $: $, $$: $$, esc: esc, go: go, bar: bar, BACK: BACK, pic: pic, hero: hero, room: room, lookAt: lookAt, mixLook: mixLook, PEARL: PEARL, panel: panel, shut: shut, toast: toast, swap: swap, one: one, save: save, load: load, now: now, today: today, later: later, hasDraft: function () { return !!draft; }, times: times, dateText: dateText, DAYS: DAYS, MONTHS: MONTHS, DEV: DEV, answer: answer, get data() { return data; }, get stage() { return S; } };
@@ -2475,7 +2484,7 @@ b { font-weight: 560; }
 // Everything around the diary: the first pages, help and numbers, the two questions, settings, backup, the home screen and updates.
 (function () {
   'use strict';
-  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = '1b7840b0';
+  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = '7571bd9f';
   var ua = navigator.userAgent || '', android = /Android/i.test(ua), ios = !android && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)), phone = android || ios, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function none() { /* nothing to do */ }
   function many(n, one, more) { return n + ' ' + (n === 1 ? one : more || one + 's'); }
@@ -2564,8 +2573,8 @@ b { font-weight: 560; }
   }
   A.settings = function () {
     var s = App.data.set, ch = function (k, l) { return '<div class="chips">' + l.map(function (x) { return '<button class="chip" data-do="set" data-k="' + k + '" data-v="' + x[0] + '" aria-pressed="' + (String(s[k]) === String(x[0])) + '">' + x[1] + '</button>'; }).join('') + '</div>'; }, row = function (d, t) { return '<button class="other" data-do="' + d + '">' + t + '</button>'; };
-    App.panel('<h2 class="h2">Settings</h2><div class="set"><div><p>My diary</p>' + (App.data.saved ? '<p class="small">Last backup on ' + K.long(App.data.saved) + '.</p>' : '<p class="small">It’s only on this ' + App.DEV + '. A backup is a text file you can also read yourself.</p>') + '<div class="stack rows">' + row('backup', 'Save a backup') + row('restore', 'Bring a backup back') + row('bringold', 'Bring in my version 1 diary') + (['about', 'did'].some(function (k) { return App.data.mine[k].some(function (x) { return !x.off; }); }) ? row('mywords', 'My own words') : '') + '</div></div>' +
-      '<div><p><label for="rtime">Remind me every day at</label></p><div class="at"><input type="time" id="rtime" value="18:00" required><a class="chip" id="radd" target="_blank" rel="noopener" href="' + esc(when(18, 0)) + '">Add to my calendar</a></div><p class="small">Google Calendar does the reminding. It’s 30 minutes early unless you set the notification there to ' + (phone ? '“At time of event”' : '0 minutes') + ' before you save. You can add more than one.</p></div>' +
+    App.panel('<h2 class="h2">Settings</h2><div class="set"><div><p>My diary</p>' + (App.data.saved ? '<p class="small">Last backup on ' + K.long(App.data.saved) + '.</p>' : '<p class="small">It’s only on this ' + App.DEV + '. A backup is a text file you can also read yourself.</p>') + '<div class="stack rows">' + row('backup', 'Save a backup') + row('restore', 'Bring a backup back') + (old() ? row('bringold', 'Bring in my version 1 diary') : '') + (['about', 'did'].some(function (k) { return App.data.mine[k].some(function (x) { return !x.off; }); }) ? row('mywords', 'My own words') : '') + '</div></div>' +
+      '<div>' + (ios ? '<p>Remind me every day</p><p class="small" style="margin:4px 0 12px">The Reminders app on your ' + App.DEV + ' does this well: add “How are you?”, choose a time, and let it repeat every day.</p><p class="small"><label for="rtime">Or with Google Calendar, every day at</label></p>' : '<p><label for="rtime">Remind me every day at</label></p>') + '<div class="at"><input type="time" id="rtime" value="18:00" required><a class="chip" id="radd" target="_blank" rel="noopener" href="' + esc(when(18, 0)) + '">Add to my calendar</a></div><p class="small">' + (ios ? '' : 'Google Calendar does the reminding. ') + 'It’s 30 minutes early unless you set the notification there to ' + (phone ? '“At time of event”' : '0 minutes') + ' before you save. You can add more than one.</p></div>' +
       '<div><p>Light</p>' + ch('look', [['auto', 'Dark in the evening'], ['phone', 'Like my ' + App.DEV], ['light', 'Always light'], ['dark', 'Always dark']]) + '</div>' +
       '<div><p>Look back at the day from</p>' + ch('evening', [[17, '17:00'], [18, '18:00'], [20, '20:00'], [30, 'Never']]) + '</div><div><p>My week ends on</p>' + ch('week', [[5, 'Friday'], [6, 'Saturday'], [0, 'Sunday'], [9, 'Never']]) + '</div>' +
       '<div><p>Good to know</p>' + ch('know', [[1, 'On'], [0, 'Off']]) + '<p class="small" style="margin-top:9px">A short note from research after you save how you feel. Three a day at most.</p></div>' +
@@ -2605,16 +2614,19 @@ b { font-weight: 560; }
   A.bringold = function () { var v1 = old(); if (v1) offer('Bring in version 1?', v1, 'Version 1 keeps its own diary, unchanged. If you’ve done this before, only new check-ins are added.', 'Bring it in'); else sorry('No version 1 diary here', 'This browser doesn’t have one. Open this page in the browser where you use version 1, and try again there.'); };
 
   // ---------- Delete everything ----------
-  A.wipe = function () { App.panel('<h2 class="h2">Delete everything?</h2><p style="margin:8px 0">All your moments, sentences and plans on this ' + App.DEV + ' are deleted. That can’t be undone.</p><p class="small" style="margin-bottom:18px">Backups you saved stay where they are. Version 1 isn’t touched.</p><div class="stack"><button class="main" data-do="shut">Keep my diary</button><button class="other" data-do="backup">Save a backup first</button><button class="other" data-do="wipesure">Delete everything</button></div>'); };
+  A.wipe = function () { App.panel('<h2 class="h2">Delete everything?</h2><p style="margin:8px 0">All your moments, sentences and plans on this ' + App.DEV + ' are deleted. That can’t be undone.</p><p class="small" style="margin-bottom:18px">Backups you saved stay where they are.' + (old() ? ' Version 1 isn’t touched.' : '') + '</p><div class="stack"><button class="main" data-do="shut">Keep my diary</button><button class="other" data-do="backup">Save a backup first</button><button class="other" data-do="wipesure">Delete everything</button></div>'); };
   A.wipesure = function () { var n = App.data.moments.length; App.panel('<h2 class="h2">Are you sure?</h2><p style="margin:8px 0 18px">' + (n ? D.cap(many(n, 'moment')) + ' will be gone for good.' : 'Everything will be gone for good.') + '</p><div class="stack"><button class="main" data-do="shut">Keep my diary</button><button class="other" data-do="wipeall">Yes, delete everything</button></div>'); };
   A.wipeall = function () { App.shut(); App.keep.wipe(); App.load(); ['fresh', 'note', 'before', 'word', 'gone', 'said', 'eve', 'eveList', 'last', 'unsaved', 'kept', 'seen', 'know', 'tip'].forEach(function (k) { ui[k] = null; }); App.go('welcome'); App.toast('Everything is deleted.'); };
 
   // ---------- The home screen ----------
-  // Chrome, Samsung Internet and Edge can add it with one tap. The others get directions. A window inside another app can't do it at all, so that one leads to Chrome.
-  var test = (location.search.match(/[?&]install=([a-z]+)/) || [])[1], ask = null, waited = false, here = location.href.split('#')[0].replace(/[?&]install=[a-z]+/, '').replace(/\?$/, ''), LATER = 'mood-2-later';
-  var kind = test || (/; wv\)|FBAN|FBAV|FB_IAB|Instagram|Line\/|Telegram|Snapchat|musical_ly|Bytedance|MicroMessenger|GSA\/|Twitter/i.test(ua) ? 'inapp' : /SamsungBrowser/i.test(ua) ? 'samsung' : /Firefox|FxiOS/i.test(ua) ? 'firefox' : /EdgA|EdgiOS/i.test(ua) ? 'edge' : /OPR\/|OPT\//i.test(ua) ? 'opera' : ios && !/CriOS/i.test(ua) ? 'safari' : 'chrome');
-  var HOW = { chrome: 'Tap <b>⋮</b> at the top right, then <b>Add to home screen</b> or <b>Install app</b>.', samsung: 'Tap <b>☰</b> at the bottom right, then <b>Add page to</b>, then <b>Home screen</b>.', firefox: 'Tap <b>⋮</b>, then <b>Add app to Home screen</b>.', edge: 'Tap <b>⋯</b> at the bottom, then <b>Add to phone</b>.', opera: 'Tap <b>⋮</b>, then <b>Add to</b>, then <b>Home screen</b>.', safari: 'Tap <b>Share</b>, then <b>Add to Home Screen</b>.' };
-  var chrome = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+  // Chrome, Samsung Internet and Edge can add it with one tap. The others get directions. A window inside another app can't do it at all, so that one leads to the real browser.
+  // On an iPhone the app on the home screen keeps a diary of its own, apart from the browser's, and a browser there can clear a page nobody opened for a week. So it's said before anyone starts.
+  var test = (location.search.match(/[?&]install=([a-z]+)/) || [])[1], ask = null, here = location.href.split('#')[0].replace(/[?&]install=[a-z]+/, '').replace(/\?$/, ''), LATER = 'mood-2-later';
+  var kind = test || (/; wv\)|FBAN|FBAV|FB_IAB|Instagram|Line\/|Telegram|Snapchat|musical_ly|Bytedance|MicroMessenger|GSA\/|Twitter/i.test(ua) || (ios && !/Safari\//.test(ua)) ? 'inapp' : ios ? 'iphone' : /SamsungBrowser/i.test(ua) ? 'samsung' : /Firefox/i.test(ua) ? 'firefox' : /EdgA/i.test(ua) ? 'edge' : /OPR\//i.test(ua) ? 'opera' : 'chrome');
+  var HOW = { chrome: 'Tap <b>⋮</b> at the top right, then <b>Add to home screen</b> or <b>Install app</b>.', samsung: 'Tap <b>☰</b> at the bottom right, then <b>Add page to</b>, then <b>Home screen</b>.', firefox: 'Tap <b>⋮</b>, then <b>Add app to Home screen</b>.', edge: 'Tap <b>⋯</b> at the bottom, then <b>Add to phone</b>.', opera: 'Tap <b>⋮</b>, then <b>Add to</b>, then <b>Home screen</b>.' };
+  // Since version 26, Share is behind the three dots in Safari on an iPhone. Other browsers have it in their menu.
+  var STEPS = [/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo/i.test(ua) ? 'Open the browser’s menu and tap <b>Share</b>.' : +(/Version\/(\d+)/.exec(ua) || [0, 99])[1] < 26 || /iPad|Macintosh/.test(ua) ? 'Tap <b>Share</b>.' : 'Tap <b>⋯</b> next to the address, then <b>Share</b>.', 'Scroll down and tap <b>Add to Home Screen</b>.', 'Open it from there, and start.'];
+  var waited = /^(iphone|inapp)$/.test(kind), chrome = 'intent://' + here.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
   function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
   function put(k) { try { sessionStorage.setItem(LATER, k); } catch (e) { none(); } } function got() { try { return sessionStorage.getItem(LATER); } catch (e) { return null; } }
   App.first = function () { return (phone || test) && !standalone() && !got() ? 'install' : 'welcome'; };
@@ -2623,7 +2635,11 @@ b { font-weight: 560; }
     if (ui.added) { t = 'It’s on your home screen'; x = 'Open it from there from now on. What you save here comes with it.'; b = '<button class="other" data-do="notinstall">Stay here for now</button>'; }
     else if (ask) b = '<button class="main" data-do="addhome">Add to home screen</button>';
     else if (kind === 'inapp' && !ios) { t = 'Open this in Chrome first'; x = 'This window belongs to another app. What you write here wouldn’t be in your own app later.'; b = '<a class="main" href="' + esc(chrome) + '">Open in Chrome</a><button class="other" data-do="copylink">Copy the link</button>'; }
-    else if (kind === 'inapp') { t = 'Open this in Safari first'; x = 'This window belongs to another app. Use its menu to open the page in Safari. Then tap Share, and Add to Home Screen.'; b = '<button class="other" data-do="copylink">Copy the link</button>'; }
+    else if (kind === 'inapp') { t = 'Open this in Safari first'; x = 'This window belongs to another app. What you write here wouldn’t be in your own app later. Use its menu to open the page in Safari.'; b = '<button class="other" data-do="copylink">Copy the link</button>'; }
+    else if (kind === 'iphone') {
+      var mine = ui.kept || App.keep.state === 'ok';
+      return '<h1 class="h">' + t + '</h1><ol class="steps" style="margin:14px 0">' + STEPS.map(function (s) { return '<li><span>' + s + '</span></li>'; }).join('') + '</ol><p class="small" style="padding-bottom:' + (mine ? 0 : 14) + 'px">' + (mine ? 'The app there starts with an empty diary of its own. To take this one along, save a backup first. Then choose “Bring a backup back” in the app’s settings.' : 'What you write here in the browser doesn’t come along, and your ' + App.DEV + ' can delete it after a week without a visit.') + '</p>' + (mine ? '<div class="stack" style="margin-top:14px"><button class="other" data-do="backup">Save a backup first</button></div>' : '');
+    }
     else if (waited) { x = HOW[kind] || HOW.chrome; if (android && kind === 'chrome') b = '<a class="other" href="' + esc(chrome) + '">No ⋮ menu? Open in Chrome</a>'; }
     return '<h1 class="h">' + t + '</h1><p style="margin:10px 0 20px">' + x + (waited && !ask && !ui.added && !/^inapp/.test(kind) ? ' Then it opens like an app, also without internet.' : '') + '</p><div class="stack">' + b + '</div><p class="small" id="copied" role="status" style="margin-top:12px"></p>';
   }
@@ -2632,7 +2648,7 @@ b { font-weight: 560; }
   AFTER.install = function () { var l = App.mixLook(SHOW[0]); App.hero(l); App.room(l); if (!waited) setTimeout(function () { waited = true; if (!ask && !ui.added) rehow(); }, 1200); };
   A.install = function () { App.shut(); App.go('install'); }; A.notinstall = function () { put('1'); App.go(App.keep.state === 'new' ? 'welcome' : 'today', { keepBack: true }); };
   A.addhome = function () { var p = ask; if (!p) return; ask = null; p.prompt(); (p.userChoice || Promise.resolve({})).then(function (c) { waited = true; if (c && c.outcome === 'accepted') ui.added = true; rehow(); }); };
-  A.copylink = function () { var n = $('#copied'), ok = function () { n.textContent = 'Copied. Open Chrome, paste it into the address bar, and go.'; }, no = function () { n.textContent = here; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(here).then(ok, no); else no(); };
+  A.copylink = function () { var n = $('#copied'), ok = function () { n.textContent = 'Copied. Open ' + (ios ? 'Safari' : 'Chrome') + ', paste it into the address bar, and go.'; }, no = function () { n.textContent = here; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(here).then(ok, no); else no(); };
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; rehow(); });
   window.addEventListener('appinstalled', function () { ask = null; ui.added = true; rehow(); });
 

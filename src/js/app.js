@@ -9,7 +9,7 @@
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)'), night = window.matchMedia('(prefers-color-scheme: dark)'), wide = window.matchMedia('(min-width: 940px), (min-width: 600px) and (max-height: 500px)');
 
   // What to call the thing you're holding.
-  var DEV = /iPad|Tablet|Android(?!.*Mobile)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'tablet' : /Android|iPhone|iPod/i.test(navigator.userAgent) ? 'phone' : 'computer';
+  var DEV = /iPad|Tablet|Android(?!.*Mobile)/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'tablet' : /Android|iPhone|iPod/i.test(navigator.userAgent) ? 'phone' : 'computer', BROWSER = /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'Safari' : 'Chrome';
 
   // ---------- Keeping things ----------
   // The diary stays in this browser, on this phone. How it's kept and checked is in store.js.
@@ -25,7 +25,7 @@
     if (first && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* it decides for itself */ });
     return true;
   }
-  function why() { return keep.state === 'newer' ? 'There’s a newer version. Close the app and open it again.' : keep.state === 'nostore' ? 'This browser can’t keep a diary. Try Chrome, not in a private tab.' : 'Is this ' + DEV + '’s storage full?'; }
+  function why() { return keep.state === 'newer' ? 'There’s a newer version. Close the app and open it again.' : keep.state === 'nostore' ? 'This browser can’t keep a diary. Try ' + BROWSER + ', not in a private tab.' : 'Is this ' + DEV + '’s storage full?'; }
   function load() { data = D.data = keep.open(); ui.zone = new Date().getTimezoneOffset(); }
   // While this window was asleep, another one may have saved something, or the phone may have travelled.
   function fresh() {
@@ -94,7 +94,7 @@
     var dk = root.classList.contains('dark'), W = L.room(look, dk), U, set; look = look.tone || look; U = L.ui(look, dk); set = function (n, c, a) { root.style.setProperty(n, L.css(c, a)); };
     set('--ink', U.ink); set('--soft', U.soft); set('--press', U.press); set('--on-press', U.onPress); set('--sheet', U.sheet); set('--on-sheet', U.onSheet); set('--ground', W.floor);
     set('--chip', U.chip, dk ? 0.09 : 0.62); set('--chip-press', U.chip, dk ? 0.17 : 0.92); set('--in-room', U.chip, dk ? 0.07 : 0.46); set('--on-dock', U.piece, dk ? 0.17 : 1);
-    root.style.setProperty('--tint', hue(look)); $('meta[name=theme-color]').content = hex(W.top);
+    root.style.setProperty('--tint', hue(look)); root.style.setProperty('--roof', hex(W.top)); $('meta[name=theme-color]').content = hex(W.top);
   }
 
   // ---------- Moving between screens ----------
@@ -698,8 +698,9 @@
     var face = document.getElementById('face'), here = function () { face.media = 'all'; }; if (face) { if (face.sheet) here(); else face.addEventListener('load', here); }
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (ui.view === 'me') window.dispatchEvent(new Event('resize')); else place(); });
     if (keep.lost) ui.note = (keep.lost === 1 ? 'One entry' : keep.lost + ' entries') + ' couldn’t be read, so ' + (keep.lost === 1 ? 'it isn’t' : 'they aren’t') + ' shown. The original is kept on this ' + DEV + '.';
-    if (keep.state === 'copy') ui.note = 'Your diary couldn’t be read. This is the copy from the last day before. The damaged one is kept too.'; if (keep.state === 'broken') ui.note = 'Your diary couldn’t be read, and there’s no copy of it here. The damaged one is kept. If you have a backup, you can bring it back in Me, under Settings.'; if (keep.state === 'newer') ui.note = 'This diary was saved by a newer version of the app. Close the app and open it again.'; if (keep.state === 'nostore') ui.note = 'This browser can’t keep a diary, so nothing will be saved. Open the app in Chrome, not in a private tab.';
+    if (keep.state === 'copy') ui.note = 'Your diary couldn’t be read. This is the copy from the last day before. The damaged one is kept too.'; if (keep.state === 'broken') ui.note = 'Your diary couldn’t be read, and there’s no copy of it here. The damaged one is kept. If you have a backup, you can bring it back in Me, under Settings.'; if (keep.state === 'newer') ui.note = 'This diary was saved by a newer version of the app. Close the app and open it again.'; if (keep.state === 'nostore') ui.note = 'This browser can’t keep a diary, so nothing will be saved. Open the app in ' + BROWSER + ', not in a private tab.';
     if (keep.state === 'new' || !unpark()) go(keep.state === 'new' ? window.App.first() : 'today'); S.cur = null; S.first(); if (window.App.ready) window.App.ready();
+    document.body.addEventListener('touchstart', function () { /* an iPhone only shows that something is being pressed when the page listens */ }, { passive: true });
   }
   // What setup.js needs: the first page, settings, backup, numbers and the home screen.
   window.App = { ui: ui, keep: keep, V: V, AFTER: AFTER, A: A, D: D, $: $, $$: $$, esc: esc, go: go, bar: bar, BACK: BACK, pic: pic, hero: hero, room: room, lookAt: lookAt, mixLook: mixLook, PEARL: PEARL, panel: panel, shut: shut, toast: toast, swap: swap, one: one, save: save, load: load, now: now, today: today, later: later, hasDraft: function () { return !!draft; }, times: times, dateText: dateText, DAYS: DAYS, MONTHS: MONTHS, DEV: DEV, answer: answer, get data() { return data; }, get stage() { return S; } };

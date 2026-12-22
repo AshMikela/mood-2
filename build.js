@@ -25,4 +25,6 @@ page = page.replace('%POLICY%', ["default-src 'none'", 'script-src ' + hashes.jo
 
 fs.mkdirSync(O, { recursive: true }); var put = function (f, t) { fs.writeFileSync(path.join(O, f), t); };
 put('index.html', page); put('sw.js', sw); put('manifest.webmanifest', man); put('.nojekyll', ''); icons.forEach(function (f) { fs.copyFileSync(path.join(S, 'icons', f), path.join(O, f)); }); own.forEach(function (f) { fs.copyFileSync(path.join(S, 'fonts', f), path.join(O, f)); });
+// The picture a chat shows when someone sends the link. The app itself never loads it.
+fs.copyFileSync(path.join(S, 'share.jpg'), path.join(O, 'share.jpg'));
 console.log('version ' + version + ', page ' + Math.round(Buffer.byteLength(page) / 1024) + ' KB, with internet ' + Math.round(require('zlib').gzipSync(page).length / 1024) + ' KB to load' + (own.length ? ', own typeface' : ', typeface from Google'));
