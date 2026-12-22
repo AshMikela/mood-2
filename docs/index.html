@@ -2,7 +2,7 @@
 <html lang="en" data-view="today">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-9gr68yQCSBXzjdQ5UVuFX9hj9XDnbRqjo1i6CraQO4U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-V83K6Lks894pc4QwL3KBjO/wIeYHfVzm5uGQ2Vvx1Kc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Mood 2</title>
 <meta name="description" content="A diary in one sentence: what you feel, what it’s about, what you did. Everything stays on your phone.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -111,10 +111,11 @@ input[type=text], input[type=tel], input[type=time], textarea { width: 100%; min
 #nav > * { grid-row: 1; } #nav > :nth-child(2) { grid-column: 1; } #nav > :nth-child(3) { grid-column: 2; } #nav > :nth-child(4) { grid-column: 3; }
 /* Both pages share one bar, and the one you're on lies on a lighter piece that moves over. */
 /* The bar opens around the plus. */
-.dock { grid-column: 1 / -1; height: var(--dock-h); border-radius: 19px; background: var(--dock); position: relative; --hole: radial-gradient(circle, transparent calc(var(--ball) / 2 + 5px), #000 calc(var(--ball) / 2 + 5.7px)); -webkit-mask: var(--hole); mask: var(--hole); }
-.dock i { position: absolute; inset: 4px auto 4px 4px; width: calc(50% - var(--mid) / 2 - 4px); border-radius: 15px; background: var(--on-dock); box-shadow: 0 1px 3px rgb(40 34 60 / .16), 0 4px 10px -6px rgb(40 34 60 / .3); transition: transform .42s var(--ease); } [data-view=me] .dock i { transform: translateX(calc(100% + var(--mid))); }
-#nav .tab { height: var(--dock-h); text-align: center; font-size: 16px; font-weight: 460; color: var(--soft); position: relative; transition: color .2s; } #nav .tab[aria-current=page] { color: var(--ink); font-weight: 600; } #nav .tab:focus-visible { outline-offset: -5px; border-radius: 20px; }
-#nav .dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--tint); margin: 3px 0 0 4px; }
+/* Two even shapes with the plus between them, so each word stands in the middle of its own, selected or not. The light piece slides from one to the other. */
+.dock { grid-column: 1 / -1; height: var(--dock-h); position: relative; isolation: isolate; } .dock::before, .dock::after { content: ''; position: absolute; top: 0; bottom: 0; width: calc(50% - var(--mid) / 2); border-radius: 19px; background: var(--dock); } .dock::before { left: 0; } .dock::after { right: 0; }
+.dock i { position: absolute; z-index: 1; inset: 4px auto 4px 4px; width: calc(50% - var(--mid) / 2 - 8px); border-radius: 15px; background: var(--on-dock); box-shadow: 0 1px 3px rgb(40 34 60 / .16), 0 4px 10px -6px rgb(40 34 60 / .3); transition: transform .42s var(--ease); } [data-view=me] .dock i { transform: translateX(calc(100% + var(--mid) + 8px)); }
+#nav .tab { height: var(--dock-h); padding-top: 2px; text-align: center; font-size: 16px; font-weight: 460; color: var(--soft); position: relative; transition: color .2s; } #nav .tab[aria-current=page] { color: var(--ink); font-weight: 600; } #nav .tab:focus-visible { outline-offset: -5px; border-radius: 20px; }
+#nav .dot { position: absolute; right: 16px; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--tint); opacity: 0; transition: opacity .3s; } #nav .new .dot { opacity: 1; } /* in the corner of the shape, so the word stays exactly in the middle */
 .plus { position: relative; width: var(--ball); height: var(--ball); margin: auto; border-radius: 50%; display: grid; place-items: center; transition: transform .3s var(--ease); } .plus:active { transform: scale(.95); } .plus:focus-visible { border-radius: 50%; }
 /* As flat as the bar, in the day's own colours. It becomes the ball when you press it. */
 .disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background-color: var(--press); transition: opacity .2s, background-color .85s; } .plus:is(.lit, .dim) .disc { background-color: transparent; } .disc img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; will-change: transform; animation: in .85s linear both; } .disc img.gone { animation: out .85s linear both; }
@@ -251,9 +252,9 @@ b { font-weight: 560; }
   <div id="views"><noscript><p style="padding:40px 24px">This diary needs JavaScript, because it runs entirely on your phone.</p></noscript></div>
   <nav id="nav" class="off" aria-label="Main">
     <span class="dock" aria-hidden="true"><i></i></span>
-    <button class="tab" data-do="today">Today</button>
+    <button class="tab" data-do="today"><span>Today</span></button>
     <button class="plus" data-do="plus" aria-label="Add a moment"><span class="disc" aria-hidden="true"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.6v12.8M3.6 10h12.8"/></svg></button>
-    <button class="tab" data-do="me">Me</button>
+    <button class="tab" data-do="me"><span>Me<i class="dot"></i></span><span class="vh"></span></button>
   </nav>
 </div>
 <div id="toast" role="status"></div>
@@ -345,16 +346,35 @@ b { font-weight: 560; }
   }
   // Yellow gets green when it's dark. Its dark shades are brown.
   function deep(h) { return h > 58 && h < 130 ? 58 + (h - 58) * 0.2 : h; }
+  // Two feelings far apart meet by way of rose, violet and blue and get a little paler there, the same as inside the balls. So they never meet in grey or in green.
+  function turn(h) { h = (h % 360 + 360) % 360; return h > 130 ? h - 360 : h; }
+  function between(a, b, k) {
+    var x = (1 - k) * a.c + 1e-6, y = k * b.c + 1e-6, far = Math.max(0, Math.min(1, (Math.abs(turn(a.h) - turn(b.h)) - 74) / 52));
+    return { h: (turn(a.h) * x + turn(b.h) * y) / (x + y), c: (a.c + (b.c - a.c) * k) * (1 - 1.2 * far * k * (1 - k)) };
+  }
+  // The wall and the floor. A day with several feelings runs from top to bottom: look.sky = [{ at: 0 to 1, look }, ...], the first feeling at the top, the latest at the bottom.
+  // tops, walls and floors hold the colours at nine heights. With one feeling all nine are the same.
+  var N = 9;
   function room(L, dark) {
-    var q = shade(L), h = q.h, c = q.c, own = Math.min(1, c / 0.012), felt = Math.max(0, Math.min(1, (c - 0.007) / 0.008));
-    var way = function (h) { var a = lab(1, 1, 300), b = lab(1, 1, h); return [a[1] * (1 - own) + b[1] * own, a[2] * (1 - own) + b[2] * own]; }, R = { lights: [], felt: felt, ink: way(deep(h)), hue: way(h) };
+    var one = L.tone || L, R = plain(shade(one), dark, 0), y, i, s = L.sky && L.sky.map(function (p) { return { at: p.at, q: shade(p.look) }; }); R.tops = []; R.walls = []; R.floors = []; R.many = 0;
+    if (s) s.forEach(function (a) { s.forEach(function (b) { var p = lab(0, a.q.c, a.q.h), q = lab(0, b.q.c, b.q.h); R.many = Math.max(R.many, Math.min(1, Math.hypot(p[1] - q[1], p[2] - q[2]) / 0.016)); }); });
+    for (y = 0; y < N; y++) {
+      var r = R; if (s) { var v = y / (N - 1); for (i = 1; i < s.length - 1 && s[i].at < v; i++); var a = s[i - 1], b = s[i], k = Math.max(0, Math.min(1, (v - a.at) / Math.max(b.at - a.at, 1e-6))); r = plain(between(a.q, b.q, k * k * (3 - 2 * k)), dark, R.many); }
+      R.tops.push(r.top); R.walls.push(r.wall); R.floors.push(r.floor);
+    }
+    if (s) { R.top = R.tops[0]; R.wall = R.walls[(N - 1) / 2]; R.floor = R.floors[N - 1]; } return R;
+  }
+  // many = 1: the colour is as strong at the top as at the bottom, because up there it's a feeling of its own.
+  function plain(q, dark, many) {
+    var h = q.h, c = q.c, own = Math.min(1, c / 0.012), felt = Math.max(0, Math.min(1, (c - 0.007) / 0.008));
+    var way = function (h) { var a = lab(1, 1, 300), b = lab(1, 1, h); return [a[1] * (1 - own) + b[1] * own, a[2] * (1 - own) + b[2] * own]; }, R = { felt: felt, ink: way(deep(h)), hue: way(h) };
     if (dark) {
       var D = c * (1.05 + 1.55 * felt), mx = function (l, k) { var b = lab(1, 0.012, 300), f = lab(1, D, deep(h)); return [l, b[1] * (1 - k) + f[1] * k, b[2] * (1 - k) + f[2] * k]; };
-      R.top = mx(0.175, 0.5); R.wall = mx(0.205, 0.6); R.floor = mx(0.240, 0.7); return R;
+      R.top = mx(0.175 + 0.017 * many, 0.5 + 0.42 * many); R.wall = mx(0.205 + 0.007 * many, 0.6 + 0.36 * many); R.floor = mx(0.240, 0.7 + 0.16 * many); return R;
     }
     var sun = Math.max(0, Math.cos((h - 88) * RAD)) * Math.min(1, c / 0.014), base = lab(1, 0.0085, 296), rose = Math.max(0, Math.cos((h - 8) * RAD)), E = c * (1 + (0.78 - 0.16 * rose) * felt); // pink looks stronger than it is, so it gets a little less
     var li = function (l, k) { var f = lab(1, E, h), q = (0.45 + 0.55 * k) * (1 - own); return [l, base[1] * q + f[1] * k, base[2] * q + f[2] * k]; };
-    R.top = li(0.966 + 0.006 * sun, 0.45); R.wall = li(0.944 + 0.016 * sun, 0.72 + 0.1 * sun); R.floor = li(0.893 + 0.034 * sun, 1 + 0.12 * sun); return R;
+    R.top = li(0.966 - 0.008 * many + 0.006 * sun, 0.45 + 0.38 * many); R.wall = li(0.944 + 0.016 * sun, Math.min(1, 0.72 + 0.1 * sun + 0.18 * many)); R.floor = li(0.893 + 0.034 * sun, 1 + 0.12 * sun); return R;
   }
   // Words, buttons and sheets: shades of the same colour, always equally light or dark, so they stay easy to read in every room.
   function ui(L, dark) {
@@ -406,20 +426,23 @@ b { font-weight: 560; }
     'vec3 dither(vec2 p){ return vec3(hash(p)-hash(p+71.3))/255.; }'
   ].join('\n');
 
+  // The light around a ball has the colour of the side it comes from: twelve colours, once round the rim.
+  var RIM = 'uniform vec3 uRim[12]; vec3 rim(vec2 g){ float a=(atan(g.y,g.x+1e-5)/6.28318531+1.)*12.; int i=int(a); return mix(uRim[i%12],uRim[(i+1)%12],smoothstep(0.,1.,fract(a))); }';
+
   // ---------- The room ----------
   var ROOM_V = HEAD + 'in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }';
   var ROOM_F = HEAD + [
-    'out vec4 o; uniform vec2 uRes; uniform float uFloor, uSoft, uDark;',
-    'uniform vec3 uTop, uWall, uLow; uniform vec4 uLit[4]; uniform vec4 uAt[4]; uniform vec4 uGlow; uniform vec3 uGlowC;', RGB,
+    'out vec4 o; uniform vec2 uRes; uniform float uFloor, uSoft, uDark, uT;',
+    'uniform vec3 uTop[9], uWall[9], uLow[9]; uniform vec4 uGlow;', RIM, RGB,
     'void main(){',
     '  vec2 p=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y), q=p/uRes;',
     '  float y=p.y/uRes.y, f=smoothstep(uFloor-uSoft, uFloor+uSoft*1.4, y);',
-    '  vec3 c=mix(uTop,uWall,smoothstep(0.,uFloor,y));',
-    '  c=mix(c,uLow,f*.62+.38*smoothstep(uFloor,1.05,y)*f);',
-    '  float ar=uRes.x/uRes.y;',
-    '  for(int i=0;i<4;i++){ vec2 d=(q-uAt[i].xy)*vec2(1.,1.25)/vec2(.80,.62); float g=exp(-dot(d,d)*2.1)*uLit[i].w; c=mix(c,uLit[i].xyz,g*mix(.9,.34,uDark)); }',
+    // the day from top to bottom. Where one feeling turns into the next, the edge drifts slowly, like the colours in the ball
+    '  float s=clamp(y+.050*(q.x-.5)+.026*sin(q.x*2.6+uT*.13)+.016*sin(q.x*4.9-uT*.09),0.,1.)*8.; int i=int(min(s,7.)); float k=s-float(i);',
+    '  vec3 c=mix(mix(uTop[i],uTop[i+1],k),mix(uWall[i],uWall[i+1],k),smoothstep(0.,uFloor,y));',
+    '  c=mix(c,mix(uLow[i],uLow[i+1],k),f*.62+.38*smoothstep(uFloor,1.05,y)*f);',
     // light that the ball throws on the wall behind it
-    '  vec2 g=(p-uGlow.xy)/max(uGlow.z,1.); float gl=exp(-dot(g,g)*.9)*uGlow.w; c=mix(c,uGlowC,gl);',
+    '  vec2 g=(p-uGlow.xy)/max(uGlow.z,1.); float gl=exp(-dot(g,g)*.9)*uGlow.w; c=mix(c,vec3(.97-.46*uDark,rim(g).yz*(.4+.6*uDark)),gl);',
     '  o=vec4(rgb(c)+dither(gl_FragCoord.xy),1.);',
     '}'
   ].join('\n');
@@ -430,8 +453,8 @@ b { font-weight: 560; }
     return HEAD + (small ? '#define SMALL\n' : '') + [
       'in vec2 v; out vec4 o; uniform vec4 uPos;',
       'uniform float uT, uSeed, uDark, uAlpha, uRoll, uMix, uGlowA, uPearl;',
-      'uniform vec4 uC[24], uD[24], uM[8]; uniform ivec2 uN; uniform vec2 uTense, uEnergy; uniform vec3 uMean, uRoom, uSq; uniform vec2 uLean;',
-      'uniform vec4 uDrop; uniform vec3 uDropC[3]; uniform float uFlat;', RGB,
+      'uniform vec4 uC[24], uD[24], uM[8]; uniform ivec2 uN; uniform vec2 uTense, uEnergy; uniform vec3 uRoom, uSq; uniform vec2 uLean;',
+      'uniform vec4 uDrop; uniform vec3 uDropC[3]; uniform float uFlat;', RIM, RGB,
       // Colours stay light, strength and hue until the end. Two of them are blended around the circle, by way of rose, violet and blue, so they never meet in the grey middle.
       'float turn(float h){ return h>2.27?h-6.28319:h; }',
       'vec3 lch(vec3 c){ return vec3(c.x,length(c.yz),turn(atan(c.z,c.y))); }',
@@ -471,7 +494,7 @@ b { font-weight: 560; }
       '  if(rr<0.) rr=clamp(1.+d/R,0.,1.); float body=1.-smoothstep(-aa,aa,d);',
       '  vec4 outc=vec4(0.);',
       '#ifndef SMALL',
-      '  if(uGlowA>0.){ float gl=uGlowA*(.05+.15*energy)*exp(-max(d,0.)*(4.6-1.2*energy))*smoothstep(1.95,1.25,length(v)); outc=vec4(rgb(vec3(min(uMean.x+.06,.9),uMean.yz*1.1))*gl,gl); }',
+      '  if(uGlowA>0.){ float gl=uGlowA*(.05+.15*energy)*exp(-max(d,0.)*(4.6-1.2*energy))*smoothstep(1.95,1.25,length(v)); vec3 e=rim(v); outc=vec4(rgb(vec3(min(e.x+.06,.9),e.yz*1.1))*gl,gl); }',
       '#endif',
       '  if(body>0.){',
       '    float q0=min(rr,.9995), z=sqrt(1.-q0*q0), f=1.-z; vec2 q=g*q0; vec3 n=vec3(q,z);',
@@ -541,10 +564,8 @@ b { font-weight: 560; }
     var gl = this.gl; gl.viewport(0, 0, this.W, this.H); this.dark = st.dark; this.roomLab = st.room.wall; this.t = st.t;
     var P = this.room, u = P.u, R = st.room; gl.useProgram(P.p);
     gl.uniform2f(u.uRes, this.W, this.H); gl.uniform1f(u.uFloor, st.floor / this.h); gl.uniform1f(u.uSoft, st.soft || 0.09); gl.uniform1f(u.uDark, st.dark);
-    gl.uniform3fv(u.uTop, R.top); gl.uniform3fv(u.uWall, R.wall); gl.uniform3fv(u.uLow, R.floor);
-    var L = new Float32Array(16), A = new Float32Array(16); (R.lights || []).forEach(function (l, i) { L.set([l.lab[0], l.lab[1], l.lab[2], l.w], i * 4); A.set([l.at[0], l.at[1], 0, 0], i * 4); });
-    gl.uniform4fv(u.uLit, L); gl.uniform4fv(u.uAt, A);
-    var g = st.glow || { x: 0, y: 0, r: 1, a: 0, lab: [0, 0, 0] }, k = this.dpr; gl.uniform4f(u.uGlow, g.x * k, g.y * k, g.r * k, g.a); gl.uniform3fv(u.uGlowC, g.lab);
+    gl.uniform3fv(u.uTop, R.tops); gl.uniform3fv(u.uWall, R.walls); gl.uniform3fv(u.uLow, R.floors); gl.uniform1f(u.uT, st.t);
+    var g = st.glow || { x: 0, y: 0, r: 1, a: 0 }, k = this.dpr; gl.uniform4f(u.uGlow, g.x * k, g.y * k, g.r * k, g.a); if (g.a > 0) gl.uniform3fv(u.uRim, this.rim(g.ball));
     gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.BLEND);
     this.big.look = this.small.look = null; this.now = P;
   };
@@ -564,6 +585,22 @@ b { font-weight: 560; }
     gl.uniform2f(u.uRes, this.W, this.H); gl.uniform4f(u.uPos, x * k, (y + r * 0.22) * k, r * k, 1.9); gl.uniform4f(u.uS, 1.15, 1.15, (this.dark ? 0.42 : 0.30) * a, 0);
     gl.uniform3f(u.uCol, mean[0] * (this.dark ? 0.22 : 0.62), mean[1] * 0.9, mean[2] * 0.9); gl.uniform3f(u.uLitC, 0, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
+  // The colours round the rim of a ball right now: the same sum as inside() above, so the light turns with the ball. y points down, as on the screen.
+  Painter.prototype.rim = function (b) {
+    var out = this.rims || (this.rims = new Float32Array(36)), sd = b.seed || 0, T = (b.still ? 0 : this.t) + sd * 7.3, X = Math.exp, turn = function (h) { return h > 2.27 ? h - 6.28319 : h; }, B = b.mix > 0 && b.to ? b.to : null;
+    var side = function (L, x, y) {
+      var a = T * (0.10 + 0.16 * L.tense) + sd + (b.roll || 0), c = Math.cos(a), s = Math.sin(a), q = [c * x + s * y, c * y - s * x, 0.31], w = [0.31, 0.27, -0.23], p = q.map(function (v, i) { return v + 0.22 * Math.sin(2.1 * q[(i + 1) % 3] + T * w[i] + sd); }), l = Math.hypot(p[0], p[1], p[2]), dot = function (A, i) { return (p[0] * A[i] + p[1] * A[i + 1] + p[2] * A[i + 2]) / l; }, W = 0, r = [0, 0, 0], hh = 0;
+      for (var m = 0; m < L.n; m++) { var t = [0, 0, 0], n = 0; for (var j = 0; j < 3; j++) { var i = (m * 3 + j) * 4, e = X(3.1 * dot(L.D, i)); n += e; t[0] += e * L.C[i]; t[1] += e * L.C[i + 1]; t[2] += e * L.C[i + 2]; } var g = L.M[m * 4 + 3] * X(4.2 * dot(L.M, m * 4)), h = turn(Math.atan2(t[2], t[1])); W += g; r[0] += g * t[0] / n; r[1] += g * Math.hypot(t[1], t[2]) / n; r[2] += g * h; hh += g * h * h; }
+      r = r.map(function (v) { return v / W; }); var far = Math.max(0, Math.min(1, (Math.sqrt(Math.max(0, hh / W - r[2] * r[2])) - 1.3) / 0.9)); r[1] *= 1 - 0.45 * far; return r;
+    };
+    for (var i = 0, all = []; i < 12; i++) {
+      var x = Math.cos(i * Math.PI / 6), y = Math.sin(i * Math.PI / 6), a = side(b.look, x, y); if (B) { var c = side(B, x, y), k = b.mix, u = (1 - k) * a[1] + 1e-5, v = k * c[1] + 1e-5; a = [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, (a[2] * u + c[2] * v) / (u + v)]; }
+      all.push(a);
+    }
+    // A wall is lit by half the ball at once, so one colour goes over into the next without an edge.
+    for (i = 0; i < 12; i++) { var s = [0, 0, 0], n = 0, nc = 0; for (var j = 0; j < 12; j++) { var g = Math.pow(0.5 + 0.5 * Math.cos((i - j) * Math.PI / 6), 2), e = g * (all[j][1] + 1e-5); n += g; nc += e; s[0] += g * all[j][0]; s[1] += g * all[j][1]; s[2] += e * all[j][2]; } out[i * 3] = s[0] / n; out[i * 3 + 1] = s[1] / n * Math.cos(s[2] / nc); out[i * 3 + 2] = s[1] / n * Math.sin(s[2] / nc); }
+    return out;
+  };
   // b: {x, y, r, look, to, mix, seed, roll, alpha, squash:[dx,dy,s], lean:[x,y], drop:{x,y,r,k,look}, still}
   Painter.prototype.ball = function (b, small) {
     var gl = this.gl, k = this.dpr, P = small ? this.small : this.big, u = this.use(P), A = b.look, B = b.mix > 0 && b.to ? b.to : null, dr = b.drop;
@@ -581,7 +618,7 @@ b { font-weight: 560; }
     gl.uniform1f(u.uRoll, b.roll || 0); gl.uniform1f(u.uAlpha, b.alpha == null ? 1 : b.alpha); gl.uniform1f(u.uPearl, B ? A.pearl + (B.pearl - A.pearl) * mx : A.pearl); gl.uniform3f(u.uSq, sq[0], sq[1], sq[2]);
     if (small) gl.uniform1f(u.uFlat, b.flat || 0); else {
       gl.uniform1f(u.uMix, mx); gl.uniform2f(u.uLean, ln[0], ln[1]); gl.uniform1f(u.uGlowA, this.dark * (1 - A.pearl * 0.6));
-      var m = A.mean, m2 = B ? B.mean : m; gl.uniform3f(u.uMean, m[0] + (m2[0] - m[0]) * mx, m[1] + (m2[1] - m[1]) * mx, m[2] + (m2[2] - m[2]) * mx);
+      if (this.dark > 0) gl.uniform3fv(u.uRim, this.rim(b));
       gl.uniform4f(u.uDrop, dr ? dr.x : 0, dr ? dr.y : 0, dr ? dr.r : 0, dr ? dr.k : 1);
       if (dr) { var c = dr.look.C; gl.uniform3fv(u.uDropC, [c[0], c[1], c[2], c[4], c[5], c[6], c[8], c[9], c[10]]); }
     }
@@ -594,7 +631,8 @@ b { font-weight: 560; }
   FlatPainter.prototype.size = Painter.prototype.size;
   FlatPainter.prototype.begin = function (st) {
     var x = this.x, R = st.room, g = x.createLinearGradient(0, 0, 0, this.h), f = Math.max(0.05, Math.min(0.94, st.floor / this.h)); this.t = st.t; this.dark = st.dark;
-    x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.addColorStop(0, css(R.top)); g.addColorStop(Math.max(0, f - 0.09), css(R.wall)); g.addColorStop(Math.min(1, f + 0.12), css(R.floor)); g.addColorStop(1, css(R.floor)); x.fillStyle = g; x.fillRect(0, 0, this.w, this.h);
+    var sm = function (a, b, v) { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, mix = function (a, b, k) { return a.map(function (v, j) { return v + (b[j] - v) * k; }); };
+    x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); for (var i = 0; i <= 24; i++) { var y = i / 24, j = Math.min(7, Math.floor(y * 8)), k = y * 8 - j, w = function (a) { return mix(a.slice(j * 3, j * 3 + 3), a.slice(j * 3 + 3, j * 3 + 6), k); }, d = sm(f - 0.09, f + 0.12, y); g.addColorStop(y, css(mix(mix(w(R.tops), w(R.walls), sm(0, f, y)), w(R.floors), d * 0.62 + 0.38 * sm(f, 1.05, y) * d))); } x.fillStyle = g; x.fillRect(0, 0, this.w, this.h);
   };
   var shade = function (x, cx, cy, rx, ry, c, a) { x.save(); x.translate(cx, cy); x.scale(1, ry / rx); var g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, css(c, a)); g.addColorStop(0.5, css(c, a * 0.42)); g.addColorStop(1, css(c, 0)); x.fillStyle = g; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore(); };
   FlatPainter.prototype.floorShade = function (x, floor, r, mean, up, a) { var w = 1 + Math.min(up, 5) * 0.16; shade(this.x, x, floor, r * 1.5 * w, r * 0.36 * w, [mean[0] * 0.5, mean[1] * 0.6, mean[2] * 0.6], 0.42 * a / (1 + up * 0.55)); };
@@ -708,22 +746,18 @@ b { font-weight: 560; }
     this.w = w; this.h = h; if (this.ok) this.P.size(w, h, d); this.wake();
   };
   Stage.prototype.wake = function (n) { this.need = Math.max(this.need, n || 40); if (!this.on) { this.on = true; this.last = 0; requestAnimationFrame(this.frame.bind(this)); } };
-  Stage.prototype.setRoom = function (look, now) { this.roomLook = look.tone || look; this.goal = null; if (now) this.cur = null; this.wake(); };
+  Stage.prototype.setRoom = function (look, now) { this.roomLook = look; this.goal = null; if (now) this.cur = null; this.wake(); };
   Stage.prototype.setDark = function (d, now) { this.dark.to(d ? 1 : 0); if (now) this.dark.set(d ? 1 : 0); this.goal = null; this.wake(); };
   // The room eases from one light to the next.
   Stage.prototype.roomStep = function (dt) {
     var self = this;
     if (!this.goal) {
-      var mk = function (d) { var r = L.room(self.roomLook, d); while (r.lights.length < 4) r.lights.push({ lab: r.wall, w: 0, at: [[0.06, 0.10], [0.98, 0.36], [0.05, 0.80], [0.95, 0.98]][r.lights.length] }); return r; };
+      var mk = function (d) { var r = L.room(self.roomLook, d); return [].concat.apply([], r.tops.concat(r.walls, r.floors)); };
       this.goal = [mk(0), mk(1)];
     }
-    var d = this.dark.v, mixV = function (a, b) { return a.map(function (x, i) { return x + (b[i] - x) * d; }); }, A = this.goal[0], B = this.goal[1];
-    var g = { top: mixV(A.top, B.top), wall: mixV(A.wall, B.wall), floor: mixV(A.floor, B.floor), lights: A.lights.map(function (l, i) { return { lab: mixV(l.lab, B.lights[i].lab), w: l.w, at: l.at }; }) };
-    if (!this.cur) { this.cur = g; return false; }
-    var k = 1 - Math.exp(-dt * 5.5), off = 0, ez = function (a, b) { for (var i = 0; i < 3; i++) { off = Math.max(off, Math.abs(b[i] - a[i])); a[i] += (b[i] - a[i]) * k; } };
-    ez(this.cur.top, g.top); ez(this.cur.wall, g.wall); ez(this.cur.floor, g.floor);
-    this.cur.lights.forEach(function (l, i) { ez(l.lab, g.lights[i].lab); off = Math.max(off, Math.abs(g.lights[i].w - l.w) * 0.2); l.w += (g.lights[i].w - l.w) * k; });
-    return off > 0.0012;
+    var d = this.dark.v, A = this.goal[0], B = this.goal[1], c = this.cur, k = c ? 1 - Math.exp(-dt * 5.5) : 1, off = 0, v = c ? c.all : A.slice(), i;
+    for (i = 0; i < v.length; i++) { var g = A[i] + (B[i] - A[i]) * d; if (c) off = Math.max(off, Math.abs(g - v[i])); v[i] = c ? v[i] + (g - v[i]) * k : g; }
+    this.cur = { all: v, tops: v.slice(0, 27), walls: v.slice(27, 54), floors: v.slice(54), wall: v.slice(39, 42) }; return off > 0.0012;
   };
   // The first picture is drawn at once, also in a window nobody is looking at yet. So the page never starts black.
   Stage.prototype.first = function () { if (this.t || !this.ok) return; this.roomStep(0.016); if (document.hidden) [this.day, this.now].forEach(function (b) { b.step(0, true); }); this.draw(); };
@@ -766,15 +800,17 @@ b { font-weight: 560; }
       if (dist < R * 0.12 || j.t > 2.2) { d.drop = null; m.a.set(0); m.r.set(0); m.hide = false; this.join = null; if (!j.turn) { d.become(j.look, 0.8); this.setRoom(j.look); } if (j.done) j.done(); }
     }
   };
+  function turning(b) { return { look: b.look, to: b.next, mix: b.next ? b.mix * b.mix * (3 - 2 * b.mix) : 0, seed: b.seed }; }
   Stage.prototype.draw = function () {
-    if (!this.ok) return;
+    if (!this.ok) return; if (!this.cur) this.roomStep(0);
     var P = this.P, self = this, d = this.dark.v, f = this.floor.v, D = this.day, N = this.now, lead = N.a.v > 0.3 && N.r.v > 30 && !this.join ? N : D;
-    var mean = lead.next ? lead.look.mean.map(function (v, i) { return v + (lead.next.mean[i] - v) * lead.mix; }) : lead.look.mean, ga = clamp(lead.a.v, 0, 1) * (lead.look.pearl && !lead.next ? 0.3 : 1);
-    P.begin({ t: this.t, dark: d, room: this.cur || L.room(this.roomLook, d > 0.5), floor: f, soft: 0.085, glow: { x: lead.x.v, y: lead.y.v, r: Math.max(lead.r.v * 2.1, 1), a: ga * (0.08 + 0.17 * d), lab: [0.97 - 0.46 * d, mean[1] * (0.4 + 0.6 * d), mean[2] * (0.4 + 0.6 * d)] } });
+    var ga = clamp(lead.a.v, 0, 1) * (lead.look.pearl && !lead.next ? 0.3 : 1);
+    P.begin({ t: this.t, dark: d, room: this.cur, floor: f, soft: 0.085, glow: { x: lead.x.v, y: lead.y.v, r: Math.max(lead.r.v * 2.1, 1), a: ga * (0.08 + 0.17 * d), ball: turning(lead) } });
     if (this.fa.v > 0.01) { this.field.alpha = clamp(this.fa.v, 0, 1); this.field.draw(P); }
     var show = function (b) {
       var a = clamp(b.a.v, 0, 1), r = b.r.v; if (a < 0.01 || r < 0.6 || b.hide) return;
       var br = self.still || !b.breathe ? 1 : 1 + 0.007 * Math.sin(self.t * 0.9 + b.seed), y = b.y.v, mm = b.next ? b.look.mean.map(function (v, i) { return v + (b.next.mean[i] - v) * b.mix; }) : b.look.mean;
+      if (b.shade > 0 && P.rim && !b.look.pearl) { var low = P.rim(turning(b)); mm = [mm[0], low[10], low[11]]; } // the shadow is lit by the underside
       if (b.shade > 0) P.floorShade(b.x.v, (b.f.v || f) + 2, r, mm, Math.max(0, ((b.f.v || f) - y - r) / r), a * b.shade);
       P.ball({ x: b.x.v, y: y, r: r * br, look: b.look, to: b.next, mix: b.next ? b.mix * b.mix * (3 - 2 * b.mix) : 0, seed: b.seed, alpha: a, squash: [b.dir[0], b.dir[1], clamp(b.sq.v, -0.16, 0.2)], lean: b.lean, drop: b.drop }, false);
     };
@@ -1801,12 +1837,17 @@ b { font-weight: 560; }
   function mixLook(ms) {
     if (!ms.length) return PEARL; if (ms.length === 1) return lookOf(ms[0]);
     var pts = ms.map(function (m) { return [Math.round(m.p), Math.round(m.e), D.wordOf(m.word).tense]; }), k = 'd' + pts.join('|');
-    if (!LK[k]) { LK[k] = L.look(pts, true); LK[k].id = ++lid; LK[k].key = k; LK[k].tone = lead(ms); } return LK[k];
+    if (!LK[k]) { LK[k] = L.look(pts, true); LK[k].id = ++lid; LK[k].key = k; LK[k].sky = sky(ms); LK[k].tone = LK[k].sky ? LK[k].sky[LK[k].sky.length - 1].look : lookOf(ms[ms.length - 1]); } return LK[k];
   }
-  // A day can have many colours. The screens and the plus take on one of them: the feeling that was there most. On a single day the latest moment counts twice, over several days every moment counts the same.
-  function lead(ms) {
-    var n = {}, last = {}, best = null, end = ms[ms.length - 1], one = !end.at || D.of(ms[0]) === D.of(end); ms.forEach(function (m, i) { var k = D.fam(m); n[k] = (n[k] || 0) + (one && m === end ? 2 : 1); last[k] = i; });
-    Object.keys(n).forEach(function (k) { if (best === null || n[k] > n[best] || (n[k] === n[best] && last[k] > last[best])) best = k; }); return lookOf(ms[last[best]]);
+  // The background runs through the day: the first feeling at the top, the latest at the bottom, each with about as much room as it had. Three at most: the first, the latest and the longest between them.
+  // Over several days it's the two that came up most, the first of them at the bottom. Words, buttons and the plus take on the colour at the bottom, because that's where they are.
+  function sky(ms) {
+    var end = ms[ms.length - 1], run = [], n = 0, put = function (l, r) { var z = l[l.length - 1]; if (z && z.k === r.k) { z.n += r.n; z.m = r.m; } else l.push(r); return l; };
+    if (!end.at || D.of(ms[0]) === D.of(end)) ms.forEach(function (m) { put(run, { k: D.fam(m), n: 1, m: m }); });
+    else { var c = {}; ms.forEach(function (m, i) { var k = D.fam(m), r = c[k] || (c[k] = { k: k, n: 0 }); r.n++; r.m = m; r.i = i; }); run = Object.keys(c).map(function (k) { return c[k]; }).sort(function (a, b) { return b.n - a.n || b.i - a.i; }).slice(0, 2).reverse(); }
+    while (run.length > 3) { var x = 1; for (var i = 2; i < run.length - 1; i++) if (run[i].n < run[x].n) x = i; run.splice(x, 1); run = run.reduce(put, []); }
+    if (run.length < 2) return null; run.forEach(function (r) { n += r.n; }); var w = run.map(function (r) { return Math.max(0.24, r.n / n); }), all = w.reduce(function (a, b) { return a + b; }), y = 0, out = [{ at: 0, look: lookOf(run[0].m) }];
+    run.forEach(function (r, i) { var h = w[i] / all; out.push({ at: y + h / 2, look: lookOf(r.m) }); y += h; }); out.push({ at: 1, look: lookOf(run[run.length - 1].m) }); return out;
   }
   function groupLook(f) { var w = C.FEEL.filter(function (x) { return x[4] === f; })[0]; return lookAt(w[1], w[2], w[3]); }
   function seed(id) { var h = 7; String(id).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 9973; }); return h / 9973 * 5 + 0.3; }
@@ -1817,10 +1858,10 @@ b { font-weight: 560; }
   function hex(lab) { var c = L.toRgb(lab); return '#' + c.map(function (v) { return ('0' + Math.round(clamp(v, 0, 255)).toString(16)).slice(-2); }).join(''); }
   // Words and buttons are dark shades of the room's own colour, always equally dark, so they stay easy to read.
   function tint(look) {
-    look = look.tone || look; var dk = root.classList.contains('dark'), U = L.ui(look, dk), set = function (n, c, a) { root.style.setProperty(n, L.css(c, a)); };
-    set('--ink', U.ink); set('--soft', U.soft); set('--press', U.press); set('--on-press', U.onPress); set('--sheet', U.sheet); set('--on-sheet', U.onSheet); set('--ground', U.room.floor);
+    var dk = root.classList.contains('dark'), W = L.room(look, dk), U, set; look = look.tone || look; U = L.ui(look, dk); set = function (n, c, a) { root.style.setProperty(n, L.css(c, a)); };
+    set('--ink', U.ink); set('--soft', U.soft); set('--press', U.press); set('--on-press', U.onPress); set('--sheet', U.sheet); set('--on-sheet', U.onSheet); set('--ground', W.floor);
     set('--chip', U.chip, dk ? 0.09 : 0.62); set('--chip-press', U.chip, dk ? 0.17 : 0.92); set('--in-room', U.chip, dk ? 0.07 : 0.46); set('--on-dock', U.piece, dk ? 0.17 : 1);
-    root.style.setProperty('--tint', hue(look)); $('meta[name=theme-color]').content = hex(U.room.top);
+    root.style.setProperty('--tint', hue(look)); $('meta[name=theme-color]').content = hex(W.top);
   }
 
   // ---------- Moving between screens ----------
@@ -1840,7 +1881,7 @@ b { font-weight: 560; }
   // The phone's own Back button does what Back, Cancel or Close does on the screen.
   function leave() { var x = $('.view:not(.out) .bar .link'); if (ui.view === 'me' || ui.view === 'safe') A.today(); else if (ui.view !== 'today' && ui.view !== 'welcome' && x && A[x.dataset.do]) A[x.dataset.do](x); }
   function guard() { if (ui.guard || !ui.live || ((ui.view === 'today' || ui.view === 'welcome') && !$('#panel').open)) return; try { history.pushState({ mood: 1 }, ''); ui.guard = true; } catch (e) { /* then the phone's Back leaves the page */ } }
-  function dot() { var b = $('#nav .tab[data-do=me]'), q = ui.view !== 'me' && !ui.seen && (D.question(data, now()) || D.still(data, now())); b.innerHTML = 'Me' + (q ? '<i class="dot"></i><span class="vh">, something new</span>' : ''); }
+  function dot() { var b = $('#nav .tab[data-do=me]'), q = ui.view !== 'me' && !ui.seen && (D.question(data, now()) || D.still(data, now())); b.classList.toggle('new', !!q); $('.vh', b).textContent = q ? ', something new' : ''; }
   function swap(sel, inner) { var el = $('#views .view:not(.out) ' + sel); if (!el) return; el.innerHTML = '<div class="swap">' + inner + '</div>'; setTimeout(place, 0); }
   function tell(t) { $('#tell').textContent = ''; setTimeout(function () { $('#tell').textContent = t; }, 60); }
   function buzz(n) { try { if (navigator.vibrate && !calm.matches) navigator.vibrate(n || 8); } catch (e) { /* not every phone can */ } }
@@ -2437,7 +2478,7 @@ b { font-weight: 560; }
 // Everything around the diary: the first pages, help and numbers, the two questions, settings, backup, the home screen and updates.
 (function () {
   'use strict';
-  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = '33b249bc';
+  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = '63fe5f6f';
   var ua = navigator.userAgent || '', android = /Android/i.test(ua), ios = !android && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)), phone = android || ios, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function none() { /* nothing to do */ }
   function many(n, one, more) { return n + ' ' + (n === 1 ? one : more || one + 's'); }

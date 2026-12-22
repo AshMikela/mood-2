@@ -44,22 +44,18 @@
     this.w = w; this.h = h; if (this.ok) this.P.size(w, h, d); this.wake();
   };
   Stage.prototype.wake = function (n) { this.need = Math.max(this.need, n || 40); if (!this.on) { this.on = true; this.last = 0; requestAnimationFrame(this.frame.bind(this)); } };
-  Stage.prototype.setRoom = function (look, now) { this.roomLook = look.tone || look; this.goal = null; if (now) this.cur = null; this.wake(); };
+  Stage.prototype.setRoom = function (look, now) { this.roomLook = look; this.goal = null; if (now) this.cur = null; this.wake(); };
   Stage.prototype.setDark = function (d, now) { this.dark.to(d ? 1 : 0); if (now) this.dark.set(d ? 1 : 0); this.goal = null; this.wake(); };
   // The room eases from one light to the next.
   Stage.prototype.roomStep = function (dt) {
     var self = this;
     if (!this.goal) {
-      var mk = function (d) { var r = L.room(self.roomLook, d); while (r.lights.length < 4) r.lights.push({ lab: r.wall, w: 0, at: [[0.06, 0.10], [0.98, 0.36], [0.05, 0.80], [0.95, 0.98]][r.lights.length] }); return r; };
+      var mk = function (d) { var r = L.room(self.roomLook, d); return [].concat.apply([], r.tops.concat(r.walls, r.floors)); };
       this.goal = [mk(0), mk(1)];
     }
-    var d = this.dark.v, mixV = function (a, b) { return a.map(function (x, i) { return x + (b[i] - x) * d; }); }, A = this.goal[0], B = this.goal[1];
-    var g = { top: mixV(A.top, B.top), wall: mixV(A.wall, B.wall), floor: mixV(A.floor, B.floor), lights: A.lights.map(function (l, i) { return { lab: mixV(l.lab, B.lights[i].lab), w: l.w, at: l.at }; }) };
-    if (!this.cur) { this.cur = g; return false; }
-    var k = 1 - Math.exp(-dt * 5.5), off = 0, ez = function (a, b) { for (var i = 0; i < 3; i++) { off = Math.max(off, Math.abs(b[i] - a[i])); a[i] += (b[i] - a[i]) * k; } };
-    ez(this.cur.top, g.top); ez(this.cur.wall, g.wall); ez(this.cur.floor, g.floor);
-    this.cur.lights.forEach(function (l, i) { ez(l.lab, g.lights[i].lab); off = Math.max(off, Math.abs(g.lights[i].w - l.w) * 0.2); l.w += (g.lights[i].w - l.w) * k; });
-    return off > 0.0012;
+    var d = this.dark.v, A = this.goal[0], B = this.goal[1], c = this.cur, k = c ? 1 - Math.exp(-dt * 5.5) : 1, off = 0, v = c ? c.all : A.slice(), i;
+    for (i = 0; i < v.length; i++) { var g = A[i] + (B[i] - A[i]) * d; if (c) off = Math.max(off, Math.abs(g - v[i])); v[i] = c ? v[i] + (g - v[i]) * k : g; }
+    this.cur = { all: v, tops: v.slice(0, 27), walls: v.slice(27, 54), floors: v.slice(54), wall: v.slice(39, 42) }; return off > 0.0012;
   };
   // The first picture is drawn at once, also in a window nobody is looking at yet. So the page never starts black.
   Stage.prototype.first = function () { if (this.t || !this.ok) return; this.roomStep(0.016); if (document.hidden) [this.day, this.now].forEach(function (b) { b.step(0, true); }); this.draw(); };
@@ -102,15 +98,17 @@
       if (dist < R * 0.12 || j.t > 2.2) { d.drop = null; m.a.set(0); m.r.set(0); m.hide = false; this.join = null; if (!j.turn) { d.become(j.look, 0.8); this.setRoom(j.look); } if (j.done) j.done(); }
     }
   };
+  function turning(b) { return { look: b.look, to: b.next, mix: b.next ? b.mix * b.mix * (3 - 2 * b.mix) : 0, seed: b.seed }; }
   Stage.prototype.draw = function () {
-    if (!this.ok) return;
+    if (!this.ok) return; if (!this.cur) this.roomStep(0);
     var P = this.P, self = this, d = this.dark.v, f = this.floor.v, D = this.day, N = this.now, lead = N.a.v > 0.3 && N.r.v > 30 && !this.join ? N : D;
-    var mean = lead.next ? lead.look.mean.map(function (v, i) { return v + (lead.next.mean[i] - v) * lead.mix; }) : lead.look.mean, ga = clamp(lead.a.v, 0, 1) * (lead.look.pearl && !lead.next ? 0.3 : 1);
-    P.begin({ t: this.t, dark: d, room: this.cur || L.room(this.roomLook, d > 0.5), floor: f, soft: 0.085, glow: { x: lead.x.v, y: lead.y.v, r: Math.max(lead.r.v * 2.1, 1), a: ga * (0.08 + 0.17 * d), lab: [0.97 - 0.46 * d, mean[1] * (0.4 + 0.6 * d), mean[2] * (0.4 + 0.6 * d)] } });
+    var ga = clamp(lead.a.v, 0, 1) * (lead.look.pearl && !lead.next ? 0.3 : 1);
+    P.begin({ t: this.t, dark: d, room: this.cur, floor: f, soft: 0.085, glow: { x: lead.x.v, y: lead.y.v, r: Math.max(lead.r.v * 2.1, 1), a: ga * (0.08 + 0.17 * d), ball: turning(lead) } });
     if (this.fa.v > 0.01) { this.field.alpha = clamp(this.fa.v, 0, 1); this.field.draw(P); }
     var show = function (b) {
       var a = clamp(b.a.v, 0, 1), r = b.r.v; if (a < 0.01 || r < 0.6 || b.hide) return;
       var br = self.still || !b.breathe ? 1 : 1 + 0.007 * Math.sin(self.t * 0.9 + b.seed), y = b.y.v, mm = b.next ? b.look.mean.map(function (v, i) { return v + (b.next.mean[i] - v) * b.mix; }) : b.look.mean;
+      if (b.shade > 0 && P.rim && !b.look.pearl) { var low = P.rim(turning(b)); mm = [mm[0], low[10], low[11]]; } // the shadow is lit by the underside
       if (b.shade > 0) P.floorShade(b.x.v, (b.f.v || f) + 2, r, mm, Math.max(0, ((b.f.v || f) - y - r) / r), a * b.shade);
       P.ball({ x: b.x.v, y: y, r: r * br, look: b.look, to: b.next, mix: b.next ? b.mix * b.mix * (3 - 2 * b.mix) : 0, seed: b.seed, alpha: a, squash: [b.dir[0], b.dir[1], clamp(b.sq.v, -0.16, 0.2)], lean: b.lean, drop: b.drop }, false);
     };

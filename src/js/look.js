@@ -83,16 +83,35 @@
   }
   // Yellow gets green when it's dark. Its dark shades are brown.
   function deep(h) { return h > 58 && h < 130 ? 58 + (h - 58) * 0.2 : h; }
+  // Two feelings far apart meet by way of rose, violet and blue and get a little paler there, the same as inside the balls. So they never meet in grey or in green.
+  function turn(h) { h = (h % 360 + 360) % 360; return h > 130 ? h - 360 : h; }
+  function between(a, b, k) {
+    var x = (1 - k) * a.c + 1e-6, y = k * b.c + 1e-6, far = Math.max(0, Math.min(1, (Math.abs(turn(a.h) - turn(b.h)) - 74) / 52));
+    return { h: (turn(a.h) * x + turn(b.h) * y) / (x + y), c: (a.c + (b.c - a.c) * k) * (1 - 1.2 * far * k * (1 - k)) };
+  }
+  // The wall and the floor. A day with several feelings runs from top to bottom: look.sky = [{ at: 0 to 1, look }, ...], the first feeling at the top, the latest at the bottom.
+  // tops, walls and floors hold the colours at nine heights. With one feeling all nine are the same.
+  var N = 9;
   function room(L, dark) {
-    var q = shade(L), h = q.h, c = q.c, own = Math.min(1, c / 0.012), felt = Math.max(0, Math.min(1, (c - 0.007) / 0.008));
-    var way = function (h) { var a = lab(1, 1, 300), b = lab(1, 1, h); return [a[1] * (1 - own) + b[1] * own, a[2] * (1 - own) + b[2] * own]; }, R = { lights: [], felt: felt, ink: way(deep(h)), hue: way(h) };
+    var one = L.tone || L, R = plain(shade(one), dark, 0), y, i, s = L.sky && L.sky.map(function (p) { return { at: p.at, q: shade(p.look) }; }); R.tops = []; R.walls = []; R.floors = []; R.many = 0;
+    if (s) s.forEach(function (a) { s.forEach(function (b) { var p = lab(0, a.q.c, a.q.h), q = lab(0, b.q.c, b.q.h); R.many = Math.max(R.many, Math.min(1, Math.hypot(p[1] - q[1], p[2] - q[2]) / 0.016)); }); });
+    for (y = 0; y < N; y++) {
+      var r = R; if (s) { var v = y / (N - 1); for (i = 1; i < s.length - 1 && s[i].at < v; i++); var a = s[i - 1], b = s[i], k = Math.max(0, Math.min(1, (v - a.at) / Math.max(b.at - a.at, 1e-6))); r = plain(between(a.q, b.q, k * k * (3 - 2 * k)), dark, R.many); }
+      R.tops.push(r.top); R.walls.push(r.wall); R.floors.push(r.floor);
+    }
+    if (s) { R.top = R.tops[0]; R.wall = R.walls[(N - 1) / 2]; R.floor = R.floors[N - 1]; } return R;
+  }
+  // many = 1: the colour is as strong at the top as at the bottom, because up there it's a feeling of its own.
+  function plain(q, dark, many) {
+    var h = q.h, c = q.c, own = Math.min(1, c / 0.012), felt = Math.max(0, Math.min(1, (c - 0.007) / 0.008));
+    var way = function (h) { var a = lab(1, 1, 300), b = lab(1, 1, h); return [a[1] * (1 - own) + b[1] * own, a[2] * (1 - own) + b[2] * own]; }, R = { felt: felt, ink: way(deep(h)), hue: way(h) };
     if (dark) {
       var D = c * (1.05 + 1.55 * felt), mx = function (l, k) { var b = lab(1, 0.012, 300), f = lab(1, D, deep(h)); return [l, b[1] * (1 - k) + f[1] * k, b[2] * (1 - k) + f[2] * k]; };
-      R.top = mx(0.175, 0.5); R.wall = mx(0.205, 0.6); R.floor = mx(0.240, 0.7); return R;
+      R.top = mx(0.175 + 0.017 * many, 0.5 + 0.42 * many); R.wall = mx(0.205 + 0.007 * many, 0.6 + 0.36 * many); R.floor = mx(0.240, 0.7 + 0.16 * many); return R;
     }
     var sun = Math.max(0, Math.cos((h - 88) * RAD)) * Math.min(1, c / 0.014), base = lab(1, 0.0085, 296), rose = Math.max(0, Math.cos((h - 8) * RAD)), E = c * (1 + (0.78 - 0.16 * rose) * felt); // pink looks stronger than it is, so it gets a little less
     var li = function (l, k) { var f = lab(1, E, h), q = (0.45 + 0.55 * k) * (1 - own); return [l, base[1] * q + f[1] * k, base[2] * q + f[2] * k]; };
-    R.top = li(0.966 + 0.006 * sun, 0.45); R.wall = li(0.944 + 0.016 * sun, 0.72 + 0.1 * sun); R.floor = li(0.893 + 0.034 * sun, 1 + 0.12 * sun); return R;
+    R.top = li(0.966 - 0.008 * many + 0.006 * sun, 0.45 + 0.38 * many); R.wall = li(0.944 + 0.016 * sun, Math.min(1, 0.72 + 0.1 * sun + 0.18 * many)); R.floor = li(0.893 + 0.034 * sun, 1 + 0.12 * sun); return R;
   }
   // Words, buttons and sheets: shades of the same colour, always equally light or dark, so they stay easy to read in every room.
   function ui(L, dark) {

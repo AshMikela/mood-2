@@ -70,12 +70,17 @@
   function mixLook(ms) {
     if (!ms.length) return PEARL; if (ms.length === 1) return lookOf(ms[0]);
     var pts = ms.map(function (m) { return [Math.round(m.p), Math.round(m.e), D.wordOf(m.word).tense]; }), k = 'd' + pts.join('|');
-    if (!LK[k]) { LK[k] = L.look(pts, true); LK[k].id = ++lid; LK[k].key = k; LK[k].tone = lead(ms); } return LK[k];
+    if (!LK[k]) { LK[k] = L.look(pts, true); LK[k].id = ++lid; LK[k].key = k; LK[k].sky = sky(ms); LK[k].tone = LK[k].sky ? LK[k].sky[LK[k].sky.length - 1].look : lookOf(ms[ms.length - 1]); } return LK[k];
   }
-  // A day can have many colours. The screens and the plus take on one of them: the feeling that was there most. On a single day the latest moment counts twice, over several days every moment counts the same.
-  function lead(ms) {
-    var n = {}, last = {}, best = null, end = ms[ms.length - 1], one = !end.at || D.of(ms[0]) === D.of(end); ms.forEach(function (m, i) { var k = D.fam(m); n[k] = (n[k] || 0) + (one && m === end ? 2 : 1); last[k] = i; });
-    Object.keys(n).forEach(function (k) { if (best === null || n[k] > n[best] || (n[k] === n[best] && last[k] > last[best])) best = k; }); return lookOf(ms[last[best]]);
+  // The background runs through the day: the first feeling at the top, the latest at the bottom, each with about as much room as it had. Three at most: the first, the latest and the longest between them.
+  // Over several days it's the two that came up most, the first of them at the bottom. Words, buttons and the plus take on the colour at the bottom, because that's where they are.
+  function sky(ms) {
+    var end = ms[ms.length - 1], run = [], n = 0, put = function (l, r) { var z = l[l.length - 1]; if (z && z.k === r.k) { z.n += r.n; z.m = r.m; } else l.push(r); return l; };
+    if (!end.at || D.of(ms[0]) === D.of(end)) ms.forEach(function (m) { put(run, { k: D.fam(m), n: 1, m: m }); });
+    else { var c = {}; ms.forEach(function (m, i) { var k = D.fam(m), r = c[k] || (c[k] = { k: k, n: 0 }); r.n++; r.m = m; r.i = i; }); run = Object.keys(c).map(function (k) { return c[k]; }).sort(function (a, b) { return b.n - a.n || b.i - a.i; }).slice(0, 2).reverse(); }
+    while (run.length > 3) { var x = 1; for (var i = 2; i < run.length - 1; i++) if (run[i].n < run[x].n) x = i; run.splice(x, 1); run = run.reduce(put, []); }
+    if (run.length < 2) return null; run.forEach(function (r) { n += r.n; }); var w = run.map(function (r) { return Math.max(0.24, r.n / n); }), all = w.reduce(function (a, b) { return a + b; }), y = 0, out = [{ at: 0, look: lookOf(run[0].m) }];
+    run.forEach(function (r, i) { var h = w[i] / all; out.push({ at: y + h / 2, look: lookOf(r.m) }); y += h; }); out.push({ at: 1, look: lookOf(run[run.length - 1].m) }); return out;
   }
   function groupLook(f) { var w = C.FEEL.filter(function (x) { return x[4] === f; })[0]; return lookAt(w[1], w[2], w[3]); }
   function seed(id) { var h = 7; String(id).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 9973; }); return h / 9973 * 5 + 0.3; }
@@ -86,10 +91,10 @@
   function hex(lab) { var c = L.toRgb(lab); return '#' + c.map(function (v) { return ('0' + Math.round(clamp(v, 0, 255)).toString(16)).slice(-2); }).join(''); }
   // Words and buttons are dark shades of the room's own colour, always equally dark, so they stay easy to read.
   function tint(look) {
-    look = look.tone || look; var dk = root.classList.contains('dark'), U = L.ui(look, dk), set = function (n, c, a) { root.style.setProperty(n, L.css(c, a)); };
-    set('--ink', U.ink); set('--soft', U.soft); set('--press', U.press); set('--on-press', U.onPress); set('--sheet', U.sheet); set('--on-sheet', U.onSheet); set('--ground', U.room.floor);
+    var dk = root.classList.contains('dark'), W = L.room(look, dk), U, set; look = look.tone || look; U = L.ui(look, dk); set = function (n, c, a) { root.style.setProperty(n, L.css(c, a)); };
+    set('--ink', U.ink); set('--soft', U.soft); set('--press', U.press); set('--on-press', U.onPress); set('--sheet', U.sheet); set('--on-sheet', U.onSheet); set('--ground', W.floor);
     set('--chip', U.chip, dk ? 0.09 : 0.62); set('--chip-press', U.chip, dk ? 0.17 : 0.92); set('--in-room', U.chip, dk ? 0.07 : 0.46); set('--on-dock', U.piece, dk ? 0.17 : 1);
-    root.style.setProperty('--tint', hue(look)); $('meta[name=theme-color]').content = hex(U.room.top);
+    root.style.setProperty('--tint', hue(look)); $('meta[name=theme-color]').content = hex(W.top);
   }
 
   // ---------- Moving between screens ----------
@@ -109,7 +114,7 @@
   // The phone's own Back button does what Back, Cancel or Close does on the screen.
   function leave() { var x = $('.view:not(.out) .bar .link'); if (ui.view === 'me' || ui.view === 'safe') A.today(); else if (ui.view !== 'today' && ui.view !== 'welcome' && x && A[x.dataset.do]) A[x.dataset.do](x); }
   function guard() { if (ui.guard || !ui.live || ((ui.view === 'today' || ui.view === 'welcome') && !$('#panel').open)) return; try { history.pushState({ mood: 1 }, ''); ui.guard = true; } catch (e) { /* then the phone's Back leaves the page */ } }
-  function dot() { var b = $('#nav .tab[data-do=me]'), q = ui.view !== 'me' && !ui.seen && (D.question(data, now()) || D.still(data, now())); b.innerHTML = 'Me' + (q ? '<i class="dot"></i><span class="vh">, something new</span>' : ''); }
+  function dot() { var b = $('#nav .tab[data-do=me]'), q = ui.view !== 'me' && !ui.seen && (D.question(data, now()) || D.still(data, now())); b.classList.toggle('new', !!q); $('.vh', b).textContent = q ? ', something new' : ''; }
   function swap(sel, inner) { var el = $('#views .view:not(.out) ' + sel); if (!el) return; el.innerHTML = '<div class="swap">' + inner + '</div>'; setTimeout(place, 0); }
   function tell(t) { $('#tell').textContent = ''; setTimeout(function () { $('#tell').textContent = t; }, 60); }
   function buzz(n) { try { if (navigator.vibrate && !calm.matches) navigator.vibrate(n || 8); } catch (e) { /* not every phone can */ } }

@@ -41,9 +41,11 @@ After you save how you feel, one short note from research can appear on Today. I
 ## Colours
 
 - The big sphere shows every feeling of the day, each in its own colour, never mixed into one.
-- Walls, text, buttons and the plus take on a little of one colour: the feeling that was there most. On a single day the latest moment counts twice.
+- The background runs through the day: the first feeling at the top, the latest at the bottom, each with about as much room as it had. Three at most: the first, the latest and the longest in between. Over several days it's the two feelings that came up most. A day with one feeling keeps one colour.
+- Text, buttons and the plus take on a little of the colour at the bottom, because that's where they are.
+- The light around the sphere has the colour of the side it comes from.
 - The plus is flat, so it doesn't compete with the sphere, but it has the same colours and turns with it.
-- Text and buttons are always equally dark, whatever the colour, so they stay easy to read. `node tests/contrast.js` checks this for the whole map of feelings, by day and by night.
+- Text and buttons are always equally dark, whatever the colour, so they stay easy to read. `node tests/contrast.js` checks this for the whole map of feelings and for days with two and three of them, by day and by night.
 
 ## What it isn't
 

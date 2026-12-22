@@ -13,20 +13,23 @@
     'vec3 dither(vec2 p){ return vec3(hash(p)-hash(p+71.3))/255.; }'
   ].join('\n');
 
+  // The light around a ball has the colour of the side it comes from: twelve colours, once round the rim.
+  var RIM = 'uniform vec3 uRim[12]; vec3 rim(vec2 g){ float a=(atan(g.y,g.x+1e-5)/6.28318531+1.)*12.; int i=int(a); return mix(uRim[i%12],uRim[(i+1)%12],smoothstep(0.,1.,fract(a))); }';
+
   // ---------- The room ----------
   var ROOM_V = HEAD + 'in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }';
   var ROOM_F = HEAD + [
-    'out vec4 o; uniform vec2 uRes; uniform float uFloor, uSoft, uDark;',
-    'uniform vec3 uTop, uWall, uLow; uniform vec4 uLit[4]; uniform vec4 uAt[4]; uniform vec4 uGlow; uniform vec3 uGlowC;', RGB,
+    'out vec4 o; uniform vec2 uRes; uniform float uFloor, uSoft, uDark, uT;',
+    'uniform vec3 uTop[9], uWall[9], uLow[9]; uniform vec4 uGlow;', RIM, RGB,
     'void main(){',
     '  vec2 p=vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y), q=p/uRes;',
     '  float y=p.y/uRes.y, f=smoothstep(uFloor-uSoft, uFloor+uSoft*1.4, y);',
-    '  vec3 c=mix(uTop,uWall,smoothstep(0.,uFloor,y));',
-    '  c=mix(c,uLow,f*.62+.38*smoothstep(uFloor,1.05,y)*f);',
-    '  float ar=uRes.x/uRes.y;',
-    '  for(int i=0;i<4;i++){ vec2 d=(q-uAt[i].xy)*vec2(1.,1.25)/vec2(.80,.62); float g=exp(-dot(d,d)*2.1)*uLit[i].w; c=mix(c,uLit[i].xyz,g*mix(.9,.34,uDark)); }',
+    // the day from top to bottom. Where one feeling turns into the next, the edge drifts slowly, like the colours in the ball
+    '  float s=clamp(y+.050*(q.x-.5)+.026*sin(q.x*2.6+uT*.13)+.016*sin(q.x*4.9-uT*.09),0.,1.)*8.; int i=int(min(s,7.)); float k=s-float(i);',
+    '  vec3 c=mix(mix(uTop[i],uTop[i+1],k),mix(uWall[i],uWall[i+1],k),smoothstep(0.,uFloor,y));',
+    '  c=mix(c,mix(uLow[i],uLow[i+1],k),f*.62+.38*smoothstep(uFloor,1.05,y)*f);',
     // light that the ball throws on the wall behind it
-    '  vec2 g=(p-uGlow.xy)/max(uGlow.z,1.); float gl=exp(-dot(g,g)*.9)*uGlow.w; c=mix(c,uGlowC,gl);',
+    '  vec2 g=(p-uGlow.xy)/max(uGlow.z,1.); float gl=exp(-dot(g,g)*.9)*uGlow.w; c=mix(c,vec3(.97-.46*uDark,rim(g).yz*(.4+.6*uDark)),gl);',
     '  o=vec4(rgb(c)+dither(gl_FragCoord.xy),1.);',
     '}'
   ].join('\n');
@@ -37,8 +40,8 @@
     return HEAD + (small ? '#define SMALL\n' : '') + [
       'in vec2 v; out vec4 o; uniform vec4 uPos;',
       'uniform float uT, uSeed, uDark, uAlpha, uRoll, uMix, uGlowA, uPearl;',
-      'uniform vec4 uC[24], uD[24], uM[8]; uniform ivec2 uN; uniform vec2 uTense, uEnergy; uniform vec3 uMean, uRoom, uSq; uniform vec2 uLean;',
-      'uniform vec4 uDrop; uniform vec3 uDropC[3]; uniform float uFlat;', RGB,
+      'uniform vec4 uC[24], uD[24], uM[8]; uniform ivec2 uN; uniform vec2 uTense, uEnergy; uniform vec3 uRoom, uSq; uniform vec2 uLean;',
+      'uniform vec4 uDrop; uniform vec3 uDropC[3]; uniform float uFlat;', RIM, RGB,
       // Colours stay light, strength and hue until the end. Two of them are blended around the circle, by way of rose, violet and blue, so they never meet in the grey middle.
       'float turn(float h){ return h>2.27?h-6.28319:h; }',
       'vec3 lch(vec3 c){ return vec3(c.x,length(c.yz),turn(atan(c.z,c.y))); }',
@@ -78,7 +81,7 @@
       '  if(rr<0.) rr=clamp(1.+d/R,0.,1.); float body=1.-smoothstep(-aa,aa,d);',
       '  vec4 outc=vec4(0.);',
       '#ifndef SMALL',
-      '  if(uGlowA>0.){ float gl=uGlowA*(.05+.15*energy)*exp(-max(d,0.)*(4.6-1.2*energy))*smoothstep(1.95,1.25,length(v)); outc=vec4(rgb(vec3(min(uMean.x+.06,.9),uMean.yz*1.1))*gl,gl); }',
+      '  if(uGlowA>0.){ float gl=uGlowA*(.05+.15*energy)*exp(-max(d,0.)*(4.6-1.2*energy))*smoothstep(1.95,1.25,length(v)); vec3 e=rim(v); outc=vec4(rgb(vec3(min(e.x+.06,.9),e.yz*1.1))*gl,gl); }',
       '#endif',
       '  if(body>0.){',
       '    float q0=min(rr,.9995), z=sqrt(1.-q0*q0), f=1.-z; vec2 q=g*q0; vec3 n=vec3(q,z);',
@@ -148,10 +151,8 @@
     var gl = this.gl; gl.viewport(0, 0, this.W, this.H); this.dark = st.dark; this.roomLab = st.room.wall; this.t = st.t;
     var P = this.room, u = P.u, R = st.room; gl.useProgram(P.p);
     gl.uniform2f(u.uRes, this.W, this.H); gl.uniform1f(u.uFloor, st.floor / this.h); gl.uniform1f(u.uSoft, st.soft || 0.09); gl.uniform1f(u.uDark, st.dark);
-    gl.uniform3fv(u.uTop, R.top); gl.uniform3fv(u.uWall, R.wall); gl.uniform3fv(u.uLow, R.floor);
-    var L = new Float32Array(16), A = new Float32Array(16); (R.lights || []).forEach(function (l, i) { L.set([l.lab[0], l.lab[1], l.lab[2], l.w], i * 4); A.set([l.at[0], l.at[1], 0, 0], i * 4); });
-    gl.uniform4fv(u.uLit, L); gl.uniform4fv(u.uAt, A);
-    var g = st.glow || { x: 0, y: 0, r: 1, a: 0, lab: [0, 0, 0] }, k = this.dpr; gl.uniform4f(u.uGlow, g.x * k, g.y * k, g.r * k, g.a); gl.uniform3fv(u.uGlowC, g.lab);
+    gl.uniform3fv(u.uTop, R.tops); gl.uniform3fv(u.uWall, R.walls); gl.uniform3fv(u.uLow, R.floors); gl.uniform1f(u.uT, st.t);
+    var g = st.glow || { x: 0, y: 0, r: 1, a: 0 }, k = this.dpr; gl.uniform4f(u.uGlow, g.x * k, g.y * k, g.r * k, g.a); if (g.a > 0) gl.uniform3fv(u.uRim, this.rim(g.ball));
     gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.BLEND);
     this.big.look = this.small.look = null; this.now = P;
   };
@@ -171,6 +172,22 @@
     gl.uniform2f(u.uRes, this.W, this.H); gl.uniform4f(u.uPos, x * k, (y + r * 0.22) * k, r * k, 1.9); gl.uniform4f(u.uS, 1.15, 1.15, (this.dark ? 0.42 : 0.30) * a, 0);
     gl.uniform3f(u.uCol, mean[0] * (this.dark ? 0.22 : 0.62), mean[1] * 0.9, mean[2] * 0.9); gl.uniform3f(u.uLitC, 0, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
+  // The colours round the rim of a ball right now: the same sum as inside() above, so the light turns with the ball. y points down, as on the screen.
+  Painter.prototype.rim = function (b) {
+    var out = this.rims || (this.rims = new Float32Array(36)), sd = b.seed || 0, T = (b.still ? 0 : this.t) + sd * 7.3, X = Math.exp, turn = function (h) { return h > 2.27 ? h - 6.28319 : h; }, B = b.mix > 0 && b.to ? b.to : null;
+    var side = function (L, x, y) {
+      var a = T * (0.10 + 0.16 * L.tense) + sd + (b.roll || 0), c = Math.cos(a), s = Math.sin(a), q = [c * x + s * y, c * y - s * x, 0.31], w = [0.31, 0.27, -0.23], p = q.map(function (v, i) { return v + 0.22 * Math.sin(2.1 * q[(i + 1) % 3] + T * w[i] + sd); }), l = Math.hypot(p[0], p[1], p[2]), dot = function (A, i) { return (p[0] * A[i] + p[1] * A[i + 1] + p[2] * A[i + 2]) / l; }, W = 0, r = [0, 0, 0], hh = 0;
+      for (var m = 0; m < L.n; m++) { var t = [0, 0, 0], n = 0; for (var j = 0; j < 3; j++) { var i = (m * 3 + j) * 4, e = X(3.1 * dot(L.D, i)); n += e; t[0] += e * L.C[i]; t[1] += e * L.C[i + 1]; t[2] += e * L.C[i + 2]; } var g = L.M[m * 4 + 3] * X(4.2 * dot(L.M, m * 4)), h = turn(Math.atan2(t[2], t[1])); W += g; r[0] += g * t[0] / n; r[1] += g * Math.hypot(t[1], t[2]) / n; r[2] += g * h; hh += g * h * h; }
+      r = r.map(function (v) { return v / W; }); var far = Math.max(0, Math.min(1, (Math.sqrt(Math.max(0, hh / W - r[2] * r[2])) - 1.3) / 0.9)); r[1] *= 1 - 0.45 * far; return r;
+    };
+    for (var i = 0, all = []; i < 12; i++) {
+      var x = Math.cos(i * Math.PI / 6), y = Math.sin(i * Math.PI / 6), a = side(b.look, x, y); if (B) { var c = side(B, x, y), k = b.mix, u = (1 - k) * a[1] + 1e-5, v = k * c[1] + 1e-5; a = [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, (a[2] * u + c[2] * v) / (u + v)]; }
+      all.push(a);
+    }
+    // A wall is lit by half the ball at once, so one colour goes over into the next without an edge.
+    for (i = 0; i < 12; i++) { var s = [0, 0, 0], n = 0, nc = 0; for (var j = 0; j < 12; j++) { var g = Math.pow(0.5 + 0.5 * Math.cos((i - j) * Math.PI / 6), 2), e = g * (all[j][1] + 1e-5); n += g; nc += e; s[0] += g * all[j][0]; s[1] += g * all[j][1]; s[2] += e * all[j][2]; } out[i * 3] = s[0] / n; out[i * 3 + 1] = s[1] / n * Math.cos(s[2] / nc); out[i * 3 + 2] = s[1] / n * Math.sin(s[2] / nc); }
+    return out;
+  };
   // b: {x, y, r, look, to, mix, seed, roll, alpha, squash:[dx,dy,s], lean:[x,y], drop:{x,y,r,k,look}, still}
   Painter.prototype.ball = function (b, small) {
     var gl = this.gl, k = this.dpr, P = small ? this.small : this.big, u = this.use(P), A = b.look, B = b.mix > 0 && b.to ? b.to : null, dr = b.drop;
@@ -188,7 +205,7 @@
     gl.uniform1f(u.uRoll, b.roll || 0); gl.uniform1f(u.uAlpha, b.alpha == null ? 1 : b.alpha); gl.uniform1f(u.uPearl, B ? A.pearl + (B.pearl - A.pearl) * mx : A.pearl); gl.uniform3f(u.uSq, sq[0], sq[1], sq[2]);
     if (small) gl.uniform1f(u.uFlat, b.flat || 0); else {
       gl.uniform1f(u.uMix, mx); gl.uniform2f(u.uLean, ln[0], ln[1]); gl.uniform1f(u.uGlowA, this.dark * (1 - A.pearl * 0.6));
-      var m = A.mean, m2 = B ? B.mean : m; gl.uniform3f(u.uMean, m[0] + (m2[0] - m[0]) * mx, m[1] + (m2[1] - m[1]) * mx, m[2] + (m2[2] - m[2]) * mx);
+      if (this.dark > 0) gl.uniform3fv(u.uRim, this.rim(b));
       gl.uniform4f(u.uDrop, dr ? dr.x : 0, dr ? dr.y : 0, dr ? dr.r : 0, dr ? dr.k : 1);
       if (dr) { var c = dr.look.C; gl.uniform3fv(u.uDropC, [c[0], c[1], c[2], c[4], c[5], c[6], c[8], c[9], c[10]]); }
     }
@@ -201,7 +218,8 @@
   FlatPainter.prototype.size = Painter.prototype.size;
   FlatPainter.prototype.begin = function (st) {
     var x = this.x, R = st.room, g = x.createLinearGradient(0, 0, 0, this.h), f = Math.max(0.05, Math.min(0.94, st.floor / this.h)); this.t = st.t; this.dark = st.dark;
-    x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.addColorStop(0, css(R.top)); g.addColorStop(Math.max(0, f - 0.09), css(R.wall)); g.addColorStop(Math.min(1, f + 0.12), css(R.floor)); g.addColorStop(1, css(R.floor)); x.fillStyle = g; x.fillRect(0, 0, this.w, this.h);
+    var sm = function (a, b, v) { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, mix = function (a, b, k) { return a.map(function (v, j) { return v + (b[j] - v) * k; }); };
+    x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); for (var i = 0; i <= 24; i++) { var y = i / 24, j = Math.min(7, Math.floor(y * 8)), k = y * 8 - j, w = function (a) { return mix(a.slice(j * 3, j * 3 + 3), a.slice(j * 3 + 3, j * 3 + 6), k); }, d = sm(f - 0.09, f + 0.12, y); g.addColorStop(y, css(mix(mix(w(R.tops), w(R.walls), sm(0, f, y)), w(R.floors), d * 0.62 + 0.38 * sm(f, 1.05, y) * d))); } x.fillStyle = g; x.fillRect(0, 0, this.w, this.h);
   };
   var shade = function (x, cx, cy, rx, ry, c, a) { x.save(); x.translate(cx, cy); x.scale(1, ry / rx); var g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, css(c, a)); g.addColorStop(0.5, css(c, a * 0.42)); g.addColorStop(1, css(c, 0)); x.fillStyle = g; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore(); };
   FlatPainter.prototype.floorShade = function (x, floor, r, mean, up, a) { var w = 1 + Math.min(up, 5) * 0.16; shade(this.x, x, floor, r * 1.5 * w, r * 0.36 * w, [mean[0] * 0.5, mean[1] * 0.6, mean[2] * 0.6], 0.42 * a / (1 + up * 0.55)); };
