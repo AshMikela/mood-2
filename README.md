@@ -11,6 +11,7 @@ It's here: **https://ashmikela.github.io/mood-2/**
 - There's no account, no server and no AI. What you write is kept in your browser's storage on the phone.
 - The app can only load its own files. The one exception is the typeface: until its files are part of the app, your browser gets it from Google Fonts once. Nothing you write is sent there.
 - A backup is a text file that you save yourself. You can read it, and the app can read it back.
+- A page can't wake itself up at a set time. For a daily reminder, Settings opens a ready-made event in your Google Calendar, at the time you chose. The event holds that time, your time zone, "How are you?" and the app's address, nothing from your diary.
 - If you clear your browser's data, the diary is gone too. Version 1 and this app share one address (`ashmikela.github.io`), so clearing that site's data removes both diaries. Save a backup now and then.
 
 ## Put it on your Android phone

@@ -29,26 +29,28 @@
   function didOf(id) { if (C.did[id]) return C.did[id]; var o = own('did', id), t = mine(o ? o.label : id); return o && o.base ? { id: id, past: 'did this: \u201c' + t + '\u201d', now: t, own: true } : { id: id, past: t, now: 'do this: \u201c' + t + '\u201d', own: true }; }
   function past(id, who) { return fill(didOf(id).past, who); }
   function now(id, who) { return fill(didOf(id).now, who); }
-  // A sentence in pieces: {t: text, k: kind}. The kinds mark the words you chose yourself.
+  // A sentence in pieces: {t: text, k: kind, id: which one}. The kinds mark the words you chose yourself.
   function feelParts(w, who, then) {
     var I = who === 'I';
-    if (w === 'Not sure') return [{ t: then ? (I ? 'I was ' : 'you were ') : (I ? 'I\u2019m ' : 'you\u2019re ') }, { t: 'not sure', k: 'feel' }, { t: ' how ' + (I ? 'I ' : 'you ') + (then ? 'felt' : 'feel') }];
-    if (w === 'Mixed') return [{ t: (I ? 'I ' : 'you ') + (then ? 'had ' : 'have ') }, { t: 'mixed feelings', k: 'feel' }];
-    return [{ t: (I ? 'I ' : 'you ') + (then ? 'felt ' : 'feel ') }, { t: wordOf(w).say, k: 'feel' }];
+    if (w === 'Not sure') return [{ t: then ? (I ? 'I was ' : 'you were ') : (I ? 'I\u2019m ' : 'you\u2019re ') }, { t: 'not sure', k: 'feel', id: 'mixed' }, { t: ' how ' + (I ? 'I ' : 'you ') + (then ? 'felt' : 'feel') }];
+    if (w === 'Mixed') return [{ t: (I ? 'I ' : 'you ') + (then ? 'had ' : 'have ') }, { t: 'mixed feelings', k: 'feel', id: 'mixed' }];
+    return [{ t: (I ? 'I ' : 'you ') + (then ? 'felt ' : 'feel ') }, { t: wordOf(w).say, k: 'feel', id: wordOf(w).fam }];
   }
   // w: the feeling, as a word or as the name of its group (f).
   function link(id, w, f) { var a = id && aboutOf(id), l = C.LINK[cap(w || '')] || C.LINK[f || wordOf(cap(w || '')).fam]; return a && a.pre !== 'about' ? a.pre : l ? l[a && C.PEOPLE.indexOf(id) >= 0 ? 1 : 0] : 'about'; }
   function aboutParts(ids, who, w, f) {
-    var out = [], last = ''; (ids || []).forEach(function (id, i) { var a = aboutOf(id), p = link(id, w, f); out.push({ t: (i ? ' and ' : ' ') + (p === last ? '' : p + ' ') }); out.push({ t: fill(a.w, who), k: 'about' }); last = /^(how|what)/.test(a.w) ? '' : p; });
+    var out = [], last = ''; (ids || []).forEach(function (id, i) { var a = aboutOf(id), p = link(id, w, f); out.push({ t: (i ? ' and ' : ' ') + (p === last ? '' : p + ' ') }); out.push({ t: fill(a.w, who), k: 'about', id: id }); last = /^(how|what)/.test(a.w) ? '' : p; });
     return out;
   }
-  function didParts(ids, who) { var out = []; (ids || []).forEach(function (id, i) { if (i) out.push({ t: i === ids.length - 1 ? ' and ' : ', ' }); out.push({ t: past(id, who), k: 'did' }); }); return out; }
+  function didParts(ids, who) { var out = []; (ids || []).forEach(function (id, i) { if (i) out.push({ t: i === ids.length - 1 ? ' and ' : ', ' }); out.push({ t: past(id, who), k: 'did', id: id }); }); return out; }
   function moment(m, who, then) {
     var out = feelParts(m.word, who, then).concat(aboutParts(m.about, who, m.word));
     if (m.did && m.did.length) out = out.concat([{ t: ', and ' + (who === 'I' ? 'I ' : 'you ') }], didParts(m.did, who));
     out.push({ t: '.' }); if (m.after) out.push({ t: ' ' + fill(C.AFTER[m.after][1], who) });
     return out;
   }
+  // What a day was mostly like, once there's enough to say so: at least three moments, and more than half of them in one group, but not all.
+  function mostly(ms) { var c = count(ms, fam), k = most(c)[0], n = k ? c[k].length : 0; return ms.length > 2 && k !== 'mixed' && n / ms.length > 0.5 && n < ms.length ? { say: nameFor(c[k], k), n: n, m: ms.length } : null; }
   function plain(parts) { return cap(parts.map(function (p) { return p.t; }).join('')); }
   // The day in one line, in the order it happened.
   function line(ms, today) {
@@ -137,7 +139,7 @@
   // Rest is good for tiredness. For someone who is low or lonely it can also mean pulling back, so the app doesn’t suggest it there.
   function holds(id, f) { return example(id) && offered('did', id) && !(id === 'rest' && (f === 'low' || f === 'lonely' || f === 'flat')); }
   // "When I help someone, I'm usually glad I did." Or "... glad I was", for something you were.
-  function gladParts(id, who, o) { var I = who === 'I', me = I ? 'I' : 'you'; return [{ t: 'When ' + me + ' ' }, { t: now(id, who), k: 'did' }, { t: ', ' + me + (I ? '\u2019m ' : '\u2019re ') + often(o) + ' glad ' + me + (/^\{am\} /.test(didOf(id).now) ? (I ? ' was.' : ' were.') : ' did.') }]; }
+  function gladParts(id, who, o) { var I = who === 'I', me = I ? 'I' : 'you'; return [{ t: 'When ' + me + ' ' }, { t: now(id, who), k: 'did', id: id }, { t: ', ' + me + (I ? '\u2019m ' : '\u2019re ') + often(o) + ' glad ' + me + (/^\{am\} /.test(didOf(id).now) ? (I ? ' was.' : ' were.') : ' did.') }]; }
   function often(o) { return o.n / o.m >= RULE.usual ? 'usually' : 'often'; }
   function notice(data, at) {
     var from = at - RULE.weeks * 7 * DAY, M = data.moments.filter(function (m) { return m.ts >= from && m.ts <= at; }), out = [];
@@ -155,7 +157,7 @@
           var r = other.filter(function (m) { return m.did.indexOf(k) >= 0; }).length;
           if (seen[k] || !clear(d[k].length, list.length, r, other.length) || shy('did', k)) return; seen[k] = 1; var nm = nameFor(list, f);
           out.push({ key: ['habit', f, a || '', k].join(':'), kind: 'habit', fam: f, about: a, did: k, name: nm, side: C.GROUP[f].hard ? 'hard' : 'good', n: d[k].length, m: list.length, hit: ids(d[k]), all: ids(list), rest: [r, other.length], say: function (who) {
-            return [{ t: 'When ' + me(who) + ' feel ' }, { t: nm, k: 'feel' }].concat(aboutParts(a ? [a] : [], who, nm, f), [{ t: ', ' + me(who) + ' ' + often(this) + ' ' }, { t: now(k, who), k: 'did' }, { t: '.' }]); } });
+            return [{ t: 'When ' + me(who) + ' feel ' }, { t: nm, k: 'feel', id: f }].concat(aboutParts(a ? [a] : [], who, nm, f), [{ t: ', ' + me(who) + ' ' + often(this) + ' ' }, { t: now(k, who), k: 'did', id: k }, { t: '.' }]); } });
         });
       };
       most(byA).forEach(function (a) { if (a !== 'none' && !shy('about', a)) look(byA[a], a); }); look(byF[f], '');
@@ -169,7 +171,7 @@
       var good = example(k) && clear(g.length, l.length, r, rest.length), bad = clear(l.length - g.length, l.length, rest.length - r, rest.length); if (!good && !bad) return;
       var hit = good ? g : l.filter(function (m) { return !up(m); });
       out.push({ key: ['after', k, good ? 'up' : 'no'].join(':'), kind: 'after', did: k, good: good, side: good ? 'good' : 'hard', n: hit.length, m: l.length, hit: ids(hit), all: ids(l), rest: [good ? r : rest.length - r, rest.length], say: function (who) {
-        return [{ t: 'When ' + me(who) + ' ' }, { t: now(k, who), k: 'did' }, { t: ', ' + me(who) + ' ' + often(this) + (good ? '' : ' don\u2019t') + ' feel better afterwards.' }]; } });
+        return [{ t: 'When ' + me(who) + ' ' }, { t: now(k, who), k: 'did', id: k }, { t: ', ' + me(who) + ' ' + often(this) + (good ? '' : ' don\u2019t') + ' feel better afterwards.' }]; } });
     });
 
     // 3. What lifts me and what weighs on me.
@@ -178,7 +180,7 @@
       var l = byR[a], g = l.filter(light), h = l.filter(hard); if (l.length < RULE.least || a === 'none' || shy('about', a)) return;
       var o = M.filter(function (m) { return l.indexOf(m) < 0; }), og = o.filter(light).length, oh = o.filter(hard).length, up = clear(g.length, l.length, og, o.length), down = clear(h.length, l.length, oh, o.length); if (!up && !down) return;
       out.push({ key: ['about', a, up ? 'up' : 'down'].join(':'), kind: 'about', about: a, good: up, side: up ? 'good' : 'hard', n: (up ? g : h).length, m: l.length, hit: ids(up ? g : h), all: ids(l), rest: [up ? og : oh, o.length], say: function (who) {
-        return [{ t: cap(fill(aboutOf(a).noun, who)), k: 'about' }, { t: ' ' + often(this) + (up ? ' lifts ' : ' weighs on ') + (who === 'I' ? 'me.' : 'you.') }]; } });
+        return [{ t: cap(fill(aboutOf(a).noun, who)), k: 'about', id: a }, { t: ' ' + often(this) + (up ? ' lifts ' : ' weighs on ') + (who === 'I' ? 'me.' : 'you.') }]; } });
     });
 
     // 4. My days: one part of the day is clearly heavier than the rest.
@@ -221,7 +223,7 @@
     // “So far” in the first four weeks, then “lately”: the last three. Someone who is getting better shouldn’t keep reading about the weeks before.
     var old = data.moments.some(function (m) { return m.ts < at - 28 * DAY; }), M = data.moments.filter(function (m) { return m.ts >= at - (old ? 21 : 28) * DAY && m.ts <= at; }), pick = function (kind, f) { var c = count(M, f), k = most(c).filter(function (x) { return x !== 'none' && x !== 'mixed' && !(kind !== 'feel' && shy(kind, x)); }); return k[0] && !(c.mixed && c.mixed.length >= c[k[0]].length) && c[k[0]].length > 1 && c[k[0]].length >= M.length / 5 && (kind !== 'did' || example(k[0])) && !(k[1] && c[k[1]].length === c[k[0]].length) ? { kind: kind, id: k[0], name: kind === 'feel' ? nameFor(c[k[0]], k[0]) : '', n: c[k[0]].length, m: M.length, hit: ids(c[k[0]]), all: ids(M) } : null; };
     if (M.length < 4) return null; var l = [pick('about', function (m) { return m.about; }), pick('did', function (m) { return m.did; }), pick('feel', fam)].filter(Boolean), o = l[Math.floor(dayAt(dayKey(at), 12) / DAY / 2) % (l.length || 1)]; if (!o) return null;
-    o.parts = o.kind === 'about' ? [{ t: cap(fill(aboutOf(o.id).noun, 'you')), k: 'about' }, { t: ' came up most.' }] : o.kind === 'did' ? [{ t: 'What you did most: ' }, { t: past(o.id, 'you'), k: 'did' }, { t: '.' }] : [{ t: 'You felt ' }, { t: o.name, k: 'feel' }, { t: ' most often.' }];
+    o.parts = o.kind === 'about' ? [{ t: cap(fill(aboutOf(o.id).noun, 'you')), k: 'about', id: o.id }, { t: ' came up most.' }] : o.kind === 'did' ? [{ t: 'What you did most: ' }, { t: past(o.id, 'you'), k: 'did', id: o.id }, { t: '.' }] : [{ t: 'You felt ' }, { t: o.name, k: 'feel', id: o.id }, { t: ' most often.' }];
     return o;
   }
   // Every other day one moment is told as a memory: a hard one that got better after something you did, or a good one. The last five of each take turns.
@@ -277,9 +279,9 @@
   // What a kept sentence says. Your own words stay as you wrote them.
   function lineParts(l, who) {
     if (l.text) return [{ t: l.text }]; var k = l.key.split(':'), I = who === 'I', o = { n: l.n || 1, m: l.m || 1 }, me = I ? 'I' : 'you';
-    if (k[0] === 'habit') return [{ t: 'When ' + me + ' feel ' }, { t: l.name || C.GROUP[k[1]].say, k: 'feel' }].concat(aboutParts(k[2] ? [k[2]] : [], who, l.name || C.GROUP[k[1]].say, k[1]), [{ t: ', ' + me + ' ' + often(o) + ' ' }, { t: now(k[3], who), k: 'did' }, { t: '.' }]);
-    if (k[0] === 'after') return [{ t: 'When ' + me + ' ' }, { t: now(k[1], who), k: 'did' }, { t: ', ' + me + ' ' + often(o) + (k[2] === 'up' ? '' : ' don\u2019t') + ' feel better afterwards.' }];
-    if (k[0] === 'about') return [{ t: cap(fill(aboutOf(k[1]).noun, who)), k: 'about' }, { t: ' ' + often(o) + (k[2] === 'up' ? ' lifts ' : ' weighs on ') + (I ? 'me.' : 'you.') }];
+    if (k[0] === 'habit') return [{ t: 'When ' + me + ' feel ' }, { t: l.name || C.GROUP[k[1]].say, k: 'feel', id: k[1] }].concat(aboutParts(k[2] ? [k[2]] : [], who, l.name || C.GROUP[k[1]].say, k[1]), [{ t: ', ' + me + ' ' + often(o) + ' ' }, { t: now(k[3], who), k: 'did', id: k[3] }, { t: '.' }]);
+    if (k[0] === 'after') return [{ t: 'When ' + me + ' ' }, { t: now(k[1], who), k: 'did', id: k[1] }, { t: ', ' + me + ' ' + often(o) + (k[2] === 'up' ? '' : ' don\u2019t') + ' feel better afterwards.' }];
+    if (k[0] === 'about') return [{ t: cap(fill(aboutOf(k[1]).noun, who)), k: 'about', id: k[1] }, { t: ' ' + often(o) + (k[2] === 'up' ? ' lifts ' : ' weighs on ') + (I ? 'me.' : 'you.') }];
     if (k[0] === 'part') return [{ t: C.PARTS[k[1]][0], k: 'about' }, { t: ' are ' + often(o) + ' harder for ' + (I ? 'me.' : 'you.') }];
     return gladParts(k[1], who, o);
   }
@@ -312,8 +314,10 @@
     var t = dayKey(at), y = addDays(t, -1), l = data.moments.filter(function (m) { var k = of(m); return (k === t || k === y) && !m.closed && at - m.ts > 50 * 6e4 && (trying(m) || (hard(m) && (!(m.did || []).length || !m.after))) && !heavy(m); });
     return l.sort(function (a, b) { return b.ts - a.ts; })[0] || null;
   }
+  // From the hour you chose for looking back, until the day ends at 4:00. If you never want to be asked, other is the hour.
+  function evening(data, at, other) { var h = new Date(at).getHours(), from = data.set.evening < 24 ? data.set.evening : other || 99; return from < 99 && (h >= from || h < 4); }
   function one(data, at, ui) {
-    var t = dayKey(at), h = new Date(at).getHours(), eve = data.set.evening, late = eve < 24 && (h >= eve || h < 4), lateWeek = h >= (eve < 24 ? eve : 18) || h < 4;
+    var t = dayKey(at), h = new Date(at).getHours(), eve = data.set.evening, late = evening(data, at), lateWeek = h >= (eve < 24 ? eve : 18) || h < 4;
     // After a very low moment nothing else is asked for four hours. There is only the way to help. That day isn't looked back at either.
     var w = watch(data, at); if (w && !w.done) return { type: 'care', m: w.m }; if (w && at - w.at < 4 * HOUR) return { type: 'quiet' }; var spare = (data.care && dayKey(data.care.at) === t) || onDay(data, t).some(heavy);
     if (ui && ui.fresh) { var m = data.moments.filter(function (x) { return x.id === ui.fresh; })[0], p = m && planFor(data, m); if (m && at - m.ts < 50 * 6e4 && (hard(m) || p)) return { type: 'fresh', m: m, plan: p }; }
@@ -325,7 +329,7 @@
     return null;
   }
 
-  var D = { data: null, HOUR: HOUR, DAY: DAY, RULE: RULE, two: two, of: of, any: any, dayKey: dayKey, dayAt: dayAt, addDays: addDays, part: part, clock: clock, weekday: weekday, fill: fill, cap: cap, join: join, wordOf: wordOf, aboutOf: aboutOf, didOf: didOf, past: past, now: now, feelParts: feelParts, aboutParts: aboutParts, didParts: didParts, moment: moment, plain: plain, line: line,
+  var D = { data: null, HOUR: HOUR, DAY: DAY, RULE: RULE, two: two, of: of, any: any, dayKey: dayKey, dayAt: dayAt, addDays: addDays, part: part, clock: clock, weekday: weekday, fill: fill, cap: cap, join: join, wordOf: wordOf, aboutOf: aboutOf, didOf: didOf, past: past, now: now, feelParts: feelParts, aboutParts: aboutParts, didParts: didParts, moment: moment, plain: plain, line: line, mostly: mostly, evening: evening,
     could: could, hard: hard, light: light, heavy: heavy, alarms: alarms, worry: worry, shy: shy, offered: offered, watch: watch, helpers: helpers, quiet: quiet, trying: trying, memory: memory, helped: helped, ends: ends, link: link, fam: fam, count: count, most: most, onDay: onDay, day: day, rank: rank, notice: notice, question: question, still: still, soFar: soFar, since: since, nameFor: nameFor, example: example, holds: holds, ing: ing, luck: luck, clear: clear, lineParts: lineParts, often: often, planFor: planFor, planCount: planCount, planParts: planParts, record: record, open: open, one: one, heavyWeeks: heavyWeeks, unsaved: unsaved };
   root.Diary = D;
 })(typeof window !== 'undefined' ? window : globalThis);
