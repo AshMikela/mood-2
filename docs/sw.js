@@ -1,6 +1,7 @@
 // Keeps the app's own files on the phone, so it opens without internet.
 // The diary is never in here: it lives in the page's own storage and never leaves the phone.
-var VERSION = 'mood2-7571bd9f', FONTS = 'mood2-fonts', CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+// The app has two addresses: /selfhood/, and /mood-2/ from the time that was its name. Each keeps its own files, so neither throws away what the other one needs.
+var V = '6e5e11b2', MINE = /\/mood-2\/[^\/]*$/.test(self.location.pathname) ? 'mood2-' : 'selfhood-', VERSION = MINE + V, FONTS = MINE + 'fonts', CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 // Gets whatever is missing. Another app on the same address may clear everything here, so this runs again whenever the page asks for it.
 function fill() {
@@ -11,7 +12,7 @@ function fill() {
         return r || fetch(new Request(u, { cache: 'reload' })).then(function (x) {
           if (!x.ok) throw new Error(u); if (u !== './') return c.put(u, x);
           // While a new version is going online, the address can still hand out the old page for a while. That one is never kept under the new name.
-          return x.clone().text().then(function (t) { if (t.indexOf("'" + VERSION.slice(6) + "'") < 0) throw new Error('not the page of this version'); return c.put(u, x); });
+          return x.clone().text().then(function (t) { if (t.indexOf("'" + V + "'") < 0) throw new Error('not the page of this version'); return c.put(u, x); });
         });
       });
     }));
@@ -23,7 +24,7 @@ self.addEventListener('install', function (e) { e.waitUntil(fill().then(function
 // Only this app's own older versions are removed. Everything else on this address belongs to someone else.
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf('mood2-') === 0 && k !== VERSION && k !== FONTS; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.indexOf(MINE) === 0 && k !== VERSION && k !== FONTS; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 

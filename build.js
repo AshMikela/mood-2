@@ -1,5 +1,6 @@
 // Puts everything into docs/, the folder that is served: one page with its styles and code inside, the worker for opening without internet, the icons.
 // Run it with: node build.js
+// The app's first address, /mood-2/, serves the same files. Only its id stays the old one, so a phone that has the app from there keeps getting updates: node build.js mood-2
 'use strict';
 var fs = require('fs'), path = require('path'), crypto = require('crypto'), S = path.join(__dirname, 'src'), O = path.join(__dirname, 'docs');
 var read = function (f) { return fs.readFileSync(path.join(S, f), 'utf8'); }, sha = function (t) { return crypto.createHash('sha256').update(t, 'utf8'); };
@@ -24,7 +25,7 @@ var hashes = [], m, re = /<script>([\s\S]*?)<\/script>/g; while ((m = re.exec(pa
 page = page.replace('%POLICY%', ["default-src 'none'", 'script-src ' + hashes.join(' '), "style-src 'unsafe-inline'" + (own.length ? '' : ' https://fonts.googleapis.com'), 'font-src ' + (own.length ? "'self'" : 'https://fonts.gstatic.com'), "img-src 'self' data: blob:", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "form-action 'none'", "base-uri 'none'", "object-src 'none'"].join('; '));
 
 fs.mkdirSync(O, { recursive: true }); var put = function (f, t) { fs.writeFileSync(path.join(O, f), t); };
-put('index.html', page); put('sw.js', sw); put('manifest.webmanifest', man); put('.nojekyll', ''); icons.forEach(function (f) { fs.copyFileSync(path.join(S, 'icons', f), path.join(O, f)); }); own.forEach(function (f) { fs.copyFileSync(path.join(S, 'fonts', f), path.join(O, f)); });
+put('index.html', page); put('sw.js', sw); put('manifest.webmanifest', man.replace('"id": "/selfhood"', '"id": "/' + (process.argv[2] || 'selfhood') + '"')); put('.nojekyll', ''); icons.forEach(function (f) { fs.copyFileSync(path.join(S, 'icons', f), path.join(O, f)); }); own.forEach(function (f) { fs.copyFileSync(path.join(S, 'fonts', f), path.join(O, f)); });
 // The picture a chat shows when someone sends the link. The app itself never loads it.
 fs.copyFileSync(path.join(S, 'share.jpg'), path.join(O, 'share.jpg'));
 console.log('version ' + version + ', page ' + Math.round(Buffer.byteLength(page) / 1024) + ' KB, with internet ' + Math.round(require('zlib').gzipSync(page).length / 1024) + ' KB to load' + (own.length ? ', own typeface' : ', typeface from Google'));

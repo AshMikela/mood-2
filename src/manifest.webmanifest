@@ -1,9 +1,9 @@
 {
-  "name": "Mood 2",
-  "short_name": "Mood 2",
-  "description": "A diary in one sentence: what you feel, what it’s about, what you did. Everything stays on your phone.",
+  "name": "Selfhood",
+  "short_name": "Selfhood",
+  "description": "A wellness journal in one sentence: what you feel, what it’s about, what you did. Everything stays on your phone.",
   "lang": "en",
-  "id": "/mood-2",
+  "id": "/selfhood",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

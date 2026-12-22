@@ -86,7 +86,7 @@
   // ---------- Settings ----------
   function when(h, m) {
     var t = new Date(), s = new Date(t.getFullYear(), t.getMonth(), t.getDate(), h, m), f = function (d) { return d.getFullYear() + D.two(d.getMonth() + 1) + D.two(d.getDate()) + 'T' + D.two(d.getHours()) + D.two(d.getMinutes()) + '00'; }, z = ''; if (s < t) s.setDate(s.getDate() + 1); try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { z = ''; }
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('How are you?') + '&details=' + encodeURIComponent('Open Mood 2, or just let it pass.\n' + location.origin + location.pathname) + '&dates=' + f(s) + '/' + f(new Date(s.getTime() + 3e5)) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + (z ? '&ctz=' + encodeURIComponent(z) : '');
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('How are you?') + '&details=' + encodeURIComponent('Open Selfhood, or just let it pass.\n' + location.origin + location.pathname) + '&dates=' + f(s) + '/' + f(new Date(s.getTime() + 3e5)) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + (z ? '&ctz=' + encodeURIComponent(z) : '');
   }
   A.settings = function () {
     var s = App.data.set, ch = function (k, l) { return '<div class="chips">' + l.map(function (x) { return '<button class="chip" data-do="set" data-k="' + k + '" data-v="' + x[0] + '" aria-pressed="' + (String(s[k]) === String(x[0])) + '">' + x[1] + '</button>'; }).join('') + '</div>'; }, row = function (d, t) { return '<button class="other" data-do="' + d + '">' + t + '</button>'; };
@@ -95,7 +95,7 @@
       '<div><p>Light</p>' + ch('look', [['auto', 'Dark in the evening'], ['phone', 'Like my ' + App.DEV], ['light', 'Always light'], ['dark', 'Always dark']]) + '</div>' +
       '<div><p>Look back at the day from</p>' + ch('evening', [[17, '17:00'], [18, '18:00'], [20, '20:00'], [30, 'Never']]) + '</div><div><p>My week ends on</p>' + ch('week', [[5, 'Friday'], [6, 'Saturday'], [0, 'Sunday'], [9, 'Never']]) + '</div>' +
       '<div><p>Good to know</p>' + ch('know', [[1, 'On'], [0, 'Off']]) + '<p class="small" style="margin-top:9px">A short note from research after you save how you feel. Three a day at most.</p></div>' +
-      '<div><p>This app</p><div class="stack rows">' + row('help', 'Help and my numbers') + (phone && !standalone() ? row('install', 'Add to home screen') : '') + row('wipe', 'Delete everything') + '</div></div><p class="small">Mood 2, version ' + VERSION + '. It’s a diary, not therapy. Everything stays on this ' + App.DEV + '.</p></div>');
+      '<div><p>This app</p><div class="stack rows">' + row('help', 'Help and my numbers') + (phone && !standalone() ? row('install', 'Add to home screen') : '') + row('wipe', 'Delete everything') + '</div></div><p class="small">Selfhood, version ' + VERSION + '. It’s a diary, not therapy. Everything stays on this ' + App.DEV + '.</p></div>');
     // Any time you like. The link always carries the time that's in the box.
     $('#rtime').addEventListener('input', function () { var t = /^(\d\d):(\d\d)/.exec(this.value); if (t) $('#radd').href = when(+t[1], +t[2]); });
   };
@@ -119,10 +119,10 @@
   A.restore = function () { var f = $('#file'); f.value = ''; f.click(); };
   function sorry(t, x) { App.panel('<h2 class="h2">' + t + '</h2><p style="margin:8px 0 18px">' + x + '</p><button class="main" data-do="shut">Okay</button>'); }
   function opened(f) {
-    if (!f) return; if (f.size > 3e7) { sorry('That isn’t a backup', 'This file is far too large. A backup is called mood-2-backup and ends in .txt.'); return; }
+    if (!f) return; if (f.size > 3e7) { sorry('That isn’t a backup', 'This file is far too large. A backup has “backup” in its name and ends in .txt.'); return; }
     var r = new FileReader(); r.onerror = function () { sorry('That didn’t work', 'The file couldn’t be opened. Try copying it to this ' + App.DEV + ' first.'); };
     r.onload = function () {
-      var b = K.read(String(r.result)); if (!b) sorry('That isn’t a backup', 'A backup is called mood-2-backup and ends in .txt. Nothing has changed.'); else if (b.newer) sorry('This backup is newer than the app', 'Close the app and open it again with internet, so it can update. Then try again.'); else if (b.broken) sorry('This backup is damaged', 'Its last line is missing or was changed, so it can’t be read. Nothing has changed.');
+      var b = K.read(String(r.result)); if (!b) sorry('That isn’t a backup', 'A backup has “backup” in its name and ends in .txt. Nothing has changed.'); else if (b.newer) sorry('This backup is newer than the app', 'Close the app and open it again with internet, so it can update. Then try again.'); else if (b.broken) sorry('This backup is damaged', 'Its last line is missing or was changed, so it can’t be read. Nothing has changed.');
       else offer('Bring this backup back?', b.data, 'Saved on ' + (b.on ? K.long(b.on) : 'an unknown day') + '. What’s already here stays, what’s missing is added.' + (b.lost ? ' ' + D.cap(many(b.lost, 'entry', 'entries')) + ' couldn’t be read.' : ''), 'Bring it back');
     }; r.readAsText(f);
   }
@@ -148,7 +148,7 @@
   function put(k) { try { sessionStorage.setItem(LATER, k); } catch (e) { none(); } } function got() { try { return sessionStorage.getItem(LATER); } catch (e) { return null; } }
   App.first = function () { return (phone || test) && !standalone() && !got() ? 'install' : 'welcome'; };
   function how() {
-    var t = 'Put it on your home screen', x = 'It opens like an app, also without internet.', b = '';
+    var t = 'Put Selfhood on your home screen', x = 'It opens like an app, also without internet.', b = '';
     if (ui.added) { t = 'It’s on your home screen'; x = 'Open it from there from now on. What you save here comes with it.'; b = '<button class="other" data-do="notinstall">Stay here for now</button>'; }
     else if (ask) b = '<button class="main" data-do="addhome">Add to home screen</button>';
     else if (kind === 'inapp' && !ios) { t = 'Open this in Chrome first'; x = 'This window belongs to another app. What you write here wouldn’t be in your own app later.'; b = '<a class="main" href="' + esc(chrome) + '">Open in Chrome</a><button class="other" data-do="copylink">Copy the link</button>'; }

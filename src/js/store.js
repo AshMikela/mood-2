@@ -126,6 +126,7 @@
   }
 
   // ---------- A backup you can also read ----------
+  // The mark keeps the app's first name, so every backup can be read, whenever it was made.
   var MARK = '{"app":"mood-2",', DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function long(k) { var p = k.split('-'); return DAYS[D.weekday(k)] + ' ' + (+p[2]) + ' ' + MONTHS[p[1] - 1] + ' ' + p[0]; }
   // Everything as plain text first, for you or for someone you want to show it to. The app itself only reads the last line.
@@ -133,7 +134,7 @@
     var was = D.data, out = [], ms = data.moments.slice().sort(function (a, b) { return a.ts - b.ts; }), days = {}; D.data = data;
     try {
       ms.forEach(function (m) { var k = D.dayKey(m.ts); (days[k] = days[k] || []).push(m); }); Object.keys(data.days).forEach(function (k) { var d = data.days[k]; if (d.acts.length || d.like.length || d.good) days[k] = days[k] || []; }); var ks = Object.keys(days).sort();
-      out.push('MOOD 2: A COPY OF MY DIARY', '', 'Saved on ' + long(D.dayKey(at)) + ' at ' + D.clock(at) + '. ' + ms.length + (ms.length === 1 ? ' moment' : ' moments') + (ks.length ? ', from ' + long(ks[0]) + ' to ' + long(ks[ks.length - 1]) : '') + '.', '', 'This is a personal diary, not a medical record.', 'To bring it back: open Mood 2, then Me, Settings, \u201cBring a backup back\u201d, and choose this file.', 'The last line of this file is for the app. Please leave it as it is.');
+      out.push('SELFHOOD: A COPY OF MY DIARY', '', 'Saved on ' + long(D.dayKey(at)) + ' at ' + D.clock(at) + '. ' + ms.length + (ms.length === 1 ? ' moment' : ' moments') + (ks.length ? ', from ' + long(ks[0]) + ' to ' + long(ks[ks.length - 1]) : '') + '.', '', 'This is a personal diary, not a medical record.', 'To bring it back: open Selfhood, then Me, Settings, \u201cBring a backup back\u201d, and choose this file.', 'The last line of this file is for the app. Please leave it as it is.');
       ks.forEach(function (k) {
         var d = data.days[k] || { acts: [], like: [] }, says = function (l) { return D.join(l.map(function (a) { return D.past(a, 'I'); })); }; out.push('', '', long(k), '');
         days[k].forEach(function (m) { out.push(('  ' + D.clock(m.ts)).slice(-5) + '  ' + D.plain(D.moment(m, 'I', true))); if (m.note) out.push('       Note: ' + m.note.replace(/\n/g, '\n       ')); });
@@ -148,7 +149,7 @@
     var l = String(raw).replace(/^\ufeff/, '').split(/\r?\n/), i = l.length - 1, x; while (i >= 0 && l[i].trim().indexOf(MARK) !== 0) i--; if (i < 0) return null;
     try { x = JSON.parse(l[i].trim()); } catch (e) { return { broken: true }; } if (x.diary && x.diary.v > 2) return { newer: true }; var c = clean(x.diary); return c ? { data: c.data, lost: c.lost, on: typeof x.on === 'string' && isDay(x.on.slice(0, 10)) ? x.on.slice(0, 10) : '' } : { broken: true };
   }
-  function name(at) { return 'mood-2-backup-' + D.dayKey(at) + '.txt'; }
+  function name(at) { return 'selfhood-backup-' + D.dayKey(at) + '.txt'; }
 
   // ---------- Version 1 ----------
   var V1ABOUT = { 'work or study': 'work', sleep: 'sleep', friends: 'friends', family: 'family', partner: 'partner', 'body or health': 'health', health: 'health', money: 'money', overthinking: 'think', 'being active': 'active', 'being alone': 'alone', 'food or drink': 'food', 'phone or social media': 'phone', home: 'home', 'caring for someone': 'caring', 'hobbies or fun': 'fun', 'how i see myself': 'self', 'waiting for news': 'news', 'something else': '' };

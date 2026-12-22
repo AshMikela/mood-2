@@ -2,14 +2,14 @@
 <html lang="en" data-view="today">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-TG5Rrv9l6jOL5foQN5kbmA7ooj6hEZfDDq8RwQw2I48='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<title>Mood 2</title>
-<meta name="description" content="A diary in one sentence: what you feel, what it’s about, what you did. Everything stays on your phone.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-qT88ipBiIqVmicetGvRZLwBRAIJnOIC0bfLTkYJKbds='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Selfhood</title>
+<meta name="description" content="A wellness journal in one sentence: what you feel, what it’s about, what you did. Everything stays on your phone.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Mood 2, a diary in one sentence">
+<meta property="og:title" content="Selfhood, a wellness journal">
 <meta property="og:description" content="What you feel, what it’s about, what you did. No account, and everything stays on your phone.">
-<meta property="og:url" content="https://ashmikela.github.io/mood-2/">
-<meta property="og:image" content="https://ashmikela.github.io/mood-2/share.jpg">
+<meta property="og:url" content="https://ashmikela.github.io/selfhood/">
+<meta property="og:image" content="https://ashmikela.github.io/selfhood/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A soft sphere in two colours, and the question: How are you?">
@@ -20,7 +20,7 @@
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mood 2">
+<meta name="apple-mobile-web-app-title" content="Selfhood">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1668,6 +1668,7 @@ b { font-weight: 560; }
   }
 
   // ---------- A backup you can also read ----------
+  // The mark keeps the app's first name, so every backup can be read, whenever it was made.
   var MARK = '{"app":"mood-2",', DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function long(k) { var p = k.split('-'); return DAYS[D.weekday(k)] + ' ' + (+p[2]) + ' ' + MONTHS[p[1] - 1] + ' ' + p[0]; }
   // Everything as plain text first, for you or for someone you want to show it to. The app itself only reads the last line.
@@ -1675,7 +1676,7 @@ b { font-weight: 560; }
     var was = D.data, out = [], ms = data.moments.slice().sort(function (a, b) { return a.ts - b.ts; }), days = {}; D.data = data;
     try {
       ms.forEach(function (m) { var k = D.dayKey(m.ts); (days[k] = days[k] || []).push(m); }); Object.keys(data.days).forEach(function (k) { var d = data.days[k]; if (d.acts.length || d.like.length || d.good) days[k] = days[k] || []; }); var ks = Object.keys(days).sort();
-      out.push('MOOD 2: A COPY OF MY DIARY', '', 'Saved on ' + long(D.dayKey(at)) + ' at ' + D.clock(at) + '. ' + ms.length + (ms.length === 1 ? ' moment' : ' moments') + (ks.length ? ', from ' + long(ks[0]) + ' to ' + long(ks[ks.length - 1]) : '') + '.', '', 'This is a personal diary, not a medical record.', 'To bring it back: open Mood 2, then Me, Settings, \u201cBring a backup back\u201d, and choose this file.', 'The last line of this file is for the app. Please leave it as it is.');
+      out.push('SELFHOOD: A COPY OF MY DIARY', '', 'Saved on ' + long(D.dayKey(at)) + ' at ' + D.clock(at) + '. ' + ms.length + (ms.length === 1 ? ' moment' : ' moments') + (ks.length ? ', from ' + long(ks[0]) + ' to ' + long(ks[ks.length - 1]) : '') + '.', '', 'This is a personal diary, not a medical record.', 'To bring it back: open Selfhood, then Me, Settings, \u201cBring a backup back\u201d, and choose this file.', 'The last line of this file is for the app. Please leave it as it is.');
       ks.forEach(function (k) {
         var d = data.days[k] || { acts: [], like: [] }, says = function (l) { return D.join(l.map(function (a) { return D.past(a, 'I'); })); }; out.push('', '', long(k), '');
         days[k].forEach(function (m) { out.push(('  ' + D.clock(m.ts)).slice(-5) + '  ' + D.plain(D.moment(m, 'I', true))); if (m.note) out.push('       Note: ' + m.note.replace(/\n/g, '\n       ')); });
@@ -1690,7 +1691,7 @@ b { font-weight: 560; }
     var l = String(raw).replace(/^\ufeff/, '').split(/\r?\n/), i = l.length - 1, x; while (i >= 0 && l[i].trim().indexOf(MARK) !== 0) i--; if (i < 0) return null;
     try { x = JSON.parse(l[i].trim()); } catch (e) { return { broken: true }; } if (x.diary && x.diary.v > 2) return { newer: true }; var c = clean(x.diary); return c ? { data: c.data, lost: c.lost, on: typeof x.on === 'string' && isDay(x.on.slice(0, 10)) ? x.on.slice(0, 10) : '' } : { broken: true };
   }
-  function name(at) { return 'mood-2-backup-' + D.dayKey(at) + '.txt'; }
+  function name(at) { return 'selfhood-backup-' + D.dayKey(at) + '.txt'; }
 
   // ---------- Version 1 ----------
   var V1ABOUT = { 'work or study': 'work', sleep: 'sleep', friends: 'friends', family: 'family', partner: 'partner', 'body or health': 'health', health: 'health', money: 'money', overthinking: 'think', 'being active': 'active', 'being alone': 'alone', 'food or drink': 'food', 'phone or social media': 'phone', home: 'home', 'caring for someone': 'caring', 'hobbies or fun': 'fun', 'how i see myself': 'self', 'waiting for news': 'news', 'something else': '' };
@@ -2484,7 +2485,7 @@ b { font-weight: 560; }
 // Everything around the diary: the first pages, help and numbers, the two questions, settings, backup, the home screen and updates.
 (function () {
   'use strict';
-  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = '7571bd9f';
+  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = '6e5e11b2';
   var ua = navigator.userAgent || '', android = /Android/i.test(ua), ios = !android && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)), phone = android || ios, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function none() { /* nothing to do */ }
   function many(n, one, more) { return n + ' ' + (n === 1 ? one : more || one + 's'); }
@@ -2569,7 +2570,7 @@ b { font-weight: 560; }
   // ---------- Settings ----------
   function when(h, m) {
     var t = new Date(), s = new Date(t.getFullYear(), t.getMonth(), t.getDate(), h, m), f = function (d) { return d.getFullYear() + D.two(d.getMonth() + 1) + D.two(d.getDate()) + 'T' + D.two(d.getHours()) + D.two(d.getMinutes()) + '00'; }, z = ''; if (s < t) s.setDate(s.getDate() + 1); try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { z = ''; }
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('How are you?') + '&details=' + encodeURIComponent('Open Mood 2, or just let it pass.\n' + location.origin + location.pathname) + '&dates=' + f(s) + '/' + f(new Date(s.getTime() + 3e5)) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + (z ? '&ctz=' + encodeURIComponent(z) : '');
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('How are you?') + '&details=' + encodeURIComponent('Open Selfhood, or just let it pass.\n' + location.origin + location.pathname) + '&dates=' + f(s) + '/' + f(new Date(s.getTime() + 3e5)) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + (z ? '&ctz=' + encodeURIComponent(z) : '');
   }
   A.settings = function () {
     var s = App.data.set, ch = function (k, l) { return '<div class="chips">' + l.map(function (x) { return '<button class="chip" data-do="set" data-k="' + k + '" data-v="' + x[0] + '" aria-pressed="' + (String(s[k]) === String(x[0])) + '">' + x[1] + '</button>'; }).join('') + '</div>'; }, row = function (d, t) { return '<button class="other" data-do="' + d + '">' + t + '</button>'; };
@@ -2578,7 +2579,7 @@ b { font-weight: 560; }
       '<div><p>Light</p>' + ch('look', [['auto', 'Dark in the evening'], ['phone', 'Like my ' + App.DEV], ['light', 'Always light'], ['dark', 'Always dark']]) + '</div>' +
       '<div><p>Look back at the day from</p>' + ch('evening', [[17, '17:00'], [18, '18:00'], [20, '20:00'], [30, 'Never']]) + '</div><div><p>My week ends on</p>' + ch('week', [[5, 'Friday'], [6, 'Saturday'], [0, 'Sunday'], [9, 'Never']]) + '</div>' +
       '<div><p>Good to know</p>' + ch('know', [[1, 'On'], [0, 'Off']]) + '<p class="small" style="margin-top:9px">A short note from research after you save how you feel. Three a day at most.</p></div>' +
-      '<div><p>This app</p><div class="stack rows">' + row('help', 'Help and my numbers') + (phone && !standalone() ? row('install', 'Add to home screen') : '') + row('wipe', 'Delete everything') + '</div></div><p class="small">Mood 2, version ' + VERSION + '. It’s a diary, not therapy. Everything stays on this ' + App.DEV + '.</p></div>');
+      '<div><p>This app</p><div class="stack rows">' + row('help', 'Help and my numbers') + (phone && !standalone() ? row('install', 'Add to home screen') : '') + row('wipe', 'Delete everything') + '</div></div><p class="small">Selfhood, version ' + VERSION + '. It’s a diary, not therapy. Everything stays on this ' + App.DEV + '.</p></div>');
     // Any time you like. The link always carries the time that's in the box.
     $('#rtime').addEventListener('input', function () { var t = /^(\d\d):(\d\d)/.exec(this.value); if (t) $('#radd').href = when(+t[1], +t[2]); });
   };
@@ -2602,10 +2603,10 @@ b { font-weight: 560; }
   A.restore = function () { var f = $('#file'); f.value = ''; f.click(); };
   function sorry(t, x) { App.panel('<h2 class="h2">' + t + '</h2><p style="margin:8px 0 18px">' + x + '</p><button class="main" data-do="shut">Okay</button>'); }
   function opened(f) {
-    if (!f) return; if (f.size > 3e7) { sorry('That isn’t a backup', 'This file is far too large. A backup is called mood-2-backup and ends in .txt.'); return; }
+    if (!f) return; if (f.size > 3e7) { sorry('That isn’t a backup', 'This file is far too large. A backup has “backup” in its name and ends in .txt.'); return; }
     var r = new FileReader(); r.onerror = function () { sorry('That didn’t work', 'The file couldn’t be opened. Try copying it to this ' + App.DEV + ' first.'); };
     r.onload = function () {
-      var b = K.read(String(r.result)); if (!b) sorry('That isn’t a backup', 'A backup is called mood-2-backup and ends in .txt. Nothing has changed.'); else if (b.newer) sorry('This backup is newer than the app', 'Close the app and open it again with internet, so it can update. Then try again.'); else if (b.broken) sorry('This backup is damaged', 'Its last line is missing or was changed, so it can’t be read. Nothing has changed.');
+      var b = K.read(String(r.result)); if (!b) sorry('That isn’t a backup', 'A backup has “backup” in its name and ends in .txt. Nothing has changed.'); else if (b.newer) sorry('This backup is newer than the app', 'Close the app and open it again with internet, so it can update. Then try again.'); else if (b.broken) sorry('This backup is damaged', 'Its last line is missing or was changed, so it can’t be read. Nothing has changed.');
       else offer('Bring this backup back?', b.data, 'Saved on ' + (b.on ? K.long(b.on) : 'an unknown day') + '. What’s already here stays, what’s missing is added.' + (b.lost ? ' ' + D.cap(many(b.lost, 'entry', 'entries')) + ' couldn’t be read.' : ''), 'Bring it back');
     }; r.readAsText(f);
   }
@@ -2631,7 +2632,7 @@ b { font-weight: 560; }
   function put(k) { try { sessionStorage.setItem(LATER, k); } catch (e) { none(); } } function got() { try { return sessionStorage.getItem(LATER); } catch (e) { return null; } }
   App.first = function () { return (phone || test) && !standalone() && !got() ? 'install' : 'welcome'; };
   function how() {
-    var t = 'Put it on your home screen', x = 'It opens like an app, also without internet.', b = '';
+    var t = 'Put Selfhood on your home screen', x = 'It opens like an app, also without internet.', b = '';
     if (ui.added) { t = 'It’s on your home screen'; x = 'Open it from there from now on. What you save here comes with it.'; b = '<button class="other" data-do="notinstall">Stay here for now</button>'; }
     else if (ask) b = '<button class="main" data-do="addhome">Add to home screen</button>';
     else if (kind === 'inapp' && !ios) { t = 'Open this in Chrome first'; x = 'This window belongs to another app. What you write here wouldn’t be in your own app later.'; b = '<a class="main" href="' + esc(chrome) + '">Open in Chrome</a><button class="other" data-do="copylink">Copy the link</button>'; }

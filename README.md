@@ -1,10 +1,12 @@
-# Mood 2
+# Selfhood
 
 A private diary for your phone. You save a moment: what you feel, what it's about, what you did. When the same thing keeps coming back, the app asks "Is this you?", and you can turn a habit into a small plan.
 
-It's here: **https://ashmikela.github.io/mood-2/**
+It's here: **https://ashmikela.github.io/selfhood/**
 
-"Mood 2" is a working name. This is a personal test, not a finished product, so search engines are asked not to list it.
+This is a personal test, not a finished product, so search engines are asked not to list it.
+
+Until 23 December 2026 it was called "Mood 2". Its first address, https://ashmikela.github.io/mood-2/, still works and gets the same versions. In the same browser both open the same diary.
 
 ## Your diary stays on your phone
 
@@ -12,11 +14,11 @@ It's here: **https://ashmikela.github.io/mood-2/**
 - The app can only load its own files. The one exception is the typeface: until its files are part of the app, your browser gets it from Google Fonts once. Nothing you write is sent there.
 - A backup is a text file that you save yourself. You can read it, and the app can read it back.
 - A page can't wake itself up at a set time. For a daily reminder, Settings opens a ready-made event in your Google Calendar, at the time you chose. The event holds that time, your time zone, "How are you?" and the app's address, nothing from your diary. On an iPhone it also points to the Reminders app.
-- If you clear your browser's data, the diary is gone too. Version 1 and this app share one address (`ashmikela.github.io`), so clearing that site's data removes both diaries. Save a backup now and then.
+- If you clear your browser's data, the diary is gone too. The version before this one, [Mood diary](https://ashmikela.github.io/mood-diary/), shares its address (`ashmikela.github.io`), so clearing that site's data removes both diaries. Save a backup now and then.
 
 ## Put it on your phone
 
-1. Open https://ashmikela.github.io/mood-2/ in Chrome, not inside another app such as a chat.
+1. Open https://ashmikela.github.io/selfhood/ in Chrome, not inside another app such as a chat.
 2. Tap ⋮ at the top right, then **Add to home screen** or **Install app**. In Samsung Internet, tap ☰, then **Add page to**, then **Home screen**.
 3. Open it from your home screen. It works without internet.
 
@@ -59,7 +61,7 @@ Emergency numbers are shown only where two official sources agree on them (check
 
 ## How it's made
 
-Everything is in `src/`. `node build.js` puts it together in `docs/`, the folder that gets served.
+Everything is in `src/`. `node build.js` puts it together in `docs/`, the folder that gets served. For the first address it's `node build.js mood-2`: the same files, only the id a phone knows the app by stays the old one.
 
 | File | What it does |
 | --- | --- |
