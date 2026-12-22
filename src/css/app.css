@@ -86,20 +86,18 @@ input[type=text], input[type=tel], input[type=time], textarea { width: 100%; min
 /* ---------- Bottom bar ---------- */
 #nav { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--nav) + var(--low)); padding: 0 calc(50% - min(50% - 20px, 184px)) var(--low); display: grid; grid-template-columns: 1fr var(--mid) 1fr; align-items: center; transition: opacity .3s, transform .5s var(--ease); }
 #nav.off { opacity: 0; transform: translateY(24px); pointer-events: none; visibility: hidden; transition: opacity .16s, transform .3s, visibility 0s .3s; }
-#nav > * { grid-row: 1; } #nav > :nth-child(2) { grid-column: 1; } #nav > :nth-child(3) { grid-column: 2; } #nav > :nth-child(4) { grid-column: 3; }
-/* Both pages share one bar, and the one you're on lies on a lighter piece that moves over. */
-/* The bar opens around the plus. */
-/* Two even shapes with the plus between them, so each word stands in the middle of its own, selected or not. The light piece slides from one to the other. */
-.dock { grid-column: 1 / -1; height: var(--dock-h); position: relative; isolation: isolate; } .dock::before, .dock::after { content: ''; position: absolute; top: 0; bottom: 0; width: calc(50% - var(--mid) / 2); border-radius: 19px; background: var(--dock); } .dock::before { left: 0; } .dock::after { right: 0; }
-.dock i { position: absolute; z-index: 1; inset: 4px auto 4px 4px; width: calc(50% - var(--mid) / 2 - 8px); border-radius: 15px; background: var(--on-dock); box-shadow: 0 1px 3px rgb(40 34 60 / .16), 0 4px 10px -6px rgb(40 34 60 / .3); transition: transform .42s var(--ease); } [data-view=me] .dock i { transform: translateX(calc(100% + var(--mid) + 8px)); }
-#nav .tab { height: var(--dock-h); padding-top: 2px; text-align: center; font-size: 16px; font-weight: 460; color: var(--soft); position: relative; transition: color .2s; } #nav .tab[aria-current=page] { color: var(--ink); font-weight: 600; } #nav .tab:focus-visible { outline-offset: -5px; border-radius: 20px; }
+
+/* Today and Me are two even shapes with the plus between them, so each word stands in the middle of its own. The one you're on lights up from inside, the other goes out. Nothing travels between them. */
+#nav .tab { height: var(--dock-h); padding-top: 2px; border-radius: 19px; background: var(--dock); text-align: center; font-size: 16px; font-weight: 460; color: var(--soft); position: relative; isolation: isolate; transition: color .24s, font-weight .24s, background-color .24s; } #nav .tab[aria-current=page] { color: var(--ink); font-weight: 600; } #nav .tab:focus-visible { outline-offset: -5px; border-radius: 20px; }
+#nav .tab::before { content: ''; position: absolute; z-index: -1; inset: 4px; border-radius: 15px; background: var(--on-dock); box-shadow: 0 1px 3px rgb(40 34 60 / .16), 0 4px 10px -6px rgb(40 34 60 / .3); opacity: 0; transform: scale(.9, .8); transition: opacity .18s, transform .3s; } #nav .tab:active::before { opacity: .4; } #nav .tab[aria-current=page]::before { opacity: 1; transform: none; transition: opacity .26s, transform .36s var(--ease); }
 #nav .dot { position: absolute; right: 16px; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--tint); opacity: 0; transition: opacity .3s; } #nav .new .dot { opacity: 1; } /* in the corner of the shape, so the word stays exactly in the middle */
 .plus { position: relative; width: var(--ball); height: var(--ball); margin: auto; border-radius: 50%; display: grid; place-items: center; transition: transform .3s var(--ease); } .plus:active { transform: scale(.95); } .plus:focus-visible { border-radius: 50%; }
 /* As flat as the bar, in the day's own colours. It becomes the ball when you press it. */
 .disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background-color: var(--press); transition: opacity .2s, background-color .85s; } .plus:is(.lit, .dim) .disc { background-color: transparent; } .disc img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; will-change: transform; animation: in .85s linear both; } .disc img.gone { animation: out .85s linear both; }
 .plus svg { position: relative; width: 28px; height: 28px; stroke: var(--on-press); stroke-width: 1.9; stroke-linecap: round; transition: stroke .6s; } .plus.lit svg { stroke: #fff; } .plus.dim svg { stroke: #221d2c; }
-/* On Me the words slide away under the bar instead of running behind the plus. */
-[data-view=me] #nav { --dock: var(--on-sheet); background: linear-gradient(var(--sheet), var(--sheet)) center / min(100%, var(--col)) 100% no-repeat; } [data-view=me] #nav::before { content: ''; position: absolute; left: calc(50% - min(50%, var(--col) / 2)); right: calc(50% - min(50%, var(--col) / 2)); bottom: 100%; height: 20px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; }
+/* On Me the words slide away under the bar instead of running behind the plus. When you leave, the cover stays until they're gone. */
+#nav { isolation: isolate; } #nav::before { content: ''; position: absolute; z-index: -1; left: calc(50% - min(50%, var(--col) / 2)); right: calc(50% - min(50%, var(--col) / 2)); top: -20px; bottom: 0; background: linear-gradient(transparent, var(--sheet) 20px); opacity: 0; pointer-events: none; transition: opacity .16s .1s; }
+[data-view=me] #nav { --dock: var(--on-sheet); } [data-view=me] #nav::before { opacity: 1; transition: opacity .07s; }
 
 /* ---------- Today ---------- */
 .orb { flex: 1 1 0; min-height: 150px; width: 100%; position: relative; display: block; }
@@ -184,8 +182,8 @@ b { font-weight: 560; }
 @media (min-width: 700px) { .up { bottom: auto; top: 50%; transform: translateY(-50%); border-radius: 26px; padding-bottom: 28px; animation-name: in; } .view { --gut: 28px; } }
 @media (min-width: 940px), (min-width: 600px) and (max-height: 500px) {
   .view.v-me { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; max-width: 1240px; padding: 0; overflow: hidden; } .meTop { position: static; padding: max(60px, 8vh) 56px 0 48px; }
-  .v-me .sheet { margin: 24px 24px 24px 0; border-radius: 28px; overflow: hidden auto; padding: 36px 44px 20px; min-height: 0; height: calc(100dvh - 48px); box-shadow: 0 30px 60px -40px rgb(40 34 60 / .45); scrollbar-width: none; } .v-me .sheet::after { display: none; }
-  [data-view=me] #nav { --dock: var(--in-room); left: max(0px, calc(50vw - 620px)); right: auto; width: min(50vw, 620px); padding-left: calc((min(50vw, 620px) - 320px) / 2); padding-right: calc((min(50vw, 620px) - 320px) / 2); background: none; } [data-view=me] #nav::before { display: none; }
+  .v-me .sheet { margin: 24px 24px 0 0; border-radius: 28px; overflow: hidden auto; padding: 36px 44px 20px; min-height: 0; height: calc(100dvh - 30px - var(--nav) - var(--low)); box-shadow: 0 30px 60px -40px rgb(40 34 60 / .45); scrollbar-width: none; } .v-me .sheet::after { display: none; }
+  [data-view=me] #nav { --dock: var(--in-room); } #nav::before { display: none; } /* the bar never moves, the sheet ends above it */
 }
 /* Short screens: everything a little closer together, so the question on Me is visible without scrolling. */
 @media (max-height: 799px) and (max-width: 939px), (max-height: 500px) {
@@ -206,7 +204,7 @@ b { font-weight: 560; }
   .v-check { grid-template: auto auto 1fr auto auto / 1.2fr 1fr; } .v-check .head { grid-area: 2 / 2; text-align: left; } .v-check .pad { grid-area: 2 / 1 / 6 / 2; min-height: 0; margin: 0; } .v-check .wordbox { grid-area: 3 / 2; align-self: start; } .v-check .foot { grid-area: 4 / 2 / 6 / 3; }
   .v-say { grid-template: auto auto 1fr auto / 1fr 1fr; } .v-say .mini { grid-area: 2 / 1; height: 68px; width: 68px; } .v-say .sent { grid-area: 3 / 1 / 5 / 2; font-size: 26px; } .v-say .opts { grid-area: 2 / 2 / 4 / 3; margin: 0 -8px; padding: 6px 8px 20px; min-height: 0; } .v-say .foot { grid-area: 4 / 2; padding: 4px 0 calc(12px + var(--low)); } .v-say .main { min-height: 48px; }
   .v-safe .mini, .v-idea .mini { height: 60px; width: 60px; margin: 0 0 6px; } .v-safe .stack, .v-idea .stack:not(:has(.main)) { grid-template-columns: repeat(3, 1fr); margin-top: 16px !important; }
-  .meTop { padding: 4px 28px 0 28px; } .v-me .sheet { margin: 10px 10px 10px 0; height: calc(100dvh - 20px); padding: 18px 26px 12px; } [data-view=me] #nav { left: 0; width: 50vw; padding-left: calc(25vw - 160px); padding-right: calc(25vw - 160px); }
+  .meTop { padding: 4px 28px 0 28px; } .v-me .sheet { margin: 10px 10px 0 0; height: calc(100dvh - 12px - var(--nav) - var(--low)); padding: 18px 26px 12px; }
   .hi { display: grid; column-gap: 32px; grid-template: auto 1fr auto / 1fr 1.3fr; } .hi .bar { grid-column: 1 / -1; } .hi .orb { grid-area: 2 / 1 / 4 / 2; } .hi .below { grid-area: 2 / 2; align-self: center; } .hi .foot { grid-area: 3 / 2; }
 }
 @media (max-width: 380px) { .rows.two .other { padding: 10px 7px 10px 11px; font-size: 15px; } .rows.two .other img { width: 24px; height: 24px; margin-right: 8px; } }
