@@ -1,0 +1,111 @@
+// Colours. Every mood keeps its own three shades; two moods sit side by side and are never averaged.
+// Colours are written in OKLCH: lightness, strength, hue.
+(function () {
+  'use strict';
+
+  // p = unpleasant to pleasant, e = less to more energy (0 to 100). at = its side of the ball. room = hue and strength of its light.
+  var MOODS = [
+    { name: 'in between', p: 50, e: 50, at: 20, room: [310, 0.011], cols: [[0.66, 0.075, 305], [0.73, 0.070, 340], [0.60, 0.085, 280]] },
+    { name: 'angry', p: 10, e: 88, at: 200, room: [22, 0.016], cols: [[0.55, 0.195, 28], [0.64, 0.175, 42], [0.44, 0.165, 14]] },
+    { name: 'lots of energy', p: 48, e: 92, at: 45, room: [56, 0.020], cols: [[0.71, 0.160, 55], [0.79, 0.140, 74], [0.62, 0.165, 36]] },
+    { name: 'happy', p: 86, e: 84, at: 250, room: [84, 0.019], cols: [[0.83, 0.135, 84], [0.74, 0.140, 62], [0.89, 0.095, 96]] },
+    { name: 'good', p: 90, e: 46, at: 95, room: [44, 0.017], cols: [[0.77, 0.105, 50], [0.69, 0.115, 12], [0.84, 0.085, 74]] },
+    { name: 'calm', p: 76, e: 18, at: 300, room: [196, 0.017], cols: [[0.60, 0.090, 195], [0.66, 0.095, 228], [0.75, 0.085, 172]] },
+    { name: 'tired', p: 44, e: 8, at: 145, room: [254, 0.016], cols: [[0.48, 0.095, 257], [0.59, 0.080, 280], [0.50, 0.070, 228]] },
+    { name: 'sad', p: 10, e: 26, at: 350, room: [282, 0.016], cols: [[0.38, 0.145, 280], [0.46, 0.150, 300], [0.34, 0.120, 264]] }
+  ];
+  var TAU = Math.PI * 2, RAD = Math.PI / 180;
+
+  function lab(L, C, h) { return [L, C * Math.cos(h * RAD), C * Math.sin(h * RAD)]; }
+
+  // How much of each mood there is at one place on the map. Adds up to 1 and never jumps.
+  function weights(p, e) {
+    var out = [], sum = 0, rest = 0, i;
+    for (i = 0; i < MOODS.length; i++) {
+      var dx = p - MOODS[i].p, dy = e - MOODS[i].e, d = Math.sqrt(dx * dx + dy * dy) * (i === 0 ? 1.8 : 1);
+      out.push(1 / Math.pow(d + 3, 3)); sum += out[i];
+    }
+    for (i = 0; i < out.length; i++) { out[i] = Math.max(0, out[i] / sum - 0.06); rest += out[i]; }
+    return out.map(function (w) { return w / rest; });
+  }
+
+  // What the painter needs for one ball. pts = one moment or many: [[p, e, tense], ...].
+  // even = true spreads the moods evenly around the ball (for a whole day); otherwise each keeps its own side, so nothing jumps while you drag.
+  function look(pts, even) {
+    var W = MOODS.map(function () { return 0; }), tense = 0, energy = 0, i, k;
+    pts.forEach(function (q) {
+      weights(q[0], q[1]).forEach(function (w, j) { W[j] += w / pts.length; });
+      tense += (q[2] || 0) / pts.length; energy += q[1] / 100 / pts.length;
+    });
+    var ms = W.map(function (w, j) { return { i: j, w: w }; }).sort(function (a, b) { return b.w - a.w; });
+    var cut = Math.max(pts.length > 1 ? 0.06 : 0.03, ms[4] ? ms[4].w : 0);
+    ms = ms.slice(0, 4).map(function (m) { return { i: m.i, w: Math.max(0, m.w - cut) }; }).filter(function (m) { return m.w > 0; });
+    var s = ms.reduce(function (a, m) { return a + m.w; }, 0);
+    ms.forEach(function (m) { m.w /= s; });
+    if (!even) ms.sort(function (a, b) { return a.i - b.i; });
+    var L = blank(), mean = [0, 0, 0], rooms = [], n = ms.length;
+    ms.forEach(function (m, a) {
+      var M = MOODS[m.i], warm = m.i === 1 || m.i === 2, big = Math.pow(m.w, 1.5);
+      var ang = even ? (-2.2 + a * TAU / n) : M.at * RAD, tilt = 0.98 * (1 - big);
+      var mx = Math.cos(ang) * Math.sin(tilt), my = Math.sin(ang) * Math.sin(tilt), mz = Math.cos(tilt), sp = 0.62 + 0.43 * big;
+      L.M.set([mx, my, mz, Math.pow(m.w, 1.2)], a * 4);
+      for (k = 0; k < 3; k++) {
+        var c = M.cols[k], v = lab(c[0], c[1], c[2] - (warm ? 18 * tense : 0)), b = ang + k * TAU / 3;
+        var x = mx + Math.cos(b) * sp, y = my + Math.sin(b) * sp, z = mz - 0.35 * big + 0.15 * (k - 1), l = Math.sqrt(x * x + y * y + z * z) || 1;
+        L.C.set([v[0], v[1], v[2], 0], (a * 3 + k) * 4); L.D.set([x / l, y / l, z / l, 0], (a * 3 + k) * 4);
+        for (var q = 0; q < 3; q++) mean[q] += m.w * v[q] * (k === 0 ? 0.6 : 0.2);
+      }
+      rooms.push({ h: M.room[0] - (warm ? 14 * tense : 0), c: M.room[1], w: m.w });
+    });
+    L.n = n; L.mean = mean; L.tense = tense; L.energy = energy; L.rooms = rooms; L.top = MOODS[ms.slice().sort(function (a, b) { return b.w - a.w; })[0].i].name;
+    return L;
+  }
+  function blank() { return { C: new Float32Array(48), D: new Float32Array(48), M: new Float32Array(16), n: 1, mean: [0.9, 0, 0], tense: 0, energy: 0.5, rooms: [], pearl: 0 }; }
+
+  // A moment that has no feeling yet, or something you did without naming one: mother-of-pearl.
+  function pearl() {
+    var L = blank(), cols = [[0.885, 0.010, 320], [0.845, 0.018, 252], [0.905, 0.014, 70]];
+    L.M.set([0, 0, 1, 1]);
+    cols.forEach(function (c, k) {
+      var v = lab(c[0], c[1], c[2]), b = -2.2 + k * TAU / 3, x = Math.cos(b), y = Math.sin(b), l = Math.sqrt(x * x + y * y + 0.3);
+      L.C.set([v[0], v[1], v[2], 0], k * 4); L.D.set([x / l, y / l, 0.55 / l, 0], k * 4);
+    });
+    L.mean = lab(0.74, 0.012, 290); L.rooms = [{ h: 285, c: 0.007, w: 1 }]; L.pearl = 1; L.energy = 0.4; L.top = 'pearl';
+    return L;
+  }
+
+  // The room is quiet: a plain wall and a floor, only just touched by the feeling. The colour itself stays in the ball and in the light around it.
+  function room(L, dark) {
+    var ms = L.rooms.slice().sort(function (a, b) { return b.w - a.w; }), A = [0, 0], C = 0;
+    ms.forEach(function (m) { A[0] += m.w * m.c * Math.cos(m.h * RAD); A[1] += m.w * m.c * Math.sin(m.h * RAD); C += m.w * m.c; });
+    // Moods that pull in opposite directions leave the room plain instead of muddy.
+    var h = Math.atan2(A[1], A[0]) / RAD, r = Math.sqrt(A[0] * A[0] + A[1] * A[1]), c = r * Math.min(1, r / Math.max(C, 0.001) + 0.15);
+    var own = Math.min(1, c / 0.012), base = lab(1, 0.0085, 296), ink = lab(1, 1, 300), hu = lab(1, 1, h); ink = [ink[1] * (1 - own) + hu[1] * own, ink[2] * (1 - own) + hu[2] * own];
+    if (dark) {
+      var mx = function (l, k) { var b = lab(1, 0.012, 300), f = lab(1, c * 1.05, h); return [l, b[1] * (1 - k) + f[1] * k, b[2] * (1 - k) + f[2] * k]; };
+      return { top: mx(0.175, 0.5), wall: mx(0.205, 0.6), floor: mx(0.240, 0.7), lights: [], ink: ink };
+    }
+    var sun = Math.max(0, Math.cos((h - 88) * RAD)) * Math.min(1, c / 0.014);
+    var li = function (l, k) { var f = lab(1, c, h), q = 0.45 + 0.55 * k; return [l, base[1] * (1 - own) * q + f[1] * k, base[2] * (1 - own) * q + f[2] * k]; };
+    return { top: li(0.966 + 0.006 * sun, 0.45), wall: li(0.944 + 0.016 * sun, 0.72 + 0.1 * sun), floor: li(0.893 + 0.034 * sun, 1 + 0.12 * sun), lights: [], ink: ink };
+  }
+
+  // OKLab to sRGB, 0 to 255. Too strong a colour is softened until the screen can show it, never shifted.
+  function toRgb(c) {
+    var conv = function (L, a, b) {
+      var l = L + 0.3963377774 * a + 0.2158037573 * b, m = L - 0.1055613458 * a - 0.0638541728 * b, s = L - 0.0894841775 * a - 1.2914855480 * b;
+      l = l * l * l; m = m * m * m; s = s * s * s;
+      return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+    };
+    var ok = function (v) { return v.every(function (x) { return x >= -0.001 && x <= 1.001; }); }, v = conv(c[0], c[1], c[2]);
+    if (!ok(v)) {
+      var lo = 0, hi = 1;
+      for (var n = 0; n < 16; n++) { var t = (lo + hi) / 2; if (ok(conv(c[0], c[1] * t, c[2] * t))) lo = t; else hi = t; }
+      v = conv(c[0], c[1] * lo, c[2] * lo);
+    }
+    return v.map(function (x) { x = Math.max(0, Math.min(1, x)); return Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055)); });
+  }
+  function css(c, a) { return 'rgb(' + toRgb(c).join(' ') + (a == null ? '' : ' / ' + a) + ')'; }
+
+  window.Look = { MOODS: MOODS, weights: weights, look: look, pearl: pearl, room: room, lab: lab, toRgb: toRgb, css: css };
+})();

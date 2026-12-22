@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" data-view="today">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="%POLICY%">
+<title>Mood 2</title>
+<meta name="description" content="A diary in one sentence: what you feel, what it’s about, what you did. Everything stays on your phone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f3f3f7">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mood 2">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+%FONT%
+<style>
+%CSS%
+</style>
+<script>
+// The evening look is set before anything is drawn, so the page doesn't flash white at night.
+(function () {
+  var h = new Date().getHours(), look = 'auto'; try { look = JSON.parse(localStorage.getItem('mood-2')).set.look || look; } catch (e) { /* nothing saved yet */ }
+  if (look === 'dark' || (look === 'auto' && (h >= 19 || h < 7)) || (look === 'phone' && matchMedia('(prefers-color-scheme: dark)').matches)) { document.documentElement.classList.add('dark'); document.querySelector('meta[name=theme-color]').content = '#111014'; }
+})();
+</script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="app">
+  <div id="views"><noscript><p style="padding:40px 24px">This diary needs JavaScript, because it runs entirely on your phone.</p></noscript></div>
+  <nav id="nav" class="off" aria-label="Main">
+    <button class="tab" data-do="today">Today</button>
+    <button class="plus" data-do="plus" aria-label="Add a moment"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v15M2.5 10h15"/></svg></button>
+    <button class="tab" data-do="me">Me</button>
+  </nav>
+</div>
+<div id="toast" role="status"></div>
+<div id="tell" class="vh" aria-live="polite"></div>
+<dialog id="panel" class="up" aria-label="More"></dialog>
+<script>
+%JS%
+</script>
+</body>
+</html>

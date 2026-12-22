@@ -1,0 +1,53 @@
+# Mood 2
+
+A private diary for your phone. You save a moment: what you feel, what it's about, what you did. When the same thing keeps coming back, the app asks "Is this you?", and you can turn a habit into a small plan.
+
+It's here: **https://ashmikela.github.io/mood-2/**
+
+"Mood 2" is a working name. This is a personal test, not a finished product, so search engines are asked not to list it.
+
+## Your diary stays on your phone
+
+- There's no account, no server and no AI. What you write is kept in your browser's storage on the phone.
+- The app can only load its own files. The one exception is the typeface: until its files are part of the app, your browser gets it from Google Fonts once. Nothing you write is sent there.
+- A backup is a text file that you save yourself. You can read it, and the app can read it back.
+- If you clear your browser's data, the diary is gone too. Version 1 and this app share one address (`ashmikela.github.io`), so clearing that site's data removes both diaries. Save a backup now and then.
+
+## Put it on your Android phone
+
+1. Open https://ashmikela.github.io/mood-2/ in Chrome, not inside another app such as a chat.
+2. Tap ⋮ at the top right, then **Add to home screen** or **Install app**. In Samsung Internet, tap ☰, then **Add page to**, then **Home screen**.
+3. Open it from your home screen. It works without internet.
+
+If version 1 is on the same phone and in the same browser, the app offers to copy that diary once. Version 1 keeps its own diary, unchanged.
+
+## How it counts
+
+- It looks at the last eight weeks, and only at what you saved.
+- A pattern needs at least five moments. It also has to happen clearly more often than it otherwise does for you, so clearly that luck alone would do it less than once in 500 tries.
+- The count always stands next to the sentence. Tap the small spheres to see the moments behind it.
+- These are hints, not proof. You decide whether a sentence is true.
+
+## What it isn't
+
+It isn't therapy or medical advice, and it doesn't tell you what you have. After two heavy weeks it can ask two short questions that doctors use too, and it points to real help.
+
+If you pick “hopeless”, or write something like “I don't want to live”, the app asks one question and shows ways to get help. It compares your words with a list on the phone, nothing is sent. The list is in English and can miss things, so “Need help now?” is always at the top of Today.
+
+Emergency numbers are shown only where two official sources agree on them (checked on 22 December 2026, listed in `tools/numbers.tsv`). For other countries the app says that it has no checked number.
+
+## How it's made
+
+Everything is in `src/`. `node build.js` puts it together in `docs/`, the folder that gets served.
+
+| File | What it does |
+| --- | --- |
+| `js/diary.js` | The counting, and what is asked when |
+| `js/content.js` | Every word, reason, action and idea |
+| `js/store.js` | Saving, backups, copying the version 1 diary |
+| `js/app.js`, `js/setup.js` | The screens |
+| `js/look.js`, `js/paint.js`, `js/field.js`, `js/stage.js` | The spheres |
+| `js/places.js` | Emergency numbers, made by `node tools/places.js` |
+| `sw.js` | Opening without internet, and updates |
+
+Checks: `node tests/diary.js` (counting), `node tests/words.js` (which words bring the question about help), `node tests/store.js` (saving and backups), `node tests/contrast.js` (readable text).

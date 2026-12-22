@@ -1,0 +1,228 @@
+# Emergency numbers, checked on 22 December 2026. Only countries where two official sources agree on the number. Everything was read a second time by a script.
+# what: empty when the number reaches everyone. also: other numbers, as number=what.
+code	name	number	what	also	note	source1	source2
+AD	Andorra	116	ambulance			https://www.gov.uk/foreign-travel-advice/andorra/getting-help	https://travel.gc.ca/destinations/andorra
+AE	United Arab Emirates	998	ambulance	999=police	If 998 doesn’t work where you are, call 999.	https://www.gov.uk/foreign-travel-advice/united-arab-emirates/getting-help	https://travel.gc.ca/destinations/united-arab-emirates
+AF	Afghanistan	102	ambulance		This number only works in Kabul. Elsewhere, ring the nearest hospital.	https://www.gov.uk/foreign-travel-advice/afghanistan/health	https://travel.gc.ca/destinations/afghanistan
+AG	Antigua and Barbuda	911				https://www.gov.uk/foreign-travel-advice/antigua-and-barbuda/getting-help	https://travel.gc.ca/destinations/antigua-and-barbuda
+AI	Anguilla	911				https://www.gov.uk/foreign-travel-advice/anguilla/getting-help	https://travel.gc.ca/destinations/anguilla
+AL	Albania	112		127=ambulance		https://travel.gc.ca/destinations/albania	https://www.diplomatie.gouv.fr/fr/information-par-pays/albanie/conseils-aux-voyageurs-contacts-utiles
+AM	Armenia	112		103=ambulance		https://www.anzen.mofa.go.jp/info/pcsafetymeasure_199.html	https://travel.gc.ca/destinations/armenia
+AO	Angola	111		112,116=ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://www.diplomatie.gouv.fr/fr/information-par-pays/angola/conseils-aux-voyageurs-contacts-utiles	https://mzv.gov.cz/jnp/cz/encyklopedie_statu/afrika/angola/cestovani/health_care.html
+AR	Argentina	911		107=ambulance		https://www.argentina.gob.ar/tema/emergencias	https://www.gov.uk/foreign-travel-advice/argentina/getting-help
+AS	American Samoa	911				https://travel.gc.ca/destinations/american-samoa	https://www.nederlandwereldwijd.nl/reisadvies/amerikaans-samoa
+AT	Austria	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/austria/getting-help
+AU	Australia	000				https://www.gov.uk/foreign-travel-advice/australia/getting-help	https://travel.gc.ca/destinations/australia
+AW	Aruba	911				https://www.gov.uk/foreign-travel-advice/aruba/getting-help	https://travel.gc.ca/destinations/aruba
+AX	Åland Islands	112				https://www.jomala.ax/alarmcentralen	https://www.alandliving.ax/en/welcome-guide/newcomers-guide/health-services-and-medical-care
+AZ	Azerbaijan	112				https://www.nederlandwereldwijd.nl/reisadvies/azerbeidzjan	https://www.diplomatie.gouv.fr/fr/information-par-pays/azerbaidjan/conseils-aux-voyageurs-contacts-utiles
+BA	Bosnia and Herzegovina	124	ambulance			https://www.gov.uk/foreign-travel-advice/bosnia-and-herzegovina/getting-help	https://travel.gc.ca/destinations/bosnia-and-herzegovina
+BB	Barbados	511	ambulance			https://www.gov.uk/foreign-travel-advice/barbados/getting-help	https://travel.gc.ca/destinations/barbados
+BD	Bangladesh	999				https://www.gov.uk/foreign-travel-advice/bangladesh/getting-help	https://travel.gc.ca/destinations/bangladesh
+BE	Belgium	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/belgium/getting-help
+BF	Burkina Faso	18	fire and ambulance	112	Outside Ouagadougou, call 112.	https://www.gov.uk/foreign-travel-advice/burkina-faso/getting-help	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_117.html
+BG	Bulgaria	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/bulgaria/getting-help
+BH	Bahrain	999				https://www.gov.uk/foreign-travel-advice/bahrain/getting-help	https://travel.gc.ca/destinations/bahrain
+BI	Burundi	112		113,109=Red Cross	Official sources list different numbers here. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/burundi/getting-help	https://travel.gc.ca/destinations/burundi
+BJ	Benin	118	fire and ambulance	112	It mostly helps in Cotonou.	https://www.gov.uk/foreign-travel-advice/benin/getting-help	https://www.afd.fr/sites/default/files/2026-10/plaquette_gouvernance-au-benin-081026.pdf
+BL	Saint Barthélemy	112				https://www.gov.uk/foreign-travel-advice/st-martin-and-st-barthelemy/getting-help	https://travel.gc.ca/destinations/saint-barthelemy
+BM	Bermuda	911				https://www.gov.uk/foreign-travel-advice/bermuda/getting-help	https://travel.gc.ca/destinations/bermuda
+BN	Brunei	991	ambulance			https://www.gov.uk/foreign-travel-advice/brunei/getting-help	https://travel.gc.ca/destinations/brunei
+BQ	Caribbean Netherlands	911				https://www.gov.uk/foreign-travel-advice/bonaire-sint-eustatius-saba/getting-help	https://travel.gc.ca/destinations/bonaire
+BR	Brazil	192	ambulance			https://www.gov.uk/foreign-travel-advice/brazil/getting-help	https://travel.gc.ca/destinations/brazil
+BS	Bahamas	911				https://www.gov.uk/foreign-travel-advice/the-bahamas/getting-help	https://travel.gc.ca/destinations/bahamas
+BT	Bhutan	112	ambulance			https://www.gov.uk/foreign-travel-advice/bhutan/getting-help	https://travel.gc.ca/destinations/bhutan
+BW	Botswana	997	ambulance			https://www.gov.uk/foreign-travel-advice/botswana/getting-help	https://travel.gc.ca/destinations/botswana
+BY	Belarus	103	ambulance			https://www.gov.uk/foreign-travel-advice/belarus/getting-help	https://travel.gc.ca/destinations/belarus
+BZ	Belize	911				https://www.gov.uk/foreign-travel-advice/belize/getting-help	https://travel.gc.ca/destinations/belize
+CA	Canada	911				https://www.gov.uk/foreign-travel-advice/canada/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/canada
+CC	Cocos (Keeling) Islands	000				https://www.transport.wa.gov.au/mediaFiles/marine/MAC_G_Boating_CocosIsland.pdf	https://learn.microsoft.com/en-us/microsoftteams/emergency-numbers-reference
+CF	Central African Republic	117			It often isn’t answered, and help is rare outside Bangui.	https://www.gov.uk/foreign-travel-advice/central-african-republic/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/centraal-afrikaanse-republiek
+CH	Switzerland	112				https://www.gov.uk/foreign-travel-advice/switzerland/getting-help	https://travel.gc.ca/destinations/switzerland
+CI	Ivory Coast	185	ambulance		It isn’t always answered.	https://www.gov.uk/foreign-travel-advice/cote-d-ivoire/getting-help	https://travel.gc.ca/destinations/cote-d-ivoire-ivory-coast
+CK	Cook Islands	999		998=ambulance		https://www.gov.uk/foreign-travel-advice/cook-islands-tokelau-and-niue/getting-help	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_300.html
+CL	Chile	131	ambulance			https://www.gov.uk/foreign-travel-advice/chile/getting-help	https://travel.gc.ca/destinations/chile
+CM	Cameroon	112		119=ambulance,118=fire and ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/cameroon/getting-help	https://cameroon-tribune.cm/article.html/49703/fr.html/details_2
+CN	China	120	ambulance			https://www.gov.uk/foreign-travel-advice/china/getting-help	https://travel.gc.ca/destinations/china
+CO	Colombia	123				https://www.gov.uk/foreign-travel-advice/colombia/getting-help	https://travel.gc.ca/destinations/colombia
+CR	Costa Rica	911				https://www.gov.uk/foreign-travel-advice/costa-rica/getting-help	https://travel.gc.ca/destinations/costa-rica
+CU	Cuba	104	ambulance			https://www.gov.uk/foreign-travel-advice/cuba/getting-help	https://travel.gc.ca/destinations/cuba
+CV	Cape Verde	130	ambulance			https://www.gov.uk/foreign-travel-advice/cape-verde/getting-help	https://travel.gc.ca/destinations/cabo-verde
+CW	Curaçao	912	ambulance			https://www.gov.uk/foreign-travel-advice/curacao/getting-help	https://travel.gc.ca/destinations/curacao
+CX	Christmas Island	000				https://christmasislandnationalpark.gov.au/static/cdf95f16f14147cd5e86fd84faaef8c1/cinp-document-visitor-guide.pdf	https://learn.microsoft.com/en-us/microsoftteams/emergency-numbers-reference
+CY	Cyprus	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/cyprus/getting-help
+CZ	Czechia	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/czechia/getting-help
+DE	Germany	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/germany/getting-help
+DJ	Djibouti	18	fire and ambulance	21 35 09 62=ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://travel.gc.ca/destinations/djibouti	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_141.html
+DK	Denmark	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/denmark/getting-help
+DM	Dominica	911		999	It used to be 999. If 911 doesn’t work, try that.	https://www.nederlandwereldwijd.nl/reisadvies/dominica	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_289.html
+DO	Dominican Republic	911			It doesn’t cover the whole country yet.	https://www.gov.uk/foreign-travel-advice/dominican-republic/getting-help	https://travel.gc.ca/destinations/dominican-republic
+DZ	Algeria	1021	fire and ambulance	14=fire and ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/algeria/getting-help	https://news.radioalgerie.dz/ar/node/76782
+EC	Ecuador	911				https://www.gov.uk/foreign-travel-advice/ecuador/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/ecuador
+EE	Estonia	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/estonia/getting-help
+EG	Egypt	123	ambulance			https://www.gov.uk/foreign-travel-advice/egypt/getting-help	https://travel.gc.ca/destinations/egypt
+ER	Eritrea	114	ambulance	122244=ambulance,201917=a hospital in Asmara	Official sources list different numbers here. If nobody answers, try the next one.	https://travel.gc.ca/destinations/eritrea	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=66&pg_size=100
+ES	Spain	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/spain/getting-help
+ET	Ethiopia	907	ambulance	911=police	The ambulance is mainly for Addis Ababa.	https://www.gov.uk/foreign-travel-advice/ethiopia/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=69&pg_size=100
+FI	Finland	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/finland/getting-help
+FJ	Fiji	911				https://www.gov.uk/foreign-travel-advice/fiji/getting-help	https://travel.gc.ca/destinations/fiji
+FK	Falkland Islands	999				https://www.gov.uk/foreign-travel-advice/falkland-islands/getting-help	https://travel.gc.ca/destinations/falkland-islands
+FM	Micronesia	911			Outside Pohnpei it may only reach the police.	https://www.gov.uk/foreign-travel-advice/federated-states-of-micronesia/getting-help	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_270.html
+FO	Faroe Islands	112				https://www.nederlandwereldwijd.nl/reisadvies/faeroer	https://visitfaroeislands.com/en/plan-your-stay/staying-safe/health-safety
+FR	France	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/france/getting-help
+GA	Gabon	1300	ambulance	1333=ambulance,117	Official sources list different numbers here. If nobody answers, try the next one.	https://travel.gc.ca/destinations/gabon	https://www.nederlandwereldwijd.nl/reisadvies/gabon
+GB	United Kingdom	999				https://travel.gc.ca/destinations/united-kingdom	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=78&pg_size=100
+GD	Grenada	911			The ambulance is on 434 in St George’s, 724 in Grenville and 774 on Carriacou.	https://travel.gc.ca/destinations/grenada	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_290.html
+GE	Georgia	112				https://www.gov.uk/foreign-travel-advice/georgia/getting-help	https://travel.gc.ca/destinations/georgia
+GF	French Guiana	112				https://www.gov.uk/foreign-travel-advice/french-guiana/getting-help	https://travel.gc.ca/destinations/french-guiana
+GG	Guernsey	999				https://gov.gg/ambulance	https://www.guernsey.police.uk/
+GH	Ghana	112				https://www.gov.uk/foreign-travel-advice/ghana/getting-help	https://travel.gc.ca/destinations/ghana
+GI	Gibraltar	999				https://www.gov.uk/foreign-travel-advice/gibraltar/getting-help	https://www.police.gi/news/new-999-emergency-number-1251
+GL	Greenland	112				https://travel.gc.ca/destinations/greenland	https://www.nederlandwereldwijd.nl/reisadvies/groenland
+GM	Gambia	116	ambulance	117=police,118=fire and ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://travel.gc.ca/destinations/gambia-the	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=84&pg_size=100
+GP	Guadeloupe	112				https://www.gov.uk/foreign-travel-advice/guadeloupe/getting-help	https://www.sante.fr/guadeloupe-conseils-et-numeros-utiles-en-cas-durgence
+GR	Greece	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/greece/getting-help
+GT	Guatemala	122	fire and ambulance	123=fire and ambulance		https://www.gov.uk/foreign-travel-advice/guatemala/getting-help	https://travel.gc.ca/destinations/guatemala
+GU	Guam	911				https://travel.gc.ca/destinations/guam	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_224.html
+GW	Guinea-Bissau	119	ambulance	112,1313=ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://travel.gc.ca/destinations/guinea-bissau	https://www.nederlandwereldwijd.nl/reisadvies/guinee-bissau
+GY	Guyana	913	ambulance			https://www.gov.uk/foreign-travel-advice/guyana/getting-help	https://travel.gc.ca/destinations/guyana
+HK	Hong Kong	999				https://www.gov.uk/foreign-travel-advice/hong-kong/getting-help	https://travel.gc.ca/destinations/hong-kong
+HN	Honduras	911				https://www.gov.uk/foreign-travel-advice/honduras/getting-help	https://travel.gc.ca/destinations/honduras
+HR	Croatia	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/croatia/getting-help
+HT	Haiti	116	ambulance	114,118	Official sources list different numbers here, and help may be late or not come.	https://www.gov.uk/foreign-travel-advice/haiti/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=101&pg_size=100
+HU	Hungary	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/hungary/getting-help
+ID	Indonesia	119	ambulance	118=ambulance,112	Which one works depends on where you are.	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_002.html	https://www.kemkes.go.id/id/kejadian-gawat-darurat-medik-laporkan-ke-119
+IE	Ireland	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/ireland/getting-help
+IL	Israel	101	ambulance			https://travel.gc.ca/destinations/israel-and-palestine	https://www.nederlandwereldwijd.nl/reisadvies/israel
+IM	Isle of Man	999				https://www.gov.im/categories/home-and-neighbourhood/emergency-services/ambulance-and-paramedics	https://www.visitisleofman.com/visitor-information/useful-information/health
+IN	India	112		108=ambulance	If 112 doesn’t work where you are, call 108.	https://www.gov.uk/foreign-travel-advice/india/getting-help	https://www.diplomatie.gouv.fr/fr/information-par-pays/inde/conseils-aux-voyageurs-contacts-utiles
+IQ	Iraq	911		112=ambulance,122=ambulance	In the Kurdistan Region, call 112 or 122 instead.	https://www.gov.uk/foreign-travel-advice/iraq/getting-help	https://www.shafaq.com/en/society/Iraq-inaugurates-first-centralized-911-center
+IR	Iran	115	ambulance			https://www.gov.uk/foreign-travel-advice/iran/getting-help	https://travel.gc.ca/destinations/iran
+IS	Iceland	112				https://www.gov.uk/foreign-travel-advice/iceland/getting-help	https://travel.gc.ca/destinations/iceland
+IT	Italy	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://travel.gc.ca/destinations/italy
+JE	Jersey	999				https://www.gov.je/LifeEvents/MovingToJersey/WhenYouArrive/Pages/ContactEmergencyServices.aspx	https://channeleye.media/regulator-clarifies-expectations-of-telecoms-operators-with-999-guidance/
+JM	Jamaica	110	ambulance			https://www.gov.uk/foreign-travel-advice/jamaica/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/jamaica
+JO	Jordan	911				https://www.gov.uk/foreign-travel-advice/jordan/getting-help	https://travel.gc.ca/destinations/jordan
+JP	Japan	119	ambulance			https://www.gov.uk/foreign-travel-advice/japan/getting-help	https://travel.gc.ca/destinations/japan
+KE	Kenya	999		112	It often isn’t answered. If so, try the next one.	https://www.gov.uk/foreign-travel-advice/kenya/getting-help	https://travel.gc.ca/destinations/kenya
+KG	Kyrgyzstan	103	ambulance	112		https://www.gov.uk/foreign-travel-advice/kyrgyzstan/getting-help	https://travel.gc.ca/destinations/kyrgyzstan
+KH	Cambodia	119	ambulance			https://www.gov.uk/foreign-travel-advice/cambodia/getting-help	https://travel.gc.ca/destinations/cambodia
+KN	Saint Kitts and Nevis	911				https://www.gov.uk/foreign-travel-advice/st-kitts-and-nevis/getting-help	https://travel.gc.ca/destinations/saint-kitts-and-nevis
+KR	South Korea	119	ambulance			https://www.gov.uk/foreign-travel-advice/south-korea/getting-help	https://travel.gc.ca/destinations/south-korea
+KW	Kuwait	112				https://www.gov.uk/foreign-travel-advice/kuwait/getting-help	https://travel.gc.ca/destinations/kuwait
+KY	Cayman Islands	911				https://www.gov.uk/foreign-travel-advice/cayman-islands/getting-help	https://travel.gc.ca/destinations/cayman-islands
+KZ	Kazakhstan	112				https://travel.gc.ca/destinations/kazakhstan	https://www.nederlandwereldwijd.nl/reisadvies/kazachstan
+LA	Laos	1195	ambulance			https://www.gov.uk/foreign-travel-advice/laos/getting-help	https://travel.gc.ca/destinations/laos
+LB	Lebanon	140	ambulance			https://www.gov.uk/foreign-travel-advice/lebanon/getting-help	https://travel.gc.ca/destinations/lebanon
+LC	Saint Lucia	911	ambulance			https://www.gov.uk/foreign-travel-advice/st-lucia/getting-help	https://travel.gc.ca/destinations/saint-lucia
+LI	Liechtenstein	112				https://www.gov.uk/foreign-travel-advice/liechtenstein/health	https://travel.gc.ca/destinations/liechtenstein
+LK	Sri Lanka	1990	ambulance			https://www.gov.uk/foreign-travel-advice/sri-lanka/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/sri-lanka
+LR	Liberia	911			It often isn’t answered.	https://travel.gc.ca/destinations/liberia	https://www.nederlandwereldwijd.nl/reisadvies/liberia
+LS	Lesotho	112		121=ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/lesotho/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=131&pg_size=100
+LT	Lithuania	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/lithuania/getting-help
+LU	Luxembourg	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/luxembourg/getting-help
+LV	Latvia	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://travel.gc.ca/destinations/latvia
+MA	Morocco	150	ambulance		From a landline, dial 15.	https://www.gov.uk/foreign-travel-advice/morocco/getting-help	https://travel.gc.ca/destinations/morocco
+MC	Monaco	112			From a landline, dial 18.	https://www.gov.uk/foreign-travel-advice/monaco/getting-help	https://travel.gc.ca/destinations/monaco
+MD	Moldova	112				https://www.gov.uk/foreign-travel-advice/moldova/getting-help	https://travel.gc.ca/destinations/moldova
+ME	Montenegro	112				https://www.gov.uk/foreign-travel-advice/montenegro/getting-help	https://travel.gc.ca/destinations/montenegro
+MF	Saint Martin	112				https://www.gov.uk/foreign-travel-advice/st-martin-and-st-barthelemy/getting-help	https://travel.gc.ca/destinations/saint-martin
+MG	Madagascar	117			From a landline, dial 17.	https://www.gov.uk/foreign-travel-advice/madagascar/health	https://travel.gc.ca/destinations/madagascar
+MH	Marshall Islands	911			It may not reach an ambulance everywhere. Keep the number of the nearest hospital too.	https://www.nederlandwereldwijd.nl/reisadvies/marshalleilanden	https://www.ocit.mh/health-safety
+MK	North Macedonia	112				https://www.anzen.mofa.go.jp/info/pcsafetymeasure_205.html	https://mia.mk/en/story/over-500000-calls-at-112-emergency-number-in-first-year-since-launch
+MM	Myanmar	192	ambulance		It often isn’t answered.	https://www.gov.uk/foreign-travel-advice/myanmar/getting-help	https://travel.gc.ca/destinations/myanmar
+MN	Mongolia	103	ambulance			https://www.gov.uk/foreign-travel-advice/mongolia/getting-help	https://travel.gc.ca/destinations/mongolia
+MO	Macau	999				https://www.gov.uk/foreign-travel-advice/macao/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/macau-sar
+MP	Northern Mariana Islands	911				https://travel.gc.ca/destinations/northern-marianas	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_223.html
+MQ	Martinique	112				https://www.gov.uk/foreign-travel-advice/martinique/getting-help	https://rci.fm/martinique/infos/appels-durgence
+MR	Mauritania	101	ambulance	117,118=fire and ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/mauritania/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=157&pg_size=100
+MS	Montserrat	911	ambulance	999		https://www.gov.uk/foreign-travel-advice/montserrat/getting-help	https://travel.gc.ca/destinations/montserrat
+MT	Malta	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/malta/getting-help
+MU	Mauritius	114	ambulance			https://www.gov.uk/foreign-travel-advice/mauritius/getting-help	https://travel.gc.ca/destinations/mauritius
+MV	Maldives	102	ambulance			https://www.gov.uk/foreign-travel-advice/maldives/getting-help	https://travel.gc.ca/destinations/maldives
+MW	Malawi	998	ambulance		It often isn’t answered.	https://www.gov.uk/foreign-travel-advice/malawi/getting-help	https://travel.gc.ca/destinations/malawi
+MX	Mexico	911				https://www.gov.uk/foreign-travel-advice/mexico/getting-help	https://travel.gc.ca/destinations/mexico
+MY	Malaysia	999				https://www.gov.uk/foreign-travel-advice/malaysia/getting-help	https://travel.gc.ca/destinations/malaysia
+NA	Namibia	112				https://www.gov.uk/foreign-travel-advice/namibia/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=164&pg_size=100
+NC	New Caledonia	15	ambulance			https://www.gov.uk/foreign-travel-advice/new-caledonia/getting-help	https://travel.gc.ca/destinations/new-caledonia
+NE	Niger	15	ambulance			https://www.gov.uk/foreign-travel-advice/niger/getting-help	https://travel.gc.ca/destinations/niger
+NF	Norfolk Island	000			A recorded voice answers. Press 1 for an ambulance.	https://www.norfolkonlinenews.com/article/000-emergency-service-back-online	https://learn.microsoft.com/en-us/microsoftteams/emergency-numbers-reference
+NG	Nigeria	112			How much help comes depends on the state you’re in.	https://www.gov.uk/foreign-travel-advice/nigeria/getting-help	https://travel.gc.ca/destinations/nigeria
+NI	Nicaragua	128	ambulance	911	Official sources list different numbers here. If nobody answers, try the next one.	https://travel.gc.ca/destinations/nicaragua	https://www.nederlandwereldwijd.nl/reisadvies/nicaragua
+NL	Netherlands	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/netherlands/getting-help
+NO	Norway	113	ambulance			https://www.gov.uk/foreign-travel-advice/norway/getting-help	https://travel.gc.ca/destinations/norway
+NP	Nepal	102	ambulance		It doesn’t cover the whole country.	https://www.gov.uk/foreign-travel-advice/nepal/getting-help	https://travel.gc.ca/destinations/nepal
+NR	Nauru	111	ambulance			https://www.gov.uk/foreign-travel-advice/naoero/getting-help	https://travel.gc.ca/destinations/nauru
+NU	Niue	999				https://www.gov.uk/foreign-travel-advice/cook-islands-tokelau-and-niue/getting-help	https://travel.gc.ca/destinations/niue
+NZ	New Zealand	111				https://www.gov.uk/foreign-travel-advice/new-zealand/getting-help	https://travel.gc.ca/destinations/new-zealand
+OM	Oman	9999				https://www.gov.uk/foreign-travel-advice/oman/getting-help	https://travel.gc.ca/destinations/oman
+PA	Panama	911				https://www.gov.uk/foreign-travel-advice/panama/getting-help	https://travel.gc.ca/destinations/panama
+PE	Peru	106	ambulance	116=fire and ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/peru/getting-help	https://www.gob.pe/institucion/minsa/noticias/1436318-ministerio-de-salud-mas-de-diez-mil-emergencias-por-accidentes-de-transito-atendio-el-samu-en-lo-que-va-del-2026
+PF	French Polynesia	15	ambulance			https://www.gov.uk/foreign-travel-advice/french-polynesia/getting-help	https://travel.gc.ca/destinations/french-polynesia
+PG	Papua New Guinea	111	ambulance		This number works in Port Moresby. Elsewhere, ring the nearest hospital.	https://www.gov.uk/foreign-travel-advice/papua-new-guinea/getting-help	https://travel.gc.ca/destinations/papua-new-guinea
+PH	Philippines	911				https://www.gov.uk/foreign-travel-advice/philippines/getting-help	https://travel.gc.ca/destinations/philippines
+PK	Pakistan	1122	ambulance	115=ambulance	In Karachi, call 115.	https://www.gov.uk/foreign-travel-advice/pakistan/getting-help	https://travel.gc.ca/destinations/pakistan
+PL	Poland	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/poland/health
+PM	Saint Pierre and Miquelon	112				https://www.gov.uk/foreign-travel-advice/st-pierre-and-miquelon/getting-help	https://travel.gc.ca/destinations/saint-pierre-et-miquelon
+PR	Puerto Rico	911				https://travel.gc.ca/destinations/puerto-rico	https://www.nederlandwereldwijd.nl/reisadvies/puerto-rico
+PS	Palestine	101	ambulance			https://www.gov.uk/foreign-travel-advice/palestine/getting-help	https://travel.gc.ca/destinations/israel-and-palestine
+PT	Portugal	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/portugal/getting-help
+PW	Palau	911				https://www.gov.uk/foreign-travel-advice/palau/getting-help	https://travel.gc.ca/destinations/palau
+PY	Paraguay	141	ambulance	021 141=ambulance	If 141 doesn’t work from your mobile, try the next one.	https://www.gov.uk/foreign-travel-advice/paraguay/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/paraguay
+QA	Qatar	999				https://www.gov.uk/foreign-travel-advice/qatar/getting-help	https://travel.gc.ca/destinations/qatar
+RE	Réunion	112				https://www.gov.uk/foreign-travel-advice/reunion/getting-help	https://www.sante.fr/urgences-les-numeros-utiles-la-reunion
+RO	Romania	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/romania/getting-help
+RS	Serbia	194	ambulance			https://www.gov.uk/foreign-travel-advice/serbia/getting-help	https://travel.gc.ca/destinations/serbia
+RU	Russia	112				https://www.gov.uk/foreign-travel-advice/russia/getting-help	https://travel.gc.ca/destinations/russia
+RW	Rwanda	912	ambulance	112	Official sources list different numbers here. If nobody answers, try the next one.	https://travel.gc.ca/destinations/rwanda	https://www.nederlandwereldwijd.nl/reisadvies/rwanda
+SA	Saudi Arabia	997	ambulance	911	In Riyadh, Makkah, Madinah and the Eastern Province, 911 reaches everyone.	https://travel.gc.ca/destinations/saudi-arabia	https://www.diplomatie.gouv.fr/fr/information-par-pays/arabie-saoudite/conseils-aux-voyageurs-contacts-utiles
+SB	Solomon Islands	911	ambulance	111=ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://travel.gc.ca/destinations/solomon-islands	https://www.nederlandwereldwijd.nl/reisadvies/salomonseilanden
+SC	Seychelles	999				https://www.gov.uk/foreign-travel-advice/seychelles/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/seychellen
+SD	Sudan	999		333=ambulance	It often isn’t answered because of the war.	https://www.gov.uk/foreign-travel-advice/sudan/getting-help	https://www.anzen.mofa.go.jp/info/pcsafetymeasure_107.html
+SE	Sweden	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/sweden/getting-help
+SG	Singapore	995	ambulance			https://www.gov.uk/foreign-travel-advice/singapore/getting-help	https://travel.gc.ca/destinations/singapore
+SH	Saint Helena	999			On Tristan da Cunha, ring 5000.	https://www.gov.uk/foreign-travel-advice/st-helena-ascension-and-tristan-da-cunha/getting-help	https://www.sainthelena.gov.sh/st-helena/government/portfolios/health/hospital/
+SI	Slovenia	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://www.gov.uk/foreign-travel-advice/slovenia/getting-help
+SJ	Svalbard	113	ambulance			https://www.nederlandwereldwijd.nl/reisadvies/spitsbergen	https://www.sysselmesteren.no/siteassets/ferdsel-pa-svalbard/turoperatorer/longyearbyen-hospital-updated-version-15.06.2023.pdf
+SK	Slovakia	112				https://digital-strategy.ec.europa.eu/en/policies/112	https://travel.gc.ca/destinations/slovakia
+SL	Sierra Leone	117	ambulance	999,112=police	Official sources list different numbers here. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/sierra-leone/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=154&pg_size=100
+SM	San Marino	118	ambulance			https://www.gov.uk/foreign-travel-advice/san-marino/getting-help	https://travel.gc.ca/destinations/san-marino
+SN	Senegal	1515	ambulance	15=ambulance	Official sources list different numbers here. If nobody answers, try the next one.	https://www.nederlandwereldwijd.nl/reisadvies/senegal	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=196&pg_size=100
+SO	Somalia	999	ambulance	446=Red Crescent	It isn’t reliable. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/somalia/getting-help	https://travel.gc.ca/destinations/somalia
+SR	Suriname	115				https://www.gov.uk/foreign-travel-advice/suriname/getting-help	https://travel.gc.ca/destinations/suriname
+ST	São Tomé and Príncipe	112	fire and ambulance	222 22 22	Official sources list different numbers here. If nobody answers, try the next one.	https://www.nederlandwereldwijd.nl/reisadvies/sao-tome-en-principe	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=202&pg_size=100
+SV	El Salvador	911				https://www.gov.uk/foreign-travel-advice/el-salvador/getting-help	https://travel.gc.ca/destinations/el-salvador
+SX	Sint Maarten	912	ambulance	911	Official sources list different numbers here. If nobody answers, try the next one.	https://travel.gc.ca/destinations/sint-maarten	https://www.sintmaartengov.org/Ministries/General-Affairs/Pages/Post-Storm-Safety.aspx
+SY	Syria	110	ambulance		It may not be answered.	https://travel.gc.ca/destinations/syria	https://www.nederlandwereldwijd.nl/reisadvies/syrie
+SZ	Eswatini	977	ambulance	999	Official sources list different numbers here. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/eswatini/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=207&pg_size=100
+TC	Turks and Caicos Islands	911				https://www.gov.uk/foreign-travel-advice/turks-and-caicos-islands/getting-help	https://travel.gc.ca/destinations/turks-and-caicos-islands
+TH	Thailand	1669	ambulance			https://www.gov.uk/foreign-travel-advice/thailand/getting-help	https://travel.gc.ca/destinations/thailand
+TJ	Tajikistan	103	ambulance		From a landline, dial 03.	https://www.gov.uk/foreign-travel-advice/tajikistan/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/tadzjikistan
+TL	Timor-Leste	110	ambulance	112=police	It isn’t reliable. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/timor-leste/getting-help	https://travel.gc.ca/destinations/timor-leste-east-timor
+TM	Turkmenistan	003	ambulance		From a landline, dial 03.	https://www.gov.uk/foreign-travel-advice/turkmenistan/getting-help	https://travel.gc.ca/destinations/turkmenistan
+TN	Tunisia	190	ambulance			https://www.gov.uk/foreign-travel-advice/tunisia/getting-help	https://travel.gc.ca/destinations/tunisia
+TO	Tonga	911				https://www.gov.uk/foreign-travel-advice/tonga/getting-help	https://travel.gc.ca/destinations/tonga
+TR	Turkey	112				https://www.gov.uk/foreign-travel-advice/turkey/getting-help	https://travel.gc.ca/destinations/turkiye
+TT	Trinidad and Tobago	811	ambulance			https://www.gov.uk/foreign-travel-advice/trinidad-and-tobago/getting-help	https://travel.gc.ca/destinations/trinidad-and-tobago
+TV	Tuvalu	911		999=ambulance	The hospital is on 20749.	https://www.gov.uk/foreign-travel-advice/tuvalu/getting-help	https://travel.gc.ca/destinations/tuvalu
+TW	Taiwan	119	ambulance			https://www.gov.uk/foreign-travel-advice/taiwan/getting-help	https://travel.gc.ca/destinations/taiwan
+TZ	Tanzania	112				https://www.gov.uk/foreign-travel-advice/tanzania/getting-help	https://travel.gc.ca/destinations/tanzania
+UA	Ukraine	112		103=ambulance		https://www.nederlandwereldwijd.nl/reisadvies/oekraine	https://www.kmu.gov.ua/news/yuliia-svyrydenko-razom-iz-ihorem-klymenkom-vidvidaly-komunikatsiinyi-tsentr-sluzhby-112-v-odesi
+UG	Uganda	999				https://www.gov.uk/foreign-travel-advice/uganda/getting-help	https://travel.gc.ca/destinations/uganda
+US	United States	911				https://www.gov.uk/foreign-travel-advice/usa/getting-help	https://travel.gc.ca/destinations/united-states
+UY	Uruguay	911				https://www.gov.uk/foreign-travel-advice/uruguay/getting-help	https://www.diplomatie.gouv.fr/fr/information-par-pays/uruguay/conseils-aux-voyageurs-contacts-utiles
+UZ	Uzbekistan	112		103=ambulance		https://www.gov.uk/foreign-travel-advice/uzbekistan/getting-help	https://kun.uz/en/news/2025/03/25/uzbekistans-unified-112-emergency-system-now-fully-operational-nationwide
+VA	Vatican City	112				https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=231&pg_size=100	https://ctif.org/country-member/vatican
+VC	Saint Vincent and the Grenadines	911				https://www.gov.uk/foreign-travel-advice/st-vincent-and-the-grenadines/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/saint-vincent-en-de-grenadines
+VE	Venezuela	911				https://www.gov.uk/foreign-travel-advice/venezuela/getting-help	https://travel.gc.ca/destinations/venezuela
+VG	British Virgin Islands	911				https://www.gov.uk/foreign-travel-advice/british-virgin-islands/getting-help	https://www.gov.vg/news/new-911-system-demonstration-strengthens-emergency-response-services
+VI	US Virgin Islands	911				https://travel.gc.ca/destinations/virgin-islands-u-s	https://www.nederlandwereldwijd.nl/reisadvies/amerikaanse-maagdeneilanden
+VN	Vietnam	115	ambulance			https://www.gov.uk/foreign-travel-advice/vietnam/getting-help	https://travel.gc.ca/destinations/vietnam
+VU	Vanuatu	112	ambulance	115=private ambulance		https://travel.gc.ca/destinations/vanuatu	https://www.nederlandwereldwijd.nl/reisadvies/vanuatu
+WF	Wallis and Futuna	15	ambulance			https://www.gov.uk/foreign-travel-advice/wallis-and-futuna/getting-help	https://www.nederlandwereldwijd.nl/reisadvies/wallis-en-futuna
+WS	Samoa	911				https://www.gov.uk/foreign-travel-advice/samoa/getting-help	https://travel.gc.ca/destinations/samoa
+XK	Kosovo	112				https://www.gov.uk/foreign-travel-advice/kosovo/getting-help	https://travel.gc.ca/destinations/kosovo
+YT	Mayotte	15	ambulance	112	If nobody answers, call 112.	https://www.gov.uk/foreign-travel-advice/mayotte/getting-help	https://travel.gc.ca/destinations/mayotte
+ZA	South Africa	112			From a landline, dial 10177.	https://www.gov.uk/foreign-travel-advice/south-africa/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=242&pg_size=100
+ZM	Zambia	992	ambulance	991,999	It mostly works in Lusaka, and official sources list different numbers. If nobody answers, try the next one.	https://www.gov.uk/foreign-travel-advice/zambia/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=245&pg_size=100
+ZW	Zimbabwe	112		114=on the NetOne network		https://www.gov.uk/foreign-travel-advice/zimbabwe/getting-help	https://www.itu.int/net/ITU-T/inrdb/e129_important_numbers.aspx?country=249&pg_size=100

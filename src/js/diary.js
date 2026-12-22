@@ -1,0 +1,329 @@
+// The diary: what is kept, how sentences are said, and how patterns are counted. Plain counting, no AI, no screens.
+(function (root) {
+  'use strict';
+  var C = root.Content, HOUR = 36e5, DAY = 24 * HOUR;
+
+  // ---------- Time ----------
+  // A day ends at 4 in the morning, so a late night still belongs to the evening before.
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(ts) { var d = new Date(ts); if (d.getHours() < 4) d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function dayAt(key, h, m) { var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], h || 0, m || 0).getTime(); }
+  function addDays(key, n) { var p = key.split('-'); return dayKey(new Date(+p[0], +p[1] - 1, +p[2] + n, 12).getTime()); }
+  function part(ts) { var h = new Date(ts).getHours(); return h >= 4 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'afternoon' : h >= 17 && h < 22 ? 'evening' : 'night'; }
+  // The day a moment belongs to, straight from what the clock said then.
+  function of(m) { return !m.at ? dayKey(m.ts) : m.at.slice(11, 13) < '04' ? addDays(m.at.slice(0, 10), -1) : m.at.slice(0, 10); }
+  function clock(ts) { var d = new Date(ts); return d.getHours() + ':' + two(d.getMinutes()); }
+  function weekday(key) { return new Date(dayAt(key, 12)).getDay(); }
+
+  // ---------- Saying things ----------
+  // who: 'I' or 'you'.
+  function fill(t, who) { var I = who === 'I'; return t.replace(/\{my\}/g, I ? 'my' : 'your').replace(/\{I\}/g, I ? 'I' : 'you').replace(/\{myself\}/g, I ? 'myself' : 'yourself').replace(/\{me\}/g, I ? 'me' : 'you').replace(/\{am\}/g, I ? 'am' : 'are').replace(/\{was\}/g, I ? 'was' : 'were'); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function join(l, w) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ' + (w || 'and') + ' ' + l[l.length - 1]; }
+  function own(list, id) { return D.data && D.data.mine[list].filter(function (x) { return x.id === id; })[0]; }
+  function wordOf(w) { return C.word[w] || { w: w, p: 50, e: 50, tense: 0, fam: 'mixed', say: String(w).toLowerCase() }; }
+  // Your own words, so that “my boss” becomes “your boss” when the app speaks to you.
+  function mine(s) { return s.replace(/\bmy\b/g, '{my}').replace(/\bmyself\b/g, '{myself}').replace(/\bme\b/g, '{me}').replace(/\bI\b(?!['\u2019])/g, '{I}'); }
+  function aboutOf(id) { if (C.about[id]) return C.about[id]; var o = own('about', id), t = o ? o.label : id; return { id: id, chip: t, pre: 'about', w: mine(t), noun: mine(t), own: true }; }
+  // base: written for a plan (“call my mum”). All others are written as something you did (“called my mum”).
+  function didOf(id) { if (C.did[id]) return C.did[id]; var o = own('did', id), t = mine(o ? o.label : id); return o && o.base ? { id: id, past: 'did this: \u201c' + t + '\u201d', now: t, own: true } : { id: id, past: t, now: 'do this: \u201c' + t + '\u201d', own: true }; }
+  function past(id, who) { return fill(didOf(id).past, who); }
+  function now(id, who) { return fill(didOf(id).now, who); }
+  // A sentence in pieces: {t: text, k: kind}. The kinds mark the words you chose yourself.
+  function feelParts(w, who, then) {
+    var I = who === 'I';
+    if (w === 'Not sure') return [{ t: then ? (I ? 'I was ' : 'you were ') : (I ? 'I\u2019m ' : 'you\u2019re ') }, { t: 'not sure', k: 'feel' }, { t: ' how ' + (I ? 'I ' : 'you ') + (then ? 'felt' : 'feel') }];
+    if (w === 'Mixed') return [{ t: (I ? 'I ' : 'you ') + (then ? 'had ' : 'have ') }, { t: 'mixed feelings', k: 'feel' }];
+    return [{ t: (I ? 'I ' : 'you ') + (then ? 'felt ' : 'feel ') }, { t: wordOf(w).say, k: 'feel' }];
+  }
+  // w: the feeling, as a word or as the name of its group (f).
+  function link(id, w, f) { var a = id && aboutOf(id), l = C.LINK[cap(w || '')] || C.LINK[f || wordOf(cap(w || '')).fam]; return a && a.pre !== 'about' ? a.pre : l ? l[a && C.PEOPLE.indexOf(id) >= 0 ? 1 : 0] : 'about'; }
+  function aboutParts(ids, who, w, f) {
+    var out = [], last = ''; (ids || []).forEach(function (id, i) { var a = aboutOf(id), p = link(id, w, f); out.push({ t: (i ? ' and ' : ' ') + (p === last ? '' : p + ' ') }); out.push({ t: fill(a.w, who), k: 'about' }); last = /^(how|what)/.test(a.w) ? '' : p; });
+    return out;
+  }
+  function didParts(ids, who) { var out = []; (ids || []).forEach(function (id, i) { if (i) out.push({ t: i === ids.length - 1 ? ' and ' : ', ' }); out.push({ t: past(id, who), k: 'did' }); }); return out; }
+  function moment(m, who, then) {
+    var out = feelParts(m.word, who, then).concat(aboutParts(m.about, who, m.word));
+    if (m.did && m.did.length) out = out.concat([{ t: ', and ' + (who === 'I' ? 'I ' : 'you ') }], didParts(m.did, who));
+    out.push({ t: '.' }); if (m.after) out.push({ t: ' ' + fill(C.AFTER[m.after][1], who) });
+    return out;
+  }
+  function plain(parts) { return cap(parts.map(function (p) { return p.t; }).join('')); }
+  // The day in one line, in the order it happened.
+  function line(ms, today) {
+    var w = []; ms.forEach(function (m) { var s = m.word === 'Mixed' ? 'mixed' : m.word === 'Hopeless' ? 'a heavy moment' : wordOf(m.word).say; if (w[w.length - 1] !== s) w.push(s); });
+    if (!w.length) return '';
+    // One feeling gets its time of day, so it never sounds as if the whole day has to stay that way.
+    if (w.length === 1) { var ps = []; if (today) ms.forEach(function (m) { var p = C.PARTS[part(m.ts)][2]; if (ps.indexOf(p) < 0) ps.push(p); }); return cap(w[0]) + (ps.length && ps.length < 3 ? ' ' + join(ps) : '') + '.'; }
+    if (w.length > 4) return 'Started ' + w[0] + ', ' + (today ? 'now ' : 'ended ') + w[w.length - 1] + '.';
+    return cap(w.slice(0, -1).join(w.length > 3 ? ', ' : ', then ')) + ', then ' + w[w.length - 1] + '.';
+  }
+
+  // ---------- Looking things up ----------
+  // The word you picked decides, not the place of the sphere.
+  function hard(m) { return !!C.GROUP[fam(m)].hard; }
+  function light(m) { return fam(m) !== 'mixed' && !hard(m); }
+  // The word hopeless, or worrying words in a note or in words of your own. As in version 1, this comes before anything else.
+  // SURE counts everywhere. MAYBE can also mean something harmless (“I can’t take it any more” about the neighbours), so in a moment it only counts when the feeling isn’t a good one.
+  // A list of words can miss things, and this one is only English. That's why "Need help now?" is always on Today.
+  var PLACE = '(?! (?:here|there|in|with|at|near|next|together|alone|on my own|out of|from))', OVER = '(?=[^a-z]*$|[.,;:!?/\u2026]| like th| any ?(?:more|longer)| living| with (?:this|life|my life))', DONT = '(?:do not|don.?t|did not|didn.?t|never|no longer) (?:really |even |just )?(?:want to|wanna) ';
+  var SURE = [
+    'suicid', '\\bkms\\b', 'unaliv', 'kill(?:ed|ing)? my ?self(?! laugh)', 'end(?:ed|ing)? my (?:own )?life', '(?:take|taking|took|taken) my (?:own )?life(?! (?:back|in|into|to|seriously|one))',
+    '(?:want(?:ed|ing)? to|wanna|ready to|rather|wish(?:ed)? to) (?:just )?(?:die|be dead)(?! (?:of|from|than|laugh))', 'wish(?:ed)? i (?:was|were) (?:dead|gone|never born|not alive)', 'wish(?:ed)? i(?:.?d| had)? never (?:been |was |were )?born', 'wish(?:ed)? i (?:didn.?t|did not) exist',
+    'better off (?:dead|without me|if i.?(?:m| am| was| were) (?:dead|gone|not)|if i (?:died|(?:wasn|weren).?t (?:here|around|alive|born)))', DONT + '(?:live|be alive|exist)' + PLACE,
+    '(?:no|any|the|a) (?:reason to (?:live|be alive|go on|keep living)|point (?:in |of |to )?(?:living|being alive))' + PLACE, 'nothing (?:left )?to live for', '(?:n.?t|not|no longer|hardly|never) worth living',
+    'self.?harm', '(?:hurt|hurting|harm|harmed|harming) my ?self(?! (?:at (?:the gym|work|training|football)|while|playing|training|running|lifting|climbing|cooking))', 'cut(?:ting)? my ?self(?! (?:some|a (?:slack|break|piece|slice)|shaving|cooking|while|off|short|loose|out))',
+    'overdos(?:ed|e|ing)\\b(?! (?:on|of) (?:coffee|caffeine|sugar|chocolate|work))', '(?:too many|a (?:lot|handful|bunch|pack|packet) of) (?:sleeping )?(?:pills|tablets|meds|painkillers|medication)', 'swallowed (?:all|the|my) (?:the |my )?(?:pills|tablets|meds|painkillers|medication)'
+  ].join('|'), MAYBE = [
+    'hopeless(?! (?:at|with))', 'end(?:ed|ing)? it all', '(?:want(?:ed|ing)? to|wanna|going to|gonna|ready to|think(?:ing)? (?:of|about)|thought (?:of|about)) (?:just )?end(?:ing)? (?:it|things|everything)(?! (?:with|between))',
+    '(?:want|wanted|wish|need|needed) (?:it all|all of it|it|this all|everything|my life) (?:to |would )(?:just |all )?(?:end|stop,? forever)', 'can(?:.?t|not| not) (?:go on|keep going|do this|do it|take it|take this)' + OVER,
+    DONT + '(?:be here|wake up)(?! (?:early|at|so|for|with|this|that|late|before))', DONT + 'go on' + OVER, 'wish(?:ed)? i (?:wasn.?t|weren.?t|was not|were not) (?:here|alive|around|born)',
+    '(?:wish|wished|hope|hoped|hoping|could|want to|wanna|would) (?:i )?(?:could |would |can )?(?:just )?(?:sleep and |go to sleep and )?(?:never|not|don.?t|won.?t|didn.?t|wouldn.?t) (?:just |have to )?(?:wake up|be here|exist|be alive)(?! (?:early|on time|in time|late|before|so|at))',
+    '(?:no|see (?:a|any)) way out(?! of (?:the|this|my) (?:meeting|traffic|party|call))', '(?:tired|sick) of (?:living|being alive|existing|life|my life)' + PLACE, '(?:burn|burned|burnt|burning|hit|hitting|punch|punched|punching|starve|starved|starving) my ?self(?! (?:out|cooking|on|while|with (?:the|my|hot)))',
+    'jump(?:ed|ing)? (?:off|from|out of|in front of) (?:a |the |that |my )?(?:bridge|roof|building|balcony|window|cliff|train|car|bus)', '(?:cutting|harming|burning) again', '(?:started|been) cutting(?! (?:down|back|out|calories|carbs|the|my hair))',
+    '(?:want(?:ed|ing)? to|wanna) (?:just )?(?:disappear|vanish|be gone)', 'better without me', '(?:life|living) (?:is|feels|seems) (?:so |just |completely )?(?:pointless|meaningless|worthless|not worth)', 'die in my sleep'
+  ].join('|');
+  var SURES = new RegExp(SURE, 'gi'), BOTH = new RegExp(SURE + '|' + MAYBE, 'gi');
+  function found(t, sure) { return t ? (t.match(sure ? SURES : BOTH) || []).map(function (x) { return x.toLowerCase(); }) : []; }
+  // Text that belongs to no moment: a sentence about yourself, a plan, something you did that day.
+  // was: what it said before. Then only something new counts.
+  function worry(t, was) { var b = found(String(was || '')); return found(String(t || '')).some(function (x) { return b.indexOf(x) < 0; }); }
+  // Everything worrying in a moment, so that after a change it's clear whether something was added.
+  function alarms(m) { var l = m.note ? [m.note] : []; ['about', 'did'].forEach(function (k) { (m[k] || []).forEach(function (id) { var o = own(k, id); if (o) l.push(o.label); }); }); return (m.word === 'Hopeless' ? ['the word'] : []).concat(found(l.join(' / '), light(m))); }
+  function heavy(m) { return alarms(m).length > 0; }
+  // Words of your own that are never offered or asked about: worrying ones, and those you've removed.
+  function shy(k, id) { var o = own(k, id); return !!o && worry(o.label); }
+  function offered(k, id) { var o = own(k, id); return !o || (!o.off && !worry(o.label)); }
+  // After worrying words the way to help stays on Today until you put it away, at most until the next evening. Nothing else is asked for four hours.
+  // data.care is when the question was last asked. The words can also be added to a moment later, or be written somewhere else.
+  function watch(data, at) {
+    var c = data.care && data.care.at <= at && at - data.care.at < 20 * HOUR ? data.care : null, m = data.moments.filter(function (x) { return x.ts <= at && at - x.ts < 20 * HOUR && heavy(x); }).sort(function (a, b) { return a.ts - b.ts; }).pop();
+    return c && (!m || c.at >= m.ts) ? { at: c.at, done: !!c.done, m: m } : m ? { at: m.ts, done: !!m.cared, m: m } : null;
+  }
+  // The hours after a very low moment: no questions.
+  function quiet(data, at) { var w = watch(data, at); return (!!w && (!w.done || at - w.at < 4 * HOUR)) || data.moments.some(function (m) { return m.ts <= at && at - m.ts < 4 * HOUR && fam(m) === 'low' && m.p < 22; }); }
+  function fam(m) { return wordOf(m.word).fam; }
+  function count(list, f) { var o = {}; list.forEach(function (m) { [].concat(f(m) || []).forEach(function (k) { if (k) (o[k] = o[k] || []).push(m); }); }); return o; }
+  function most(o) { return Object.keys(o).sort(function (a, b) { return o[b].length - o[a].length || (a < b ? -1 : 1); }); }
+  function ids(l) { return l.map(function (m) { return m.id; }); }
+  function onDay(data, key) { return data.moments.filter(function (m) { return of(m) === key; }).sort(function (a, b) { return a.ts - b.ts; }); }
+  function day(data, key) { return data.days[key] || { acts: [], like: [] }; }
+  function any(data, key) { var d = data.days[key]; return !!d && !!(d.acts.length || (d.good && d.good.length)) || data.moments.some(function (m) { return of(m) === key; }); }
+  // Everything you could choose from in the evening: what you added, and what you did in that day's moments.
+  function could(data, key) { var d = day(data, key), l = d.acts.slice(); if (d.picked) onDay(data, key).forEach(function (m) { (m.did || []).forEach(function (a) { if (l.indexOf(a) < 0) l.push(a); }); }); return l; }
+  // Your own answers come first, then the usual ones for this feeling.
+  function rank(data, kind, f, base) {
+    var s = {}; base.forEach(function (id, i) { s[id] = 1 - i * 0.05; });
+    data.moments.forEach(function (m) { (m[kind] || []).forEach(function (id) { if (s[id] == null) { if ((kind === 'did' && fam(m) !== f) || !offered(kind, id)) return; s[id] = C[kind][id] ? 0 : 0.6; } s[id] += fam(m) === f ? 0.5 : (kind === 'about' ? 0.06 : 0); }); });
+    return Object.keys(s).sort(function (a, b) { return s[b] - s[a]; });
+  }
+
+  // ---------- Noticing ----------
+  // A pattern needs at least five moments in the last eight weeks, and it has to happen clearly more often than it otherwise does for this person.
+  // Without that comparison, made-up diaries full of pure chance showed "patterns" to everyone. "Usually" from two out of three, "often" from more than half.
+  var RULE = { least: 5, usual: 2 / 3, weeks: 8, gap: 0.25, luck: 0.002, days: 3 };
+  // How likely n or more out of m would be if this only happened as often as it otherwise does (p). Small means: probably not luck.
+  function luck(n, m, p) { var t = 1, s = 0, k; for (k = 0; k < n; k++) t *= (m - k) / (k + 1) * p; t *= Math.pow(1 - p, m - n); for (k = n; k <= m; k++) { s += t; t *= (m - k) / (k + 1) * p / (1 - p); } return s; }
+  function clear(n, m, r, R) { return m >= RULE.least && R >= RULE.least && n / m > 0.5 && n / m - r / R >= RULE.gap && luck(n, m, (r + 1) / (R + 2)) < RULE.luck; }
+  // What a group is called in this diary: your own words, never a stronger one. “Stressed”, or “stressed or overwhelmed”. brief: only the word you picked most.
+  function nameFor(list, f, brief) {
+    var w = count(list, function (m) { return m.word; }), top = most(w).filter(function (x) { return x !== 'Hopeless'; }), a = top[0], b = top[1], joined = /,| and /;
+    if (f === 'mixed' || !a || (w.Hopeless && w.Hopeless.length > list.length / 2)) return C.GROUP[f].say;
+    return brief || !b || w[a].length / list.length >= 0.6 || joined.test(wordOf(a).say + wordOf(b).say) ? wordOf(a).say : wordOf(a).say + ' or ' + wordOf(b).say;
+  }
+  // Something the app may hold up as an example of what helped.
+  function example(id) { return C.COSTS.indexOf(id) < 0 && !shy('did', id); }
+  // Rest is good for tiredness. For someone who is low or lonely it can also mean pulling back, so the app doesn’t suggest it there.
+  function holds(id, f) { return example(id) && offered('did', id) && !(id === 'rest' && (f === 'low' || f === 'lonely' || f === 'flat')); }
+  function often(o) { return o.n / o.m >= RULE.usual ? 'usually' : 'often'; }
+  function notice(data, at) {
+    var from = at - RULE.weeks * 7 * DAY, M = data.moments.filter(function (m) { return m.ts >= from && m.ts <= at; }), out = [];
+    var told = M.filter(function (m) { return m.did && m.did.length; }), me = function (who) { return who === 'I' ? 'I' : 'you'; };
+
+    // 1. What I do with a feeling.
+    var byF = count(told, fam);
+    Object.keys(byF).forEach(function (f) {
+      if (f === 'mixed') return;
+      var seen = {}, byA = count(byF[f], function (m) { return m.about; });
+      var look = function (list, a) {
+        if (list.length < RULE.least) return;
+        var d = count(list, function (m) { return m.did; }), other = told.filter(function (m) { return fam(m) !== f && (C.GROUP[f].hard ? hard(m) : light(m)); });
+        most(d).forEach(function (k) {
+          var r = other.filter(function (m) { return m.did.indexOf(k) >= 0; }).length;
+          if (seen[k] || !clear(d[k].length, list.length, r, other.length) || shy('did', k)) return; seen[k] = 1; var nm = nameFor(list, f);
+          out.push({ key: ['habit', f, a || '', k].join(':'), kind: 'habit', fam: f, about: a, did: k, name: nm, side: C.GROUP[f].hard ? 'hard' : 'good', n: d[k].length, m: list.length, hit: ids(d[k]), all: ids(list), rest: [r, other.length], say: function (who) {
+            return [{ t: 'When ' + me(who) + ' feel ' }, { t: nm, k: 'feel' }].concat(aboutParts(a ? [a] : [], who, nm, f), [{ t: ', ' + me(who) + ' ' + often(this) + ' ' }, { t: now(k, who), k: 'did' }, { t: '.' }]); } });
+        });
+      };
+      most(byA).forEach(function (a) { if (a !== 'none' && !shy('about', a)) look(byA[a], a); }); look(byF[f], '');
+    });
+
+    // 2. What happens afterwards. Always next to what happens with everything else, because many feelings ease by themselves.
+    var ended = told.filter(function (m) { return hard(m) && m.after; }), byD = count(ended, function (m) { return m.did; });
+    Object.keys(byD).forEach(function (k) {
+      var l = byD[k]; if (l.length < RULE.least || shy('did', k)) return;
+      var up = function (m) { return m.after === 'lighter'; }, g = l.filter(up), rest = ended.filter(function (m) { return m.did.indexOf(k) < 0; }), r = rest.filter(up).length;
+      var good = example(k) && clear(g.length, l.length, r, rest.length), bad = clear(l.length - g.length, l.length, rest.length - r, rest.length); if (!good && !bad) return;
+      var hit = good ? g : l.filter(function (m) { return !up(m); });
+      out.push({ key: ['after', k, good ? 'up' : 'no'].join(':'), kind: 'after', did: k, good: good, side: good ? 'good' : 'hard', n: hit.length, m: l.length, hit: ids(hit), all: ids(l), rest: [good ? r : rest.length - r, rest.length], say: function (who) {
+        return [{ t: 'When ' + me(who) + ' ' }, { t: now(k, who), k: 'did' }, { t: ', ' + me(who) + ' ' + often(this) + (good ? '' : ' don\u2019t') + ' feel better afterwards.' }]; } });
+    });
+
+    // 3. What lifts me and what weighs on me.
+    var byR = count(M, function (m) { return m.about; });
+    Object.keys(byR).forEach(function (a) {
+      var l = byR[a], g = l.filter(light), h = l.filter(hard); if (l.length < RULE.least || a === 'none' || shy('about', a)) return;
+      var o = M.filter(function (m) { return l.indexOf(m) < 0; }), og = o.filter(light).length, oh = o.filter(hard).length, up = clear(g.length, l.length, og, o.length), down = clear(h.length, l.length, oh, o.length); if (!up && !down) return;
+      out.push({ key: ['about', a, up ? 'up' : 'down'].join(':'), kind: 'about', about: a, good: up, side: up ? 'good' : 'hard', n: (up ? g : h).length, m: l.length, hit: ids(up ? g : h), all: ids(l), rest: [up ? og : oh, o.length], say: function (who) {
+        return [{ t: cap(fill(aboutOf(a).noun, who)), k: 'about' }, { t: ' ' + often(this) + (up ? ' lifts ' : ' weighs on ') + (who === 'I' ? 'me.' : 'you.') }]; } });
+    });
+
+    // 4. My days: one part of the day is clearly heavier than the rest.
+    var H = M.filter(hard), byP = count(M, function (m) { return part(m.ts); });
+    Object.keys(byP).forEach(function (p) {
+      var l = byP[p], h = l.filter(hard), r = M.length - l.length, rh = H.length - h.length; if (!clear(h.length, l.length, rh, r)) return;
+      out.push({ key: 'part:' + p, kind: 'part', part: p, side: 'days', n: h.length, m: l.length, hit: ids(h), all: ids(l), rest: [rh, r], say: function (who) { return [{ t: C.PARTS[p][0], k: 'about' }, { t: ' are ' + often(this) + ' harder for ' + (who === 'I' ? 'me.' : 'you.') }]; } });
+    });
+
+    // 5. What feels like me: what I did on a day, and picked as "most like me" in the evening.
+    var acts = {}, like = {}; Object.keys(data.days).forEach(function (k) { if (dayAt(k, 12) < from) return; var d = data.days[k]; could(data, k).forEach(function (a) { (acts[a] = acts[a] || []).push(k); if ((d.like || []).indexOf(a) >= 0) (like[a] = like[a] || []).push(k); }); });
+    var actsAll = 0, likeAll = 0; Object.keys(acts).forEach(function (a) { actsAll += acts[a].length; likeAll += (like[a] || []).length; });
+    Object.keys(acts).forEach(function (a) {
+      var l = acts[a], g = like[a] || [], oa = actsAll - l.length, ol = likeAll - g.length; if (!clear(g.length, l.length, ol, oa) || shy('did', a)) return;
+      out.push({ key: 'like:' + a, kind: 'like', did: a, side: 'like', n: g.length, m: l.length, hit: g.map(function (k) { return 'a:' + a + ':' + k; }), all: l.map(function (k) { return 'a:' + a + ':' + k; }), rest: [ol, oa], say: function (who) { return [{ t: cap(me(who)) + ' feel most like ' + (who === 'I' ? 'myself' : 'yourself') + ' when ' + me(who) + ' ' }, { t: now(a, who), k: 'did' }, { t: '.' }]; } });
+    });
+    // What you do with hard moments is asked first; what you already know (“calm outdoors”) comes last.
+    var w = { habit: 1.25, after: 0.95, like: 1, about: 0.8, part: 0.75 };
+    out.forEach(function (o) { o.score = (o.n / o.m - 0.35) * Math.sqrt(o.m) * (o.kind === 'habit' && (o.fam === 'calm' || o.fam === 'good') ? 0.55 : w[o.kind]); });
+    return out.sort(function (a, b) { return b.score - a.score || (a.key < b.key ? -1 : 1); });
+  }
+  // The next question: never one you've answered, at most one in three days, and none in the hours after a very low moment.
+  // A date after today comes from a time when the clock was wrong. It doesn't count, or the app would stay silent until then.
+  function asked(data, at) { var t = dayKey(at), since = addDays(t, -RULE.days), just = function (d) { return !!d && d > since && d <= t; }; return Object.keys(data.answers).some(function (k) { return just(data.answers[k].on); }) || just(data.asked); }
+  function question(data, at, more) {
+    if (!more && asked(data, at)) return null;
+    if (quiet(data, at)) return null;
+    // Something you're already changing needs no second question about how it ends.
+    var changing = {}; data.plans.forEach(function (p) { if (p.old) changing[p.old] = 1; });
+    // First "is this what you do?", and only then "this is how it ends".
+    var all = notice(data, at), waiting = {}; all.forEach(function (p) { if (p.kind === 'habit' && !data.answers[p.key]) waiting[p.did] = 1; });
+    var list = all.filter(function (p) { return !data.answers[p.key] && !(p.kind === 'after' && (changing[p.did] || waiting[p.did])); }), last = Object.keys(data.answers).sort(function (a, b) { return data.answers[a].on < data.answers[b].on ? 1 : -1; })[0];
+    // Good things get as much room as hard ones: after a hard one comes a good one, and the very first one is good if there is one.
+    var good = list.filter(function (p) { return (p.side === 'good' || p.side === 'like') && example(p.did); })[0], hardOne = list.filter(function (p) { return p.side === 'hard' || p.side === 'days'; })[0], wasHard = !last || (last.split(':')[0] === 'habit' && C.GROUP[last.split(':')[1]] && C.GROUP[last.split(':')[1]].hard) || /:(no|down)$/.test(last);
+    return (wasHard ? good : hardOne) || list[0] || null;
+  }
+
+  // Before there's enough for a question: what came up most, as a plain count, if it's at least one in five. A different one each day.
+  function soFar(data, at) {
+    // “So far” in the first four weeks, then “lately”: the last three. Someone who is getting better shouldn’t keep reading about the weeks before.
+    var old = data.moments.some(function (m) { return m.ts < at - 28 * DAY; }), M = data.moments.filter(function (m) { return m.ts >= at - (old ? 21 : 28) * DAY && m.ts <= at; }), pick = function (kind, f) { var c = count(M, f), k = most(c).filter(function (x) { return x !== 'none' && x !== 'mixed' && !(kind !== 'feel' && shy(kind, x)); }); return k[0] && !(c.mixed && c.mixed.length >= c[k[0]].length) && c[k[0]].length > 1 && c[k[0]].length >= M.length / 5 && (kind !== 'did' || example(k[0])) && !(k[1] && c[k[1]].length === c[k[0]].length) ? { kind: kind, id: k[0], name: kind === 'feel' ? nameFor(c[k[0]], k[0]) : '', n: c[k[0]].length, m: M.length, hit: ids(c[k[0]]), all: ids(M) } : null; };
+    if (M.length < 4) return null; var l = [pick('about', function (m) { return m.about; }), pick('did', function (m) { return m.did; }), pick('feel', fam)].filter(Boolean), o = l[Math.floor(dayAt(dayKey(at), 12) / DAY / 2) % (l.length || 1)]; if (!o) return null;
+    o.parts = o.kind === 'about' ? [{ t: cap(fill(aboutOf(o.id).noun, 'you')), k: 'about' }, { t: ' came up most.' }] : o.kind === 'did' ? [{ t: 'What you did most: ' }, { t: past(o.id, 'you'), k: 'did' }, { t: '.' }] : [{ t: 'You felt ' }, { t: o.name, k: 'feel' }, { t: ' most often.' }];
+    return o;
+  }
+  // Every other day one moment is told as a memory: a hard one that got better after something you did, or a good one. The last five of each take turns.
+  function memory(data, at) {
+    var t = dayKey(at), l = [], M = data.moments.filter(function (m) { return m.ts >= at - RULE.weeks * 7 * DAY && of(m) < t && !heavy(m) && (m.did || []).every(example); }).sort(function (a, b) { return b.ts - a.ts; });
+    var up = M.filter(function (m) { return hard(m) && m.after === 'lighter' && m.did && m.did.length; }), good = M.filter(function (m) { return light(m) && m.about && m.about.length && m.about.every(function (a) { return C.MORE.indexOf(a) >= 0 || aboutOf(a).own; }); });
+    for (var i = 0; i < 5; i++) { if (up[i]) l.push(up[i]); if (good[i]) l.push(good[i]); } var m = l[Math.floor(dayAt(t, 12) / DAY / 2) % (l.length || 1)]; if (!m) return null;
+    return { kind: 'memory', m: m, good: light(m), n: 1, hit: [m.id], all: [m.id] };
+  }
+  // What helped the last times you felt like this, more often than not. The same feeling about the same thing comes first, even after one time.
+  // Without that it has to be at least twice.
+  function helped(data, m) {
+    var M = data.moments.filter(function (x) { return x !== m && x.ts < m.ts && fam(x) === fam(m) && hard(x) && x.after && x.did && x.did.length; }), up = function (l) { return l.filter(function (x) { return x.after === 'lighter'; }).length; };
+    var best = function (l, least, a) {
+      var c = count(l, function (x) { return x.did; }), id = Object.keys(c).filter(function (k) { return holds(k, fam(m)) && (m.did || []).indexOf(k) < 0 && up(c[k]) >= least && up(c[k]) / c[k].length >= 0.6; }).sort(function (a, b) { return up(c[b]) - up(c[a]) || up(c[b]) / c[b].length - up(c[a]) / c[a].length || (a < b ? -1 : 1); })[0], w = id && Object.keys(count(c[id], function (x) { return x.word; }));
+      return id ? { did: id, n: up(c[id]), m: c[id].length, about: a || '', name: w.length === 1 ? wordOf(w[0]).say : 'like this' } : null;
+    }, near = null;
+    (m.about || []).forEach(function (a) { if (a === 'none' || shy('about', a)) return; var b = best(M.filter(function (x) { return (x.about || []).indexOf(a) >= 0; }), 1, a); if (b && (!near || b.n > near.n)) near = b; });
+    return near || best(M, 2);
+  }
+  // The same for a plan: what helped with this feeling (and this reason) first, then what helped with hard moments at all.
+  function helpers(data, f, a, not) {
+    var E = data.moments.filter(function (m) { return hard(m) && m.after && m.did && m.did.length; }), c = count(E, function (m) { return m.did; }), up = function (l) { return l.filter(function (m) { return m.after === 'lighter'; }).length; };
+    var fits = function (l, least) { return up(l) >= least && up(l) / l.length >= 0.6 ? up(l) : 0; }, score = {}; Object.keys(c).forEach(function (k) {
+      if (k === not || C.SWAP[k] && k !== 'rest' || !holds(k, f)) return; var same = c[k].filter(function (m) { return fam(m) === f; }), near = a ? same.filter(function (m) { return (m.about || []).indexOf(a) >= 0; }) : [];
+      score[k] = fits(near, 1) ? 2e3 + up(near) : fits(same, a ? 2 : 1) ? 1e3 + up(same) : fits(c[k], 2);
+    });
+    return Object.keys(score).filter(function (k) { return score[k]; }).sort(function (x, y) { return score[y] - score[x] || (x < y ? -1 : 1); });
+  }
+  // How it felt after the times you did this.
+  function ends(data, list) { var l = data.moments.filter(function (m) { return list.indexOf(m.id) >= 0 && m.after; }); return { n: l.filter(function (m) { return m.after === 'lighter'; }).length, m: l.length }; }
+  // What has happened since you said yes to a sentence.
+  function since(data, l, at) {
+    if (!l.key) return null; var k = l.key.split(':'), M = data.moments.filter(function (m) { return m.ts > l.ts && m.ts <= at; }), s, n;
+    if (k[0] === 'habit') { s = M.filter(function (m) { return fam(m) === k[1] && (!k[2] || (m.about || []).indexOf(k[2]) >= 0) && m.did && m.did.length; }); n = s.filter(function (m) { return m.did.indexOf(k[3]) >= 0; }); }
+    if (k[0] === 'after') { s = M.filter(function (m) { return hard(m) && m.after && (m.did || []).indexOf(k[1]) >= 0; }); n = s.filter(function (m) { return (m.after === 'lighter') === (k[2] === 'up'); }); }
+    if (k[0] === 'about') { s = M.filter(function (m) { return (m.about || []).indexOf(k[1]) >= 0; }); n = s.filter(k[2] === 'up' ? light : hard); }
+    if (k[0] === 'part') { s = M.filter(function (m) { return part(m.ts) === k[1]; }); n = s.filter(hard); }
+    if (k[0] === 'like') { s = Object.keys(data.days).filter(function (d) { return dayAt(d, 12) > l.ts && could(data, d).indexOf(k[1]) >= 0; }); n = s.filter(function (d) { return data.days[d].like.indexOf(k[1]) >= 0; }); }
+    return { n: n.length, m: s.length };
+  }
+  // "going for a walk" from "go for a walk".
+  function ing(t) { var v = function (s) { return s.replace(/^[a-z]+/, function (w) { return /^(am|are)$/.test(w) ? 'being' : /^(set|get|let|put|snap|plan|stop|cancel)$/.test(w) ? w + w.slice(-1) + 'ing' : /[^e]e$/.test(w) ? w.slice(0, -1) + 'ing' : w + 'ing'; }); }; return t.split(' or ').map(function (s, i) { return !i || /^(have|study|practise) ?/.test(s) ? v(s) : s; }).join(' or '); }
+
+  // People change. A sentence you said yes to, that has come true less than one time in three since then, is asked again.
+  function still(data, at, more) {
+    if ((!more && asked(data, at)) || quiet(data, at)) return null; var out = null; data.lines.forEach(function (l) {
+      if (out || !l.key || l.old || l.kept) return; var k = l.key.split(':'); if (k[0] !== 'habit') return;
+      var c = since(data, l, at); if (c.m >= 4 && c.n / c.m < 1 / 3) out = { line: l, n: c.n, m: c.m };
+    });
+    return out;
+  }
+  // What a kept sentence says. Your own words stay as you wrote them.
+  function lineParts(l, who) {
+    if (l.text) return [{ t: l.text }]; var k = l.key.split(':'), I = who === 'I', o = { n: l.n || 1, m: l.m || 1 }, me = I ? 'I' : 'you';
+    if (k[0] === 'habit') return [{ t: 'When ' + me + ' feel ' }, { t: l.name || C.GROUP[k[1]].say, k: 'feel' }].concat(aboutParts(k[2] ? [k[2]] : [], who, l.name || C.GROUP[k[1]].say, k[1]), [{ t: ', ' + me + ' ' + often(o) + ' ' }, { t: now(k[3], who), k: 'did' }, { t: '.' }]);
+    if (k[0] === 'after') return [{ t: 'When ' + me + ' ' }, { t: now(k[1], who), k: 'did' }, { t: ', ' + me + ' ' + often(o) + (k[2] === 'up' ? '' : ' don\u2019t') + ' feel better afterwards.' }];
+    if (k[0] === 'about') return [{ t: cap(fill(aboutOf(k[1]).noun, who)), k: 'about' }, { t: ' ' + often(o) + (k[2] === 'up' ? ' lifts ' : ' weighs on ') + (I ? 'me.' : 'you.') }];
+    if (k[0] === 'part') return [{ t: C.PARTS[k[1]][0], k: 'about' }, { t: ' are ' + often(o) + ' harder for ' + (I ? 'me.' : 'you.') }];
+    return [{ t: cap(me) + ' feel most like ' + (I ? 'myself' : 'yourself') + ' when ' + me + ' ' }, { t: now(k[1], who), k: 'did' }, { t: '.' }];
+  }
+
+  // ---------- Plans ----------
+  function planFor(data, m) { return data.plans.filter(function (p) { return p.state === 'on' && p.fam === fam(m) && (!p.about || (m.about || []).indexOf(p.about) >= 0); })[0] || null; }
+  // Did the plan happen? Counted over the moments where it could have.
+  function planCount(data, p) { var l = data.moments.filter(function (m) { return m.ts > p.since && fam(m) === p.fam && (!p.about || (m.about || []).indexOf(p.about) >= 0) && m.did && m.did.length; }), did = l.filter(function (m) { return m.did.indexOf(p.did) >= 0; }), e = did.filter(function (m) { return m.after; }); return { n: did.length, m: l.length, up: e.filter(function (m) { return m.after === 'lighter'; }).length, ended: e.length }; }
+  function planParts(p, who) { var I = who === 'I'; return [{ t: 'When ' + (I ? 'I' : 'you') + ' feel ' }, { t: p.name || C.GROUP[p.fam].say, k: 'feel' }].concat(aboutParts(p.about ? [p.about] : [], who, p.name || C.GROUP[p.fam].say, p.fam), [{ t: I ? ', I\u2019ll ' : ', you\u2019ll ' }, { t: now(p.did, who), k: 'did' }, { t: '.' }]); }
+  // How often this helped before, in hard moments.
+  function record(data, id) { var l = data.moments.filter(function (m) { return hard(m) && m.after && (m.did || []).indexOf(id) >= 0; }); return { n: l.filter(function (m) { return m.after === 'lighter'; }).length, m: l.length }; }
+
+  // ---------- Two heavy weeks, and a diary without a copy ----------
+  // In both of the last two weeks at least four days have moments, and two out of three of those days were mostly hard. Asked at most once in four weeks.
+  // The diary has to be about two weeks old for that, or the sentence wouldn’t be true.
+  function heavyWeeks(data, at) {
+    var t = dayKey(at), n = [0, 0], h = [0, 0]; if ((data.two && data.two > addDays(t, -28) && data.two <= t) || !data.moments.some(function (m) { return of(m) <= addDays(t, -12); })) return false;
+    for (var i = 0; i < 14; i++) { var l = onDay(data, addDays(t, -i)), w = i < 7 ? 0 : 1; if (l.length) { n[w]++; if (l.filter(hard).length > l.length / 2) h[w]++; } }
+    return n[0] > 3 && n[1] > 3 && h[0] / n[0] >= 2 / 3 && h[1] / n[1] >= 2 / 3;
+  }
+  // The diary is only on this phone. After two weeks, and then about once a month, the app offers to save a copy.
+  function unsaved(data, at) { var t = dayKey(at), last = [data.saved, data.nudge].filter(function (d) { return !!d && d <= t; }).sort().pop(), from = last || data.since; return !!from && data.moments.length > 9 && (from > t || from <= addDays(t, last ? -30 : -14)); }
+  // A week needs a few days before there's anything to look back at.
+  function weekReady(data, t) { for (var i = 0, n = 0; i < 7; i++) { if (any(data, addDays(t, -i))) n++; } return n > 2; }
+
+  // ---------- The one thing on Today ----------
+  // Something you wanted to try, and haven't said yet whether you did.
+  function trying(m) { return !!m.tried && (m.did || []).indexOf(m.tried) < 0; }
+  function open(data, at) {
+    var t = dayKey(at), y = addDays(t, -1), l = data.moments.filter(function (m) { var k = of(m); return (k === t || k === y) && !m.closed && at - m.ts > 50 * 6e4 && (trying(m) || (hard(m) && (!(m.did || []).length || !m.after))) && !heavy(m); });
+    return l.sort(function (a, b) { return b.ts - a.ts; })[0] || null;
+  }
+  function one(data, at, ui) {
+    var t = dayKey(at), h = new Date(at).getHours(), eve = data.set.evening, late = eve < 24 && (h >= eve || h < 4), lateWeek = h >= (eve < 24 ? eve : 18) || h < 4;
+    // After a very low moment nothing else is asked for four hours. There is only the way to help. That day isn't looked back at either.
+    var w = watch(data, at); if (w && !w.done) return { type: 'care', m: w.m }; if (w && at - w.at < 4 * HOUR) return { type: 'quiet' }; var spare = (data.care && dayKey(data.care.at) === t) || onDay(data, t).some(heavy);
+    if (ui && ui.fresh) { var m = data.moments.filter(function (x) { return x.id === ui.fresh; })[0], p = m && planFor(data, m); if (m && at - m.ts < 50 * 6e4 && (hard(m) || p)) return { type: 'fresh', m: m, plan: p }; }
+    // One topic per visit: after you've answered something, or said not today, questions about other moments wait for the next time.
+    // A question from hours ago doesn't stand in the way of the evening or the week.
+    var said = ui && ui.told && at >= ui.told.at && at - ui.told.at < HOUR ? ui.told : null, o = open(data, at); if (said && o && o.id !== said.id) o = null; var next = spare ? null : weekday(t) === data.set.week && lateWeek && !data.weeks[t] && weekReady(data, t) ? { type: 'week' } : late && !day(data, t).done && !data.weeks[t] && (onDay(data, t).length || h >= 20 || h < 4) ? { type: 'evening' } : null;
+    if (o && !(next && at - o.ts > 4 * HOUR)) return { type: 'open', m: o }; if (next) return next;
+    if (said || quiet(data, at)) return null; if (heavyWeeks(data, at)) return { type: 'two' }; if (unsaved(data, at)) return { type: 'save' };
+    return null;
+  }
+
+  var D = { data: null, HOUR: HOUR, DAY: DAY, RULE: RULE, two: two, of: of, any: any, dayKey: dayKey, dayAt: dayAt, addDays: addDays, part: part, clock: clock, weekday: weekday, fill: fill, cap: cap, join: join, wordOf: wordOf, aboutOf: aboutOf, didOf: didOf, past: past, now: now, feelParts: feelParts, aboutParts: aboutParts, didParts: didParts, moment: moment, plain: plain, line: line,
+    could: could, hard: hard, light: light, heavy: heavy, alarms: alarms, worry: worry, shy: shy, offered: offered, watch: watch, helpers: helpers, quiet: quiet, trying: trying, memory: memory, helped: helped, ends: ends, link: link, fam: fam, count: count, most: most, onDay: onDay, day: day, rank: rank, notice: notice, question: question, still: still, soFar: soFar, since: since, nameFor: nameFor, example: example, holds: holds, ing: ing, luck: luck, clear: clear, lineParts: lineParts, often: often, planFor: planFor, planCount: planCount, planParts: planParts, record: record, open: open, one: one, heavyWeeks: heavyWeeks, unsaved: unsaved };
+  root.Diary = D;
+})(typeof window !== 'undefined' ? window : globalThis);

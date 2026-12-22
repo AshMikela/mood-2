@@ -1,0 +1,19 @@
+{
+  "name": "Mood 2",
+  "short_name": "Mood 2",
+  "description": "A diary in one sentence: what you feel, what it’s about, what you did. Everything stays on your phone.",
+  "lang": "en",
+  "id": "/mood-2",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17161b",
+  "theme_color": "#17161b",
+  "categories": ["lifestyle", "health"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
