@@ -307,6 +307,57 @@
   // A week needs a few days before there's anything to look back at.
   function weekReady(data, t) { for (var i = 0, n = 0; i < 7; i++) { if (any(data, addDays(t, -i))) n++; } return n > 2; }
 
+  // ---------- Good to know ----------
+  // A short note from research that fits what you feel, what it's about, what you did and when. It's chosen once, when you save a moment, and kept in data.know.
+  // At most three a day, and one for each kind of feeling. One you've read comes back after four months at the earliest, one you haven't opened after a month, one you've put away never.
+  var N = root.Notes, READ = 120, UNREAD = 30;
+  function byId(data, id) { return data.moments.filter(function (m) { return m.id === id; })[0]; }
+  function night(at) { var h = new Date(at).getHours(); return h >= 22 || h < 4; }
+  function within(h, r) { return !!r && (r[0] < r[1] ? h >= r[0] && h < r[1] : h >= r[0] || h < r[1]); }
+  // A better moment from the last eight weeks, the best one first, then the latest.
+  function lighter(data, m) { return data.moments.filter(function (x) { return light(x) && x.ts < m.ts && m.ts - x.ts < 56 * DAY; }).sort(function (a, b) { return !!b.note - !!a.note || b.p - a.p || b.ts - a.ts; })[0] || null; }
+  // Some notes are only true for certain days.
+  var NEED = {
+    lighter: function (data, m) { return !!lighter(data, m); },
+    hardlately: function (data, m) { return data.moments.some(function (x) { return hard(x) && x.ts < m.ts && m.ts - x.ts < 7 * DAY; }); },
+    yesterday: function (data, m) { return onDay(data, addDays(of(m), -1)).some(function (x) { return /^(worry|over|angry)$/.test(fam(x)); }); },
+    monday: function (data, m) { var d = weekday(of(m)), h = new Date(m.ts).getHours(); return (d === 0 && h >= 16) || (d === 1 && h >= 4 && h < 17); }
+  };
+  function afraid(data) { return data.moments.some(function (m) { return m.word === 'Scared' && (m.about || []).some(function (a) { return /^(partner|family|friends|work|caring)$/.test(a); }); }); }
+  // How well a note fits a moment. 0: not at all.
+  function suits(data, n, m) {
+    var h = new Date(m.ts).getHours(), a = m.about || [], d = m.did || [], has = function (l, x) { return x.some(function (k) { return l.indexOf(k) >= 0; }); }, word = n.w.indexOf(m.word) >= 0;
+    if (!(word || (n.w.indexOf('hard') >= 0 && !light(m)) || (n.w.indexOf('light') >= 0 && light(m))) || (night(m.ts) && !n.n) || (n.not && has(n.not, d)) || (n.safe && afraid(data))) return 0;
+    if (n.need && !NEED[n.need](data, m)) return 0; var why = !!n.a && (has(n.a, a) || (!a.length && n.a.indexOf('') >= 0)), act = !!n.d && has(n.d, d), hour = (within(h, n.h) || within(h, n.h2)) && (!n.free || why || !a.length || a[0] === 'none');
+    if ((n.only && (n.a || n.d || n.h) && !why && !act && !hour) || (n.all && ((n.a && !why) || (n.d && !act) || (n.h && !hour))) || (n.must === 'd' && !act)) return 0;
+    return 1 + (word ? 1 : 0) + (why ? 3 : 0) + (act ? 3 : 0) + (hour ? 2 : 0);
+  }
+  function choose(data, m) {
+    var on = of(m), day = data.know.filter(function (e) { return e.on === on && e.m; }), rest = {}, best = null, top = 0;
+    if (!data.set.know || heavy(m) || day.length > 2 || day.some(function (e) { var x = byId(data, e.m); return x && fam(x) === fam(m); })) return null;
+    data.know.forEach(function (e) { if (e.no || e.on > addDays(on, e.seen ? -READ : -UNREAD)) rest[e.k] = 1; });
+    N.all.forEach(function (n) { var s = rest[n.id] ? 0 : suits(data, n, m); if (s > top) { best = n; top = s; } }); return best;
+  }
+  function learn(data, m, at) {
+    var n = choose(data, m), on = of(m); if (!n) return null; var e = { id: n.id + '.' + on, k: n.id, m: m.id, on: on, ts: at };
+    // Old ones aren't needed any more. What you've put away stays put away.
+    data.know = data.know.filter(function (x) { return x.id !== e.id && (x.no || x.on > addDays(on, -READ)); }).concat(e); return e;
+  }
+  // The note for how you feel now: from today, for the same kind of feeling as your last moment, and not opened yet. One you've just read stays for a while.
+  function tip(data, at, ui) {
+    var t = dayKey(at), l = onDay(data, t).filter(function (m) { return m.ts <= at; }), m = l[l.length - 1], u = ui && ui.know; if (!m || !data.set.know || heavy(m)) return null;
+    return data.know.filter(function (e) { var n = N.by[e.k], x = l.filter(function (y) { return y.id === e.m; })[0]; return n && x && e.on === t && !e.no && (!e.seen || (u && u.id === e.id && at - u.at < HOUR)) && fam(x) === fam(m) && (n.n || !night(at)); }).pop() || null;
+  }
+  // Every note you've had, the newest first.
+  function tips(data) { var had = {}; return data.know.slice().sort(function (a, b) { return b.ts - a.ts; }).filter(function (e) { if (e.no || !e.m || had[e.k] || !N.by[e.k]) return false; had[e.k] = 1; return true; }); }
+  // All notes for one kind of feeling: the ones just for it, those that are always true first, and then the ones for every hard or every good feeling.
+  function notesFor(f) { var g = C.GROUP[f].hard || f === 'mixed' ? 'hard' : 'light'; var plain = function (n) { return !n.only && !n.all && !n.must; }, l = N.all.filter(function (n) { return n.w.some(function (w) { return C.word[w] && C.word[w].fam === f; }); }); return { own: l.filter(plain).concat(l.filter(function (n) { return !plain(n); })), any: N.all.filter(function (n) { return n.w.indexOf(g) >= 0; }) }; }
+  // How often you felt like this in the last eight weeks, and how often for the same reason.
+  function lately(data, m) {
+    var l = data.moments.filter(function (x) { return fam(x) === fam(m) && x.ts <= m.ts && m.ts - x.ts < 56 * DAY; }), w = Object.keys(count(l, function (x) { return x.word; })), a = (m.about || []).filter(function (x) { return x !== 'none' && !shy('about', x); })[0];
+    return l.length < 3 ? null : { n: l.length, name: w.length === 1 ? wordOf(w[0]).say : 'something like this', about: a || '', m: a ? l.filter(function (x) { return (x.about || []).indexOf(a) >= 0; }).length : 0 };
+  }
+
   // ---------- The one thing on Today ----------
   // Something you wanted to try, and haven't said yet whether you did.
   function trying(m) { return !!m.tried && (m.did || []).indexOf(m.tried) < 0; }
@@ -320,16 +371,19 @@
     var t = dayKey(at), h = new Date(at).getHours(), eve = data.set.evening, late = evening(data, at), lateWeek = h >= (eve < 24 ? eve : 18) || h < 4;
     // After a very low moment nothing else is asked for four hours. There is only the way to help. That day isn't looked back at either.
     var w = watch(data, at); if (w && !w.done) return { type: 'care', m: w.m }; if (w && at - w.at < 4 * HOUR) return { type: 'quiet' }; var spare = (data.care && dayKey(data.care.at) === t) || onDay(data, t).some(heavy);
-    if (ui && ui.fresh) { var m = data.moments.filter(function (x) { return x.id === ui.fresh; })[0], p = m && planFor(data, m); if (m && at - m.ts < 50 * 6e4 && (hard(m) || p)) return { type: 'fresh', m: m, plan: p }; }
+    if (ui && ui.fresh) { var m = data.moments.filter(function (x) { return x.id === ui.fresh; })[0], p = m && planFor(data, m); if (m && at - m.ts < 50 * 6e4 && (hard(m) || p)) return { type: 'fresh', m: m, plan: p, know: p ? null : tip(data, at, ui) }; }
+    // A new note comes before the questions, for ten minutes. Later it's there when there's nothing to ask.
+    var e = tip(data, at, ui), em = e && byId(data, e.m); if (e && !e.seen && !hard(em) && at - e.ts < 10 * 6e4) return { type: 'know', m: em, know: e };
     // One topic per visit: after you've answered something, or said not today, questions about other moments wait for the next time.
     // A question from hours ago doesn't stand in the way of the evening or the week.
     var said = ui && ui.told && at >= ui.told.at && at - ui.told.at < HOUR ? ui.told : null, o = open(data, at); if (said && o && o.id !== said.id) o = null; var next = spare ? null : weekday(t) === data.set.week && lateWeek && !data.weeks[t] && weekReady(data, t) ? { type: 'week' } : late && !day(data, t).done && !data.weeks[t] && (onDay(data, t).length || h >= 20 || h < 4) ? { type: 'evening' } : null;
     if (o && !(next && at - o.ts > 4 * HOUR)) return { type: 'open', m: o }; if (next) return next;
     if (said || quiet(data, at)) return null; if (heavyWeeks(data, at)) return { type: 'two' }; if (unsaved(data, at)) return { type: 'save' };
-    return null;
+    return e ? { type: 'know', m: em, know: e } : null;
   }
 
   var D = { data: null, HOUR: HOUR, DAY: DAY, RULE: RULE, two: two, of: of, any: any, dayKey: dayKey, dayAt: dayAt, addDays: addDays, part: part, clock: clock, weekday: weekday, fill: fill, cap: cap, join: join, wordOf: wordOf, aboutOf: aboutOf, didOf: didOf, past: past, now: now, feelParts: feelParts, aboutParts: aboutParts, didParts: didParts, moment: moment, plain: plain, line: line, mostly: mostly, evening: evening,
-    could: could, hard: hard, light: light, heavy: heavy, alarms: alarms, worry: worry, shy: shy, offered: offered, watch: watch, helpers: helpers, quiet: quiet, trying: trying, memory: memory, helped: helped, ends: ends, link: link, fam: fam, count: count, most: most, onDay: onDay, day: day, rank: rank, notice: notice, question: question, still: still, soFar: soFar, since: since, nameFor: nameFor, example: example, holds: holds, ing: ing, luck: luck, clear: clear, lineParts: lineParts, often: often, planFor: planFor, planCount: planCount, planParts: planParts, record: record, open: open, one: one, heavyWeeks: heavyWeeks, unsaved: unsaved };
+    could: could, hard: hard, light: light, heavy: heavy, alarms: alarms, worry: worry, shy: shy, offered: offered, watch: watch, helpers: helpers, quiet: quiet, trying: trying, memory: memory, helped: helped, ends: ends, link: link, fam: fam, count: count, most: most, onDay: onDay, day: day, rank: rank, notice: notice, question: question, still: still, soFar: soFar, since: since, nameFor: nameFor, example: example, holds: holds, ing: ing, luck: luck, clear: clear, lineParts: lineParts, often: often, planFor: planFor, planCount: planCount, planParts: planParts, record: record, open: open, one: one, heavyWeeks: heavyWeeks, unsaved: unsaved,
+    suits: suits, choose: choose, learn: learn, tip: tip, tips: tips, notesFor: notesFor, lately: lately, lighter: lighter, night: night };
   root.Diary = D;
 })(typeof window !== 'undefined' ? window : globalThis);

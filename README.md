@@ -29,6 +29,15 @@ If version 1 is on the same phone and in the same browser, the app offers to cop
 - The count always stands next to the sentence. Tap the small spheres to see the moments behind it.
 - These are hints, not proof. You decide whether a sentence is true.
 
+## Good to know
+
+After you save how you feel, one short note from research can appear on Today. It's picked by simple rules from the feeling, the reason, what you did and the time of day. Tap it for the rest: what you could do, what your own diary says, and which study it comes from.
+
+- Three a day at most, and one for each kind of feeling. A note you've read stays away for four months, one you haven't opened for a month. "Not for me" puts one away for good.
+- There's none after words like “hopeless”. Late at night only the ones that suit the night appear.
+- All notes are under Me, sorted by feeling. The switch is in Settings.
+- Every note was compared with the summary of its study, only rarely with the full paper. Each one says how well tested it is.
+
 ## What it isn't
 
 It isn't therapy or medical advice, and it doesn't tell you what you have. After two heavy weeks it can ask two short questions that doctors use too, and it points to real help.
@@ -45,10 +54,11 @@ Everything is in `src/`. `node build.js` puts it together in `docs/`, the folder
 | --- | --- |
 | `js/diary.js` | The counting, and what is asked when |
 | `js/content.js` | Every word, reason, action and idea |
+| `js/notes.js` | The notes under “Good to know”, each with its source. An `id` is never reused, because diaries refer to it |
 | `js/store.js` | Saving, backups, copying the version 1 diary |
 | `js/app.js`, `js/setup.js` | The screens |
 | `js/look.js`, `js/paint.js`, `js/field.js`, `js/stage.js` | The spheres |
 | `js/places.js` | Emergency numbers, made by `node tools/places.js` |
 | `sw.js` | Opening without internet, and updates |
 
-Checks: `node tests/diary.js` (counting), `node tests/words.js` (which words bring the question about help), `node tests/store.js` (saving and backups), `node tests/contrast.js` (readable text).
+Checks: `node tests/diary.js` (counting), `node tests/words.js` (which words bring the question about help), `node tests/store.js` (saving and backups), `node tests/notes.js` (the notes and when they appear), `node tests/contrast.js` (readable text).

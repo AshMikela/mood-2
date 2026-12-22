@@ -6,8 +6,8 @@
   var KEY = 'mood-2', COPY = 'mood-2-copy', BROKEN = 'mood-2-broken', DRAFT = 'mood-2-draft', OLD = 'mood-diary-v1', MINE = [KEY, COPY, BROKEN, DRAFT];
 
   function empty() {
-    return { v: 2, moments: [], days: {}, answers: {}, lines: [], plans: [], weeks: {}, mine: { about: [], did: [] }, next: null, care: null, asked: '', two: '', saved: '', since: '', nudge: '',
-      set: { look: 'auto', evening: 18, week: 0 }, help: { num: '', line: '', friend: '', place: 'auto' } };
+    return { v: 2, moments: [], days: {}, answers: {}, lines: [], plans: [], weeks: {}, mine: { about: [], did: [] }, next: null, care: null, asked: '', two: '', saved: '', since: '', nudge: '', know: [],
+      set: { look: 'auto', evening: 18, week: 0, know: 1 }, help: { num: '', line: '', friend: '', place: 'auto' } };
   }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
 
@@ -72,9 +72,11 @@
       if (!p || !good(p.id) || pids[p.id] || !C.GROUP.hasOwnProperty(p.fam) || !known('did', p.did) || (p.about && !known('about', p.about))) { lost++; return; }
       pids[p.id] = 1; var n = { id: p.id, fam: p.fam, about: p.about || '', did: p.did, since: num(p.since, 0, 8e12, 0), state: p.state === 'on' ? 'on' : 'off' }; if (known('did', p.old)) n.old = p.old; if (typeof p.name === 'string' && WORD.test(p.name)) n.name = p.name; d.plans.push(n);
     });
-    var s = x.set || {}, h = x.help || {}; if (['auto', 'phone', 'light', 'dark'].indexOf(s.look) >= 0) d.set.look = s.look; d.set.evening = Math.round(num(s.evening, 12, 30, 18)); d.set.week = Math.round(num(s.week, 0, 9, 0));
+    var s = x.set || {}, h = x.help || {}; if (['auto', 'phone', 'light', 'dark'].indexOf(s.look) >= 0) d.set.look = s.look; d.set.evening = Math.round(num(s.evening, 12, 30, 18)); d.set.week = Math.round(num(s.week, 0, 9, 0)); d.set.know = s.know === 0 ? 0 : 1;
     ['num', 'line', 'friend'].forEach(function (k) { d.help[k] = text(h[k], 60).trim(); }); if (typeof h.place === 'string' && /^[A-Z]{2}$/.test(h.place)) d.help.place = h.place;
     if (x.next && isDay(x.next.until) && text(x.next.t, 200).trim()) d.next = { t: text(x.next.t, 200).trim(), until: x.next.until }; if (x.care && num(x.care.at, 0, 8e12, 0)) { d.care = { at: num(x.care.at, 0, 8e12, 0) }; if (x.care.done === true) d.care.done = true; } ['asked', 'two', 'saved', 'since', 'nudge'].forEach(function (k) { if (isDay(x[k])) d[k] = x[k]; });
+    // Which notes you've had. Nothing you wrote, so a broken one just isn't there any more.
+    var kids = {}; list(x.know).forEach(function (e) { if (!e || !good(e.id) || kids[e.id] || !good(e.k) || !isDay(e.on)) return; kids[e.id] = 1; var n = { id: e.id, k: e.k, m: good(e.m) ? e.m : '', on: e.on, ts: num(e.ts, 0, 8e12, 0) }; if (e.seen === true) n.seen = true; if (e.no === true) n.no = true; d.know.push(n); });
     return { data: d, lost: lost };
   }
   // Can this sentence still be said? Its feeling, reason or action has to exist.
@@ -93,7 +95,7 @@
     var byId = function (l) { var o = {}; l.forEach(function (x) { o[x.id] = x; }); return o; };
     var lists = function (b, t, m) { var B = byId(b), T = byId(t), M = byId(m), ids = m.filter(function (x) { return !T[x.id]; }).concat(t).map(function (x) { return x.id; }); return ids.map(function (id) { return one(B[id], T[id], M[id]); }).filter(Boolean); };
     var maps = function (b, t, m) { var o = {}; Object.keys(Object.assign({}, t, m)).forEach(function (k) { var v = one(b[k], t[k], m[k]); if (v !== undefined) o[k] = v; }); return o; };
-    ['moments', 'lines', 'plans'].forEach(function (k) { out[k] = lists(base[k], theirs[k], mine[k]); }); ['days', 'answers', 'weeks', 'set', 'help'].forEach(function (k) { out[k] = maps(base[k], theirs[k], mine[k]); });
+    ['moments', 'lines', 'plans', 'know'].forEach(function (k) { out[k] = lists(base[k], theirs[k], mine[k]); }); ['days', 'answers', 'weeks', 'set', 'help'].forEach(function (k) { out[k] = maps(base[k], theirs[k], mine[k]); });
     ['about', 'did'].forEach(function (k) { out.mine[k] = lists(base.mine[k], theirs.mine[k], mine.mine[k]); }); ['next', 'care', 'asked', 'two', 'saved', 'since', 'nudge'].forEach(function (k) { out[k] = one(base[k], theirs[k], mine[k]); });
     return clone(out);
   }
@@ -118,6 +120,7 @@
     o.lines.forEach(function (l) { if (l.key) l.key = rekey(l.key); if (data.lines.some(function (x) { return x.id === l.id || (l.key ? x.key === l.key : !x.key && x.text === l.text); })) return; data.lines.push(l); n.lines++; });
     o.plans.forEach(function (p) { p.about = one('about', p.about) || ''; p.did = one('did', p.did); if (p.old) p.old = one('did', p.old); if (data.plans.some(function (x) { return x.id === p.id; })) return; if (p.state === 'on' && data.plans.some(function (x) { return x.state === 'on' && x.fam === p.fam && x.about === p.about; })) p.state = 'off'; data.plans.push(p); n.plans++; });
     Object.keys(o.weeks).forEach(function (k) { data.weeks[k] = 1; }); if (!data.next) data.next = o.next; ['asked', 'two'].forEach(function (k) { if (o[k] > data[k]) data[k] = o[k]; }); if (o.since && (!data.since || o.since < data.since)) data.since = o.since;
+    o.know.forEach(function (e) { var a = data.know.filter(function (x) { return x.id === e.id; })[0]; if (!a) data.know.push(e); else ['seen', 'no'].forEach(function (k) { if (e[k]) a[k] = true; }); });
     if (bare) data.set = o.set; ['num', 'line', 'friend'].forEach(function (k) { if (!data.help[k]) data.help[k] = o.help[k]; }); if (data.help.place === 'auto') data.help.place = o.help.place;
     return n;
   }

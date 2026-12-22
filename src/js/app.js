@@ -1,7 +1,7 @@
 // The screens. Each one is a small function that returns its HTML; the spheres on the canvas follow the places marked with data-ball.
 (function () {
   'use strict';
-  var L = window.Look, C = window.Content, D = window.Diary, K = window.Store, S;
+  var L = window.Look, C = window.Content, N = window.Notes, D = window.Diary, K = window.Store, S;
   var root = document.documentElement, ui = { view: '', tab: 'days' }, data, draft = null;
   var $ = function (s, r) { return (!r && s.charAt(0) === '#' && document.querySelector('.view:not(.out) ' + s)) || (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -30,7 +30,7 @@
   // While this window was asleep, another one may have saved something, or the phone may have travelled.
   function fresh() {
     // Something that couldn't be saved yet is only here. Reading the diary again would lose it.
-    if (ui.unsaved || draft || $('#panel').open || ui.joining || S.join || !/^(today|me|day|page)$/.test(ui.view) || (!keep.moved() && ui.zone === new Date().getTimezoneOffset())) return; load();
+    if (ui.unsaved || draft || $('#panel').open || ui.joining || S.join || !/^(today|me|day|page|know)$/.test(ui.view) || (!keep.moved() && ui.zone === new Date().getTimezoneOffset())) return; load();
     if (keep.state === 'new') go('welcome'); else go(ui.view, Object.assign({}, ui.o, { keepBack: true, join: null, from: null }));
   }
   // A sentence you were in the middle of is still there when you come back, also when the phone has closed the app. After more than two hours it's about back then, not about now.
@@ -155,7 +155,7 @@
       }, 260);
     } else { hero(look); room(look); $('#one', el).innerHTML = '<div class="swap" style="animation-delay:.12s">' + one() + '</div>'; }
   };
-  function oneKey() { var o = D.one(data, now(), ui); return today() + (o ? o.type + (o.m ? o.m.id + o.m.did.length : '') : ''); }
+  function oneKey() { var o = D.one(data, now(), ui); return today() + (o ? o.type + (o.m ? o.m.id + o.m.did.length : '') + (o.know ? o.know.id : '') : ''); }
   function later() {
     shade(); fresh(); if ($('#panel').open || draft || ui.joining || S.join || !/^(today|me|day)$/.test(ui.view)) return;
     if (ui.renew && ui.view === 'today' && !ui.unsaved) { location.reload(); return; }
@@ -172,7 +172,8 @@
     if (o.type === 'quiet') return '<p class="soft">It’s saved. “Need help now?” is always at the top.</p>';
     if (o.type === 'fresh' && o.plan) return '<p class="q">You wanted to try something here: <span style="font-weight:520">' + esc(D.now(o.plan.did, 'I')) + '.</span></p><div class="chips"><button class="chip" data-do="planyes" data-id="' + m.id + '">I’ll do it</button><button class="chip" data-do="letbe">Not this time</button></div>';
     var hp = o.type === 'fresh' && D.helped(data, m);
-    if (o.type === 'fresh') return (hp ? '<p class="q">' + (hp.m === 1 ? 'Once, when you felt ' + helpedBy(hp, m) + ', you ' + esc(D.past(hp.did, 'you')) + ', and you felt better.</p>' : 'When you felt ' + helpedBy(hp, m) + ' before, you ' + esc(D.past(hp.did, 'you')) + '. You felt better ' + (hp.n < hp.m ? hp.n + ' of ' + hp.m : hp.m === 2 ? 'both' : 'all ' + hp.m) + ' times.</p>') : '') + '<div class="pair"><button class="other" data-do="letbe">Let it be there</button><button class="other" data-do="idea" data-id="' + m.id + '">Show me an idea</button></div>';
+    if (o.type === 'fresh') return (hp ? '<p class="q">' + helpText(hp, m) + '</p>' : o.know ? card(o.know) : '') + '<div class="pair"><button class="other" data-do="letbe">Let it be there</button><button class="other" data-do="idea" data-id="' + m.id + '">Show me an idea</button></div>';
+    if (o.type === 'know') return card(o.know);
     if (o.type === 'open') {
       if (D.trying(m)) return '<p class="q">' + whenText(m.ts) + ' you felt ' + esc(D.wordOf(m.word).say) + '. You wanted to ' + esc(D.now(m.tried, 'you')) + '. Did you?</p><div class="chips"><button class="chip" data-do="did" data-id="' + m.id + '" data-v="' + m.tried + '">Yes</button><button class="chip" data-do="untried" data-id="' + m.id + '">' + (m.did.length ? 'No' : 'I did something else') + '</button></div>';
       if (!m.did.length) {
@@ -191,6 +192,7 @@
     return '';
   }
 
+  function helpText(hp, m) { return hp.m === 1 ? 'Once, when you felt ' + helpedBy(hp, m) + ', you ' + esc(D.past(hp.did, 'you')) + ', and you felt better.' : 'When you felt ' + helpedBy(hp, m) + ' before, you ' + esc(D.past(hp.did, 'you')) + '. You felt better ' + (hp.n < hp.m ? hp.n + ' of ' + hp.m : hp.m === 2 ? 'both' : 'all ' + hp.m) + ' times.'; }
   function helpedBy(hp, m) { return esc(hp.name) + (hp.about ? esc(D.aboutParts([hp.about], 'you', m.word).map(function (p) { return p.t; }).join('')) : ''); }
   // Worrying words, wherever they were written: they're saved like everything else, and then the question comes.
   function worried(m) { data.care = { at: now() }; ui.fresh = null; if (m) { m.asked = true; delete m.cared; } }
@@ -353,6 +355,7 @@
     out += writeBox() + '</div>';
     var ps = data.plans.filter(function (p) { return p.state === 'on'; }), nx = wish();
     if (ps.length || nx) out += '<div class="block plan" id="plans"><h2 class="h2">What I’m changing</h2>' + ps.map(function (p) { var c = D.planCount(data, p); return  '<div class="lines"><button class="me lineb' + (ui.said === p.id ? ' new' : '') + '" data-do="planopt" data-id="' + p.id + '">' + esc(D.plain(D.planParts(p, 'I'))) + '</button></div><p class="small">' + doneText(c) + '</p>'; }).join('') + (nx ? '<p class="small" style="margin-top:14px">This week I want more of this: ' + esc(nx.t) + '.</p>' : '') + '</div>';
+    var had = D.tips(data).slice(0, 3); out += '<div class="block" id="notes"><h2 class="h2">Good to know</h2>' + (had.length ? tipList(had.map(function (e) { return N.by[e.k]; }), had) : '<p class="soft">Short notes from research. When one fits how you feel, it comes up on Today and stays here.</p>') + '<button class="link strong" data-do="knowall">See all notes</button></div>';
     return out;
   }
   function doneText(c) { return c.n === 1 ? 'You did it once.' : c.n ? 'You’ve done it ' + times(c.n) + (c.ended > 1 ? ', and felt better ' + c.up + ' of ' + c.ended + ' times.' : '.') : 'It comes up the next time you feel this.'; }
@@ -391,7 +394,7 @@
   // ---------- A page about one feeling, reason or action ----------
   V.page = function (o) {
     var id = o.id, k = o.kind, from = fiveWeeks()[0], ms = data.moments.filter(function (m) { return D.of(m) >= from && (k === 'feel' ? D.fam(m) === id : (k === 'about' ? m.about : m.did).indexOf(id) >= 0); }).sort(function (a, b) { return b.ts - a.ts; }), acts = k === 'did' ? fiveWeeks().filter(function (d) { return D.day(data, d).acts.indexOf(id) >= 0; }) : [], n = ms.length + acts.length;
-    var name = D.cap(k === 'feel' ? D.nameFor(ms, id) : k === 'about' ? D.fill(D.aboutOf(id).chip, 'I') : D.past(id, 'I')), facts = '', know = k === 'feel' && C.KNOW[id];
+    var name = D.cap(k === 'feel' ? D.nameFor(ms, id) : k === 'about' ? D.fill(D.aboutOf(id).chip, 'I') : D.past(id, 'I')), facts = '';
     var block = function (t, c, nm, only) { var ks = D.most(c).filter(function (x) { return x !== 'none'; }).slice(0, 4); if (!ks.length) return; facts += '<section class="fact"><h2 class="h2">' + t + '</h2><div class="bars">' + ks.map(function (x) { return '<div class="barrow"><span>' + esc(D.cap(nm(x, c[x]))) + '</span><span class="beads">' + c[x].slice(0, 24).map(function (m) { return pic(lookOf(m), 15); }).join('') + '</span><span class="n">' + c[x].length + '</span></div>'; }).join('') + '</div></section>'; };
     if (k !== 'feel') block('How I felt', D.count(ms, D.fam), function (x, l) { return D.nameFor(l, x); });
     if (k !== 'about') block('What it was about', D.count(ms, function (m) { return m.about; }), function (x) { return D.fill(D.aboutOf(x).chip, 'I'); });
@@ -400,7 +403,7 @@
     if (k === 'did' && ended.length > 1) { var rest = data.moments.filter(function (m) { return m.after && D.of(m) >= from && m.did.indexOf(id) < 0; }), ru = rest.filter(function (m) { return m.after === 'lighter'; }); facts += '<section class="fact"><h2 class="h2">How I felt afterwards</h2><p>You felt better ' + up.length + ' of ' + ended.length + ' times.' + (rest.length ? ' After other things: ' + ru.length + ' of ' + rest.length + '.' : '') + '</p><p class="small" style="margin-top:4px">' + (C.LATER[id] ? C.LATER[id] + ' ' : '') + 'A hint, not proof. Many feelings ease by themselves.</p></section>'; }
     if (k === 'feel' && C.GROUP[id].hard && ended.length > 2) { var c = D.count(up, function (m) { return m.did; }), top = D.most(c).filter(D.example)[0]; facts += '<section class="fact"><h2 class="h2">How I felt afterwards</h2><p>You felt better ' + up.length + ' of ' + ended.length + ' times' + (top && c[top].length > 1 ? ', ' + c[top].length + ' of them after you ' + esc(D.past(top, 'you')) : '') + '.</p></section>'; }
     var able = k === 'did' ? fiveWeeks().filter(function (d) { return D.could(data, d).indexOf(id) >= 0; }) : []; if (able.length) { var lk = able.filter(function (d) { return D.day(data, d).like.indexOf(id) >= 0; }).length; if (lk) facts += '<section class="fact"><h2 class="h2">Glad I did it</h2><p>On ' + lk + ' of ' + able.length + (able.length === 1 ? ' day.' : ' days.') + '</p></section>'; }
-    if (know) facts += '<section class="fact"><h2 class="h2">Good to know</h2><p>' + esc(know[0]) + '</p><p class="small" style="margin-top:4px">' + esc(know[1]) + '</p></section>';
+    if (k === 'feel') { var had = D.tips(data), own = D.notesFor(id).own, first = had.map(function (e) { return N.by[e.k]; }).filter(function (x) { return own.indexOf(x) >= 0; }).concat(own).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 2); facts += '<section class="fact"><h2 class="h2">Good to know</h2>' + tipList(first, had) + '<button class="link strong" data-do="knowall" data-v="' + id + '">See all ' + own.length + '</button></section>'; }
     return { cls: 'long', html: bar(BACK) + '<div class="mini mid" data-ball="hero"></div><h1 class="h" style="margin-top:6px">' + esc(name) + '</h1><p class="soft">' + D.cap(times(n)) + (young() ? ' so far' : ' in five weeks') + '</p><div class="facts">' + facts + '</div>' + (ms.length ? '<div class="block" style="margin-top:28px"><h2 class="h2">Every time</h2><ul class="moments">' + ms.slice(0, o.all ? 99 : 8).map(function (m) { return item(m).replace('<span class="small">', '<span class="small">' + dateText(D.of(m), true) + ', '); }).join('') + '</ul>' + (ms.length > 8 && !o.all ? '<button class="link strong" data-do="pageall">Show all ' + ms.length + '</button>' : '') + '</div>' : '') +
       (acts.length ? '<div class="block" style="margin-top:28px"><h2 class="h2">Those days</h2><ul class="moments">' + acts.slice().reverse().slice(0, o.all ? 99 : 10).map(function (d) { var l = D.onDay(data, d); return '<li><button class="moment" data-do="day" data-key="' + d + '">' + pic(mixLook(l), 36) + '<span><span class="small">' + dateText(d) + '</span><span class="me">' + (esc(D.line(l, false)) || 'No feelings saved.') + '</span></span></button></li>'; }).join('') + '</ul></div>' : '') };
   };
@@ -421,8 +424,8 @@
   };
   // Why it can work: first what your own diary says, then the research.
   function planWhy(id, f) {
-    var r = D.record(data, id), s = C.FOR[f === 'worry' ? 'worried' : f] || [], l = C.IDEAS.filter(function (x) { return x.did === id; }), i = l.filter(function (x) { return s.indexOf(x.title) >= 0; })[0] || l.filter(function (x) { return C.ANY.indexOf(x.title) >= 0; })[0], k = C.KNOW[{ savour: 'calm', share: 'proud', celebrate: 'proud' }[id]];
-    return (C.GROUP[f].hard && r.m ? '<p>You felt better ' + r.n + ' of ' + r.m + (r.m === 1 ? ' time' : ' times') + ' after this.</p>' : '') + (i ? '<p class="soft">' + esc(i.why) + '</p><p class="small">' + RES[i.evidence] + ': ' + esc(i.source) + '</p>' : k ? '<p class="soft">' + esc(k[0]) + '</p><p class="small">' + esc(k[1]) + '</p>' : '');
+    var r = D.record(data, id), s = C.FOR[f === 'worry' ? 'worried' : f] || [], l = C.IDEAS.filter(function (x) { return x.did === id; }), i = l.filter(function (x) { return s.indexOf(x.title) >= 0; })[0] || l.filter(function (x) { return C.ANY.indexOf(x.title) >= 0; })[0], k = N.by[{ savour: 'good-36', share: 'good-35', celebrate: 'good-35' }[id]];
+    return (C.GROUP[f].hard && r.m ? '<p>You felt better ' + r.n + ' of ' + r.m + (r.m === 1 ? ' time' : ' times') + ' after this.</p>' : '') + (i ? '<p class="soft">' + esc(i.why) + '</p><p class="small">' + RES[i.evidence] + ': ' + esc(i.source) + '</p>' : k ? '<p class="soft">' + esc(k.say) + '</p><p class="small">' + RES[k.sure] + ': ' + esc(k.src.map(function (x) { return x[0]; }).join('; ')) + '</p>' : '');
   }
   AFTER.plan = function (el, o) { var l = groupLook(famOf(o.q)); S.day.a.set(0); hero(l); room(l); planText(); };
   function planText() {
@@ -449,6 +452,28 @@
     if (!mine) pool.sort(function (a, b) { var s = function (i) { var r = D.record(data, i.did); return (fit.indexOf(i) >= 0 ? 2 : 0) + (r.m >= 2 ? r.n / r.m - 0.5 : 0) + (!nt && sh === 'over' && o.can === 'n' && i.did === 'breathe' ? 0.2 : 0); }; return s(b) - s(a); });
     var i = mine || pool[0] || all[0]; return { id: o.id, can: o.can, idea: i, own: !!mine, seen: pool.length ? seen.concat(i.title) : [i.title], keepBack: true };
   }
+  // ---------- Good to know ----------
+  // On Today it's one sentence. Pressed, it says the rest: what you could do, what your own diary says, and how we know.
+  function card(e) { return '<button class="tip" data-do="know" data-id="' + esc(e.id) + '"><span class="small">Good to know</span>' + esc(N.by[e.k].say) + '</button>'; }
+  // had: the notes that came up for you. Those say when that was.
+  function tipList(l, had) { return '<div class="lines">' + l.map(function (n) { var e = (had || []).filter(function (x) { return x.k === n.id; })[0]; return '<button class="tip" data-do="know" ' + (e ? 'data-id="' + esc(e.id) + '"' : 'data-v="' + n.id + '"') + '>' + esc(n.say) + '</button>'; }).join('') + '</div>'; }
+  function tipPage(n, e, m) {
+    var t = today(), near = !!m && open(D.of(m)), w = m && D.wordOf(m.word).say, own = m && D.lately(data, m), hp = m && D.hard(m) && D.helped(data, m), b = '', y = D.addDays(near ? D.of(m) : t, -1), up = n.go === 'lighter' && D.lighter(data, m || { ts: now() });
+    if (n.idea && near) b = '<button class="other" data-do="knowidea" data-id="' + m.id + '">' + esc(n.idea) + '</button>'; else if (n.go === 'write' && near) b = '<button class="other" data-do="knowwrite" data-id="' + m.id + '">Write it down</button>'; else if (up) b = '<button class="other" data-do="day" data-key="' + D.of(up) + '">Show me a lighter moment</button>'; else if (n.go === 'yesterday' && D.any(data, y)) b = '<button class="other" data-do="day" data-key="' + y + '">' + (y === t ? 'Look at today' : y === D.addDays(t, -1) ? 'Look at yesterday' : 'Look at the day before') + '</button>';
+    ui.tip = { k: n.id, id: e ? e.id : '' };
+    return '<h2 class="h2">Good to know</h2>' + (m ? '<p class="small">' + (near ? whenText(m.ts) : 'On ' + dateText(D.of(m))) + ' ' + html(D.feelParts(m.word, 'you', true).concat(D.aboutParts(m.about, 'you', m.word))).replace(/^You/, 'you') + '.</p>' : '') + '<p class="tipsay">' + esc(n.say) + '</p>' + (n.more ? '<p>' + esc(n.more) + '</p>' : '') +
+      '<h3>What you could do</h3><p>' + esc(n.act) + '</p>' + (n.care ? '<p class="small" style="margin-top:6px">' + esc(n.care) + '</p>' : '') + (b ? '<div class="stack" style="margin-top:12px">' + b + '</div>' : '') +
+      (own || hp ? '<h3>From your diary</h3>' + (own ? '<p>You’ve felt ' + esc(own.name) + ' ' + times(own.n) + (age() < 57 ? ' so far' : ' in eight weeks') + (own.m > 1 ? ', ' + (own.m === own.n ? 'each time' : own.m + ' of them') + esc(D.aboutParts([own.about], 'you', m.word).map(function (p) { return p.t; }).join('')) : '') + '.</p>' : '') + (hp ? '<p' + (own ? ' style="margin-top:6px"' : '') + '>' + helpText(hp, m) + '</p>' : '') : '') +
+      '<h3>How we know</h3><p class="soft">' + esc(n.why) + '</p><p class="small" style="margin-top:6px">' + RES[n.sure] + ': ' + n.src.map(function (s) { return '<a class="link in" target="_blank" rel="noopener" href="' + esc(s[1]) + '">' + esc(s[0]) + '</a>'; }).join(', ') + '</p>' + (e ? '<div class="tipend"><p class="small">You’ll find it again on Me.</p><button class="link" data-do="knowno">Not for me</button></div>' : '');
+  }
+  V.know = function (o) {
+    var had = D.tips(data), f = o.f, g = f && C.GROUP[f], by = function (e) { return N.by[e.k]; }, l = f && D.notesFor(f);
+    if (f) return { cls: 'long', html: bar(BACK) + '<div class="mini mid" data-ball="hero"></div><h1 class="h" style="margin-top:6px">' + esc(g.name) + '</h1><p class="soft">Good to know</p><div class="facts"><section class="fact">' + tipList(l.own, had) + '</section><section class="fact"><h2 class="h2">' + (g.hard || f === 'mixed' ? 'With any hard feeling' : 'With any good feeling') + '</h2>' + tipList(l.any, had) + '</section></div>' };
+    return { cls: 'long', html: bar(BACK) + '<h1 class="h" style="margin-top:14px">Good to know</h1><p class="soft">Short notes from research. Each one says what you could do and how we know.</p><div class="facts">' + (had.length ? '<section class="fact"><h2 class="h2">Came up for you</h2>' + tipList(had.slice(0, o.all ? 999 : 4).map(by), had) + (had.length > 4 && !o.all ? '<button class="link strong" data-do="knowmore">Show all ' + had.length + '</button>' : '') + '</section>' : '') +
+      '<section class="fact"><h2 class="h2">By feeling</h2><div class="stack rows two">' + Object.keys(C.GROUP).map(function (k) { return '<button class="other" data-do="knowall" data-v="' + k + '">' + pic(groupLook(k), 30) + '<span>' + esc(C.GROUP[k].name) + '</span></button>'; }).join('') + '</div></section></div>' };
+  };
+  AFTER.know = function (el, o) { var l = o.f ? groupLook(o.f) : PEARL; if (o.f) { S.day.a.set(0); hero(l); } room(l); };
+
   V.safe = function () { return { cls: 'long', html: bar('<span></span>') + '<div class="mini left" data-ball="hero"></div><h1 class="h">Sometimes when people feel this hopeless, they have thoughts of ending their life. Are you having thoughts like that?</h1><div class="stack" style="margin-top:28px"><button class="other" data-do="safeyes">Yes</button><button class="other" data-do="safeyes">I’m not sure</button><button class="other" data-do="safeno">No</button></div>' }; };
   AFTER.safe = function (el, o) { var m = o.id && byId(o.id), l = m ? lookOf(m) : lookAt(74, 24, 0); hero(l); room(l); };
 
@@ -528,6 +553,11 @@
     if (id === 'draft') { if (draft.did.indexOf(x) < 0) A.pick({ dataset: { v: x } }); } else if (id === 'eve') { if (ui.eve.acts.indexOf(x) < 0) ui.eve.acts.push(x); go('evening', { keepBack: true }); } else A.did({ dataset: { id: id, v: x } });
   }
   var A = {
+    // A note that has been opened isn't new any more.
+    know: function (b) { var e = data.know.filter(function (x) { return x.id === b.dataset.id; })[0], n = N.by[e ? e.k : b.dataset.v], m = e && byId(e.m); if (!n) return; if (e) { ui.know = { id: e.id, at: now() }; if (!e.seen) { e.seen = true; save(); } } panel(tipPage(n, e, m)); },
+    knowall: function (b) { var f = b.dataset.v; shut(); if (ui.view === 'know') trail.push({ view: 'know', o: ui.o }); go('know', f ? { f: f } : {}); }, knowmore: function () { var y = $('.view:not(.out)').scrollTop; go('know', { all: true, keepBack: true }); $('.view:not(.out)').scrollTop = y; },
+    knowno: function () { var e = data.know.filter(function (x) { return x.id === ui.tip.id; })[0]; shut(); if (!e) return; e.no = true; save(); knew(); toast('Okay. It won’t come up again.', 'knowyes', 'Undo'); }, knowyes: function () { var e = data.know.filter(function (x) { return x.id === ui.tip.id; })[0]; $('#toast').classList.remove('on'); if (e) { delete e.no; ui.know = { id: e.id, at: now() }; save(); knew(); } },
+    knowidea: function (b) { var n = N.by[ui.tip.k], m = byId(b.dataset.id), i = n && C.IDEAS.filter(function (x) { return x.title === n.idea; })[0]; shut(); if (m && i) go('idea', { id: m.id, can: 'y', idea: i, seen: [i.title] }); }, knowwrite: function (b) { A.edit(b); if (draft) A.note(); },
     today: function () { if (ui.view !== 'today') go('today', { keepBack: true }); }, me: function () { ui.last = today(); if (ui.view !== 'me') go('me', { keepBack: true }); }, back: back, shut: shut, help: function () { shut(); go('help'); },
     plus: function () { start(); $('.plus img').style.opacity = 0; go('check', { keepBack: true }); }, cancel: function () { var was = draft && draft.id && byId(draft.id), to = was ? D.of(was) : null; draft = null; S.now.a.to(0, 160); go(to ? 'day' : 'today', { key: to, keepBack: true }); },
     word: function (b) { pickWord(b.dataset.v); }, allwords: function () { var part = function (t, f) { return '<h3>' + t + '</h3><div class="chips">' + C.FEEL.filter(f).map(function (w) { return '<button class="chip" data-do="panelword" data-v="' + w[0] + '">' + w[0] + '</button>'; }).join('') + '</div>'; }; panel('<h2 class="h2">How are you?</h2>' + part('Not good', function (w) { return w[1] < 38; }) + part('In between', function (w) { return w[1] >= 38 && w[1] < 60; }) + part('Good', function (w) { return w[1] >= 60; })); },
@@ -558,7 +588,7 @@
       if (!draft) return; var n = $('#note'), w = $('#opts #own'), own = w && addOwn('about', w.value); if (n) draft.note = n.value.trim(); if (own && draft.about.indexOf(own) < 0) draft.about = draft.about.slice(0, 1).concat(own);
       var had = draft.id && byId(draft.id), was = had ? D.alarms(had) : [], m = had || { id: 'm' + now().toString(36) + Math.random().toString(36).slice(2, 5), ts: draft.ts || now() }; if (!m.at) m.at = K.wall(m.ts);
       Object.assign(m, { p: Math.round(draft.p), e: Math.round(draft.e), word: draft.word, about: draft.about.slice(), did: draft.did.slice(), after: D.hard(draft) && draft.did.length ? draft.after : null, note: (draft.note || '').trim() }); if (draft.skip && !m.did.length) m.closed = true; if (!had) data.moments.push(m);
-      var k = D.of(m), edit = !!had, ask = D.heavy(m) && (!m.asked || more(m, was)); ui.fresh = !edit && !draft.ts && !D.heavy(m) && (D.hard(m) || D.planFor(data, m)) ? m.id : null; if (ask) worried(m); ui.seen = false; draft = null; var kept = save(); if (kept) tell('Saved. ' + D.plain(D.moment(m, 'I', true)));
+      var k = D.of(m), edit = !!had, ask = D.heavy(m) && (!m.asked || more(m, was)); ui.fresh = !edit && !draft.ts && !D.heavy(m) && (D.hard(m) || D.planFor(data, m)) ? m.id : null; if (ask) worried(m); else if (!edit && !draft.ts) D.learn(data, m, now()); ui.seen = false; draft = null; var kept = save(); if (kept) tell('Saved. ' + D.plain(D.moment(m, 'I', true)));
       if (ask) { S.now.a.to(0, 160); go('safe', { id: m.id, keepBack: true }); return; }
       if (edit || k !== today()) { S.now.a.to(0, 160); go('day', { key: k, keepBack: true }); } else go('today', { join: m.id, keepBack: true });
     },
@@ -601,6 +631,8 @@
     noted: function () { ui.note = null; swap('#one', one()); }, again: function () { ui.unsaved = false; if (save()) swap('#one', one()); },
     set: function (b) { var v = b.dataset.v; data.set[b.dataset.k] = isNaN(+v) ? v : +v; save(); shade(); room(S.roomLook); $$('[data-k=' + b.dataset.k + ']').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }
   };
+  // After a note was put away or brought back, the page behind it follows.
+  function knew() { if (ui.view === 'today') swap('#one', one()); else if (ui.view === 'me') redo(); else if (/^(know|page)$/.test(ui.view)) { var y = $('.view:not(.out)').scrollTop; go(ui.view, Object.assign({}, ui.o, { keepBack: true })); $('.view:not(.out)').scrollTop = y; } }
   // What you've just answered. For an hour, nothing else is asked about.
   function told(id) { ui.told = { id: id || '', at: now() }; }
   function before() { ui.before = JSON.stringify({ answers: data.answers, lines: data.lines, next: data.next || null, asked: data.asked || '' }); }

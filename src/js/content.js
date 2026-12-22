@@ -164,14 +164,6 @@
   // Reasons that name no feeling, so they’re true next to any of them.
   var ANY = ['Brain dump, then one thing', 'Ask for more time or help', 'Short break, no phone', 'Slow, gentle breathing', 'A ten-minute walk', 'Tell someone, once'];
 
-  // ---------- Good to know ----------
-  // One line for each group of feelings, on its own page.
-  var KNOW = {
-    over: ['Each switch between tasks costs time and adds mistakes, even when juggling feels productive.', 'Monsell 2003'], worry: ['Worry looks ahead, so it helps most to turn it into one next step or to give it a set time.', 'Borkovec 1983; Cuijpers 2018'],
-    angry: ['Letting it all out doesn\u2019t lower anger. Calming your body does.', 'Kj\u00e6rvik & Bushman 2024'], low: ['Pulling back feels easier, but it also takes away what usually lifts you.', 'Cuijpers 2007'],
-    lonely: ['People are usually gladder to hear from you than you expect.', 'Kumar & Epley 2021; Liu 2023'], tired: ['Even a break of ten minutes or less brings some energy back.', 'Albulescu 2022'],
-    calm: ['Good moments stay longer when you notice them on purpose.', '20 trials, 2026 review'], good: ['Good moments stay longer when you notice them on purpose.', '20 trials, 2026 review'], happy: ['Telling someone who\u2019s glad for you makes a good moment bigger.', 'Gable 2004'], proud: ['Telling someone who\u2019s glad for you makes a good moment bigger.', 'Gable 2004']
-  };
   var PARTS = { morning: ['Mornings', 'the morning', 'this morning'], afternoon: ['Afternoons', 'the afternoon', 'this afternoon'], evening: ['Evenings', 'the evening', 'this evening'], night: ['Late nights', 'the night', 'tonight'] };
   var AFTER = { lighter: ['better', 'Then {I} felt better.'], same: ['the same', 'Then {I} felt the same.'], heavier: ['worse', 'Then {I} felt worse.'] };
 
@@ -180,5 +172,5 @@
   FEEL.concat(OLD).forEach(function (w) { word[w[0]] = { w: w[0], p: w[1], e: w[2], tense: w[3], fam: w[4], say: w[0].toLowerCase() }; });
   ABOUT.forEach(function (a) { about[a[0]] = { id: a[0], chip: a[1], pre: a[2], w: a[3], noun: a[4] }; });
   DID.forEach(function (d) { did[d[0]] = { id: d[0], past: d[1], now: d[2], shelf: d[3], when: d[4] }; });
-  root.Content = { FEEL: FEEL, OLD: OLD, GROUP: GROUP, ABOUT: ABOUT, LINK: LINK, PEOPLE: PEOPLE, DID: DID, SHELF: SHELF, FIRST: FIRST, REASONS: REASONS, EVENING: EVENING, SWAP: SWAP, COSTS: COSTS, LATER: LATER, MORE: MORE, IDEAS: IDEAS, FOR: FOR, NIGHT: NIGHT, ANY: ANY, KNOW: KNOW, PARTS: PARTS, AFTER: AFTER, word: word, about: about, did: did };
+  root.Content = { FEEL: FEEL, OLD: OLD, GROUP: GROUP, ABOUT: ABOUT, LINK: LINK, PEOPLE: PEOPLE, DID: DID, SHELF: SHELF, FIRST: FIRST, REASONS: REASONS, EVENING: EVENING, SWAP: SWAP, COSTS: COSTS, LATER: LATER, MORE: MORE, IDEAS: IDEAS, FOR: FOR, NIGHT: NIGHT, ANY: ANY, PARTS: PARTS, AFTER: AFTER, word: word, about: about, did: did };
 })(typeof window !== 'undefined' ? window : globalThis);

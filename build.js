@@ -3,7 +3,7 @@
 'use strict';
 var fs = require('fs'), path = require('path'), crypto = require('crypto'), S = path.join(__dirname, 'src'), O = path.join(__dirname, 'docs');
 var read = function (f) { return fs.readFileSync(path.join(S, f), 'utf8'); }, sha = function (t) { return crypto.createHash('sha256').update(t, 'utf8'); };
-var JS = ['look', 'paint', 'field', 'stage', 'content', 'diary', 'store', 'places', 'app', 'setup'], LINK = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,380..600,0..100&display=swap';
+var JS = ['look', 'paint', 'field', 'stage', 'content', 'notes', 'diary', 'store', 'places', 'app', 'setup'], LINK = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,380..600,0..100&display=swap';
 var css = read('css/app.css'), js = JS.map(function (f) { return read('js/' + f + '.js'); }).join('\n'), page = read('index.html');
 if (/<\/script/i.test(js)) throw new Error('the code must not contain a closing script tag');
 
