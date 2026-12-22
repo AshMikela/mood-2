@@ -111,7 +111,7 @@
   function day(data, key) { return data.days[key] || { acts: [], like: [] }; }
   function any(data, key) { var d = data.days[key]; return !!d && !!(d.acts.length || (d.good && d.good.length)) || data.moments.some(function (m) { return of(m) === key; }); }
   // Everything you could choose from in the evening: what you added, and what you did in that day's moments.
-  function could(data, key) { var d = day(data, key), l = d.acts.slice(); if (d.picked) onDay(data, key).forEach(function (m) { (m.did || []).forEach(function (a) { if (l.indexOf(a) < 0) l.push(a); }); }); return l; }
+  function could(data, key) { var d = day(data, key), l = d.acts.slice(); if (d.picked) onDay(data, key).forEach(function (m) { (m.did || []).forEach(function (a) { if (l.indexOf(a) < 0) l.push(a); }); }); return l.filter(example); }
   // Your own answers come first, then the usual ones for this feeling.
   function rank(data, kind, f, base) {
     var s = {}; base.forEach(function (id, i) { s[id] = 1 - i * 0.05; });
@@ -136,6 +136,8 @@
   function example(id) { return C.COSTS.indexOf(id) < 0 && !shy('did', id); }
   // Rest is good for tiredness. For someone who is low or lonely it can also mean pulling back, so the app doesn’t suggest it there.
   function holds(id, f) { return example(id) && offered('did', id) && !(id === 'rest' && (f === 'low' || f === 'lonely' || f === 'flat')); }
+  // "When I help someone, I'm usually glad I did." Or "... glad I was", for something you were.
+  function gladParts(id, who, o) { var I = who === 'I', me = I ? 'I' : 'you'; return [{ t: 'When ' + me + ' ' }, { t: now(id, who), k: 'did' }, { t: ', ' + me + (I ? '\u2019m ' : '\u2019re ') + often(o) + ' glad ' + me + (/^\{am\} /.test(didOf(id).now) ? (I ? ' was.' : ' were.') : ' did.') }]; }
   function often(o) { return o.n / o.m >= RULE.usual ? 'usually' : 'often'; }
   function notice(data, at) {
     var from = at - RULE.weeks * 7 * DAY, M = data.moments.filter(function (m) { return m.ts >= from && m.ts <= at; }), out = [];
@@ -186,12 +188,12 @@
       out.push({ key: 'part:' + p, kind: 'part', part: p, side: 'days', n: h.length, m: l.length, hit: ids(h), all: ids(l), rest: [rh, r], say: function (who) { return [{ t: C.PARTS[p][0], k: 'about' }, { t: ' are ' + often(this) + ' harder for ' + (who === 'I' ? 'me.' : 'you.') }]; } });
     });
 
-    // 5. What feels like me: what I did on a day, and picked as "most like me" in the evening.
+    // 5. What I'm glad about: what I did on a day, and chose for "Today I'm glad I ..." in the evening.
     var acts = {}, like = {}; Object.keys(data.days).forEach(function (k) { if (dayAt(k, 12) < from) return; var d = data.days[k]; could(data, k).forEach(function (a) { (acts[a] = acts[a] || []).push(k); if ((d.like || []).indexOf(a) >= 0) (like[a] = like[a] || []).push(k); }); });
     var actsAll = 0, likeAll = 0; Object.keys(acts).forEach(function (a) { actsAll += acts[a].length; likeAll += (like[a] || []).length; });
     Object.keys(acts).forEach(function (a) {
       var l = acts[a], g = like[a] || [], oa = actsAll - l.length, ol = likeAll - g.length; if (!clear(g.length, l.length, ol, oa) || shy('did', a)) return;
-      out.push({ key: 'like:' + a, kind: 'like', did: a, side: 'like', n: g.length, m: l.length, hit: g.map(function (k) { return 'a:' + a + ':' + k; }), all: l.map(function (k) { return 'a:' + a + ':' + k; }), rest: [ol, oa], say: function (who) { return [{ t: cap(me(who)) + ' feel most like ' + (who === 'I' ? 'myself' : 'yourself') + ' when ' + me(who) + ' ' }, { t: now(a, who), k: 'did' }, { t: '.' }]; } });
+      out.push({ key: 'like:' + a, kind: 'like', did: a, side: 'like', n: g.length, m: l.length, hit: g.map(function (k) { return 'a:' + a + ':' + k; }), all: l.map(function (k) { return 'a:' + a + ':' + k; }), rest: [ol, oa], say: function (who) { return gladParts(a, who, this); } });
     });
     // What you do with hard moments is asked first; what you already know (“calm outdoors”) comes last.
     var w = { habit: 1.25, after: 0.95, like: 1, about: 0.8, part: 0.75 };
@@ -279,7 +281,7 @@
     if (k[0] === 'after') return [{ t: 'When ' + me + ' ' }, { t: now(k[1], who), k: 'did' }, { t: ', ' + me + ' ' + often(o) + (k[2] === 'up' ? '' : ' don\u2019t') + ' feel better afterwards.' }];
     if (k[0] === 'about') return [{ t: cap(fill(aboutOf(k[1]).noun, who)), k: 'about' }, { t: ' ' + often(o) + (k[2] === 'up' ? ' lifts ' : ' weighs on ') + (I ? 'me.' : 'you.') }];
     if (k[0] === 'part') return [{ t: C.PARTS[k[1]][0], k: 'about' }, { t: ' are ' + often(o) + ' harder for ' + (I ? 'me.' : 'you.') }];
-    return [{ t: cap(me) + ' feel most like ' + (I ? 'myself' : 'yourself') + ' when ' + me + ' ' }, { t: now(k[1], who), k: 'did' }, { t: '.' }];
+    return gladParts(k[1], who, o);
   }
 
   // ---------- Plans ----------

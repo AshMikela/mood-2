@@ -18,6 +18,12 @@ for(let d=0;d<7;d++) for(const [h,mi] of [[5,0],[8,30],[13,10],[19,30],[23,20],[
 // every sentence a person can build reads properly
 const seen=[]; Content.ABOUT.forEach(a=>{ seen.push(D.plain(D.moment({word:'Anxious',about:[a[0]],did:['talk']},'I'))); }); console.log(seen.join('\n'));
 console.log(D.plain(D.moment({word:'Mixed',about:['work','sleep'],did:['wrote','walk'],after:'lighter'},'you',true)),'|',D.plain(D.moment({word:'Not sure',about:[],did:[]},'I')));
+// the evening's sentence: every answer that is offered fits after "I'm glad I", and nothing with a cost or a worrying word is
+{ const x=Example.example(new Date(2026,11,21,20,30).getTime()), k='2026-12-21'; D.data=x; x.mine.did.push({id:'oA',label:'called my mum'},{id:'oB',label:'cut myself'});
+  x.days[k]={acts:Content.DID.map(d=>d[0]).concat('oA','oB'),like:[],done:true,picked:true}; const l=D.could(x,k);
+  Content.COSTS.concat('oB').forEach(a=>say(l.indexOf(a)<0,'offered after "I\'m glad I": '+D.past(a,'I'))); say(l.length===Content.DID.length-Content.COSTS.length+1&&l.indexOf('oA')>=0,'answers after "I\'m glad I": '+l.length);
+  l.forEach(a=>say(/^[a-z][^{}]*$/.test(D.past(a,'I')),'glad I '+D.past(a,'I')));
+  ['I','you'].forEach(w=>say(D.plain(D.lineParts({key:'like:helped',n:5,m:6},w))===(w==='I'?'When I help someone, I\u2019m usually glad I did.':'When you help someone, you\u2019re usually glad you did.'),'glad line '+w)); }
 // day changes at four
 say(D.dayKey(new Date(2026,11,22,3,59).getTime())==='2026-12-21','3:59'); say(D.dayKey(new Date(2026,11,22,4,1).getTime())==='2026-12-22','4:01'); say(D.addDays('2027-03-27',2)==='2027-03-29','summer time'); say(D.addDays('2026-12-31',1)==='2027-01-01','new year');
 // the first week: plain counts, no questions

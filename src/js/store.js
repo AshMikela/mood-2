@@ -134,7 +134,7 @@
       ks.forEach(function (k) {
         var d = data.days[k] || { acts: [], like: [] }, says = function (l) { return D.join(l.map(function (a) { return D.past(a, 'I'); })); }; out.push('', '', long(k), '');
         days[k].forEach(function (m) { out.push(('  ' + D.clock(m.ts)).slice(-5) + '  ' + D.plain(D.moment(m, 'I', true))); if (m.note) out.push('       Note: ' + m.note.replace(/\n/g, '\n       ')); });
-        if (d.acts.length) out.push('What else I did: ' + says(d.acts) + '.'); if (d.like.length) out.push('Felt most like me: ' + says(d.like) + '.'); (d.good || []).forEach(function (g) { out.push('Something good: ' + g); });
+        if (d.acts.length) out.push('What else I did: ' + says(d.acts) + '.'); if (d.like.length) out.push('I was glad I ' + says(d.like) + '.'); (d.good || []).forEach(function (g) { out.push('Something good: ' + g); });
       });
       var on = data.lines.filter(function (l) { return !l.old; }), old = data.lines.filter(function (l) { return l.old; }), ps = data.plans.filter(function (p) { return p.state === 'on'; }), say = function (l) { out.push('- ' + D.plain(D.lineParts(l, 'I'))); };
       if (on.length) { out.push('', '', 'About me', ''); on.forEach(say); } if (old.length) { out.push('', '', 'Used to be me', ''); old.forEach(say); } if (ps.length) { out.push('', '', 'What I\u2019m changing', ''); ps.forEach(function (p) { out.push('- ' + D.plain(D.planParts(p, 'I'))); }); }

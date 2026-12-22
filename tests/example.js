@@ -12,7 +12,7 @@
     6: ['11:00 Happy out share|16:30 Grateful friends thanks|18:30 Restless none walk s', '', '10:40 Relaxed alone savour|15:20 Happy fun kepton|20:30 Bored alone scroll s', '13:00 Irritated family quiet h|17:00 Calm out savour', '11:30 Happy out share|20:00 Content home savour'],
     0: ['12:00 Content family savour|21:30 Anxious money over h', '16:00 Sad none walk l|21:10 Worried work over s', '11:20 Calm out savour|21:40 Anxious money over s', '15:00 Lonely alone scroll s|21:20 Anxious money wrote l "It\u2019s one bill, not all of them."', '11:00 Relaxed out savour|21:30 Worried money wrote l']
   };
-  // What was done on a day, in the evening. * = felt most like me.
+  // What was done on a day, in the evening. * = glad about it.
   var ACTS = {
     1: ['helped* finished', 'helped* late', 'finished* time', 'yes late', 'finished*'], 2: ['finished', 'phone late', 'helped* finished', 'late', 'finished'], 3: ['late phone', 'helped* listened', 'yes', 'out* finished', 'yes'],
     4: ['', 'cancel phone', 'time* laughed', 'helped* finished', 'nothing*'], 5: ['time* laughed', 'laughed late', 'finished', 'time* late', 'time*'], 6: ['out* time', '', 'helped* nothing', 'sorry out', 'out*'], 0: ['nothing*', 'out phone', 'new* out', 'helped* phone', 'helped* nothing']

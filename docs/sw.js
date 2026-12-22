@@ -1,6 +1,6 @@
 // Keeps the app's own files on the phone, so it opens without internet.
 // The diary is never in here: it lives in the page's own storage and never leaves the phone.
-var VERSION = 'mood2-152b0e59', FONTS = 'mood2-fonts', CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+var VERSION = 'mood2-ea0a815a', FONTS = 'mood2-fonts', CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 // Gets whatever is missing. Another app on the same address may clear everything here, so this runs again whenever the page asks for it.
 function fill() {
