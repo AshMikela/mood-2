@@ -74,20 +74,39 @@
     return L;
   }
 
-  // The room is quiet: a plain wall and a floor, only just touched by the feeling. The colour itself stays in the ball and in the light around it.
+  // ---------- What the screens take on ----------
+  // The feeling colours the screens a little: the wall and the floor, the buttons, the words. The full colour stays in the ball and in the light around it.
+  // Two feelings next to each other give one shade, and of two opposite ones the stronger counts. Only right in the middle between them the room stays plain, so it never turns muddy.
+  function shade(L) {
+    var A = [0, 0], C = 0, W = 0; L.rooms.forEach(function (m) { var w = m.w * m.w * m.w; W += w; C += w * m.c; A[0] += w * m.c * Math.cos(m.h * RAD); A[1] += w * m.c * Math.sin(m.h * RAD); });
+    var same = Math.max(0, Math.min(1, (Math.sqrt(A[0] * A[0] + A[1] * A[1]) / C - 0.2) / 0.5)); return { h: (Math.atan2(A[1], A[0]) / RAD + 360) % 360, c: C / W * same * same * (3 - 2 * same) };
+  }
+  // Yellow gets green when it's dark. Its dark shades are brown.
+  function deep(h) { return h > 58 && h < 130 ? 58 + (h - 58) * 0.2 : h; }
   function room(L, dark) {
-    var ms = L.rooms.slice().sort(function (a, b) { return b.w - a.w; }), A = [0, 0], C = 0;
-    ms.forEach(function (m) { A[0] += m.w * m.c * Math.cos(m.h * RAD); A[1] += m.w * m.c * Math.sin(m.h * RAD); C += m.w * m.c; });
-    // Moods that pull in opposite directions leave the room plain instead of muddy.
-    var h = Math.atan2(A[1], A[0]) / RAD, r = Math.sqrt(A[0] * A[0] + A[1] * A[1]), c = r * Math.min(1, r / Math.max(C, 0.001) + 0.15);
-    var own = Math.min(1, c / 0.012), base = lab(1, 0.0085, 296), ink = lab(1, 1, 300), hu = lab(1, 1, h); ink = [ink[1] * (1 - own) + hu[1] * own, ink[2] * (1 - own) + hu[2] * own];
+    var q = shade(L), h = q.h, c = q.c, own = Math.min(1, c / 0.012), felt = Math.max(0, Math.min(1, (c - 0.007) / 0.008));
+    var way = function (h) { var a = lab(1, 1, 300), b = lab(1, 1, h); return [a[1] * (1 - own) + b[1] * own, a[2] * (1 - own) + b[2] * own]; }, R = { lights: [], felt: felt, ink: way(deep(h)), hue: way(h) };
     if (dark) {
-      var mx = function (l, k) { var b = lab(1, 0.012, 300), f = lab(1, c * 1.05, h); return [l, b[1] * (1 - k) + f[1] * k, b[2] * (1 - k) + f[2] * k]; };
-      return { top: mx(0.175, 0.5), wall: mx(0.205, 0.6), floor: mx(0.240, 0.7), lights: [], ink: ink };
+      var D = c * (1.05 + 1.55 * felt), mx = function (l, k) { var b = lab(1, 0.012, 300), f = lab(1, D, deep(h)); return [l, b[1] * (1 - k) + f[1] * k, b[2] * (1 - k) + f[2] * k]; };
+      R.top = mx(0.175, 0.5); R.wall = mx(0.205, 0.6); R.floor = mx(0.240, 0.7); return R;
     }
-    var sun = Math.max(0, Math.cos((h - 88) * RAD)) * Math.min(1, c / 0.014);
-    var li = function (l, k) { var f = lab(1, c, h), q = 0.45 + 0.55 * k; return [l, base[1] * (1 - own) * q + f[1] * k, base[2] * (1 - own) * q + f[2] * k]; };
-    return { top: li(0.966 + 0.006 * sun, 0.45), wall: li(0.944 + 0.016 * sun, 0.72 + 0.1 * sun), floor: li(0.893 + 0.034 * sun, 1 + 0.12 * sun), lights: [], ink: ink };
+    var sun = Math.max(0, Math.cos((h - 88) * RAD)) * Math.min(1, c / 0.014), base = lab(1, 0.0085, 296), rose = Math.max(0, Math.cos((h - 8) * RAD)), E = c * (1 + (0.78 - 0.16 * rose) * felt); // pink looks stronger than it is, so it gets a little less
+    var li = function (l, k) { var f = lab(1, E, h), q = (0.45 + 0.55 * k) * (1 - own); return [l, base[1] * q + f[1] * k, base[2] * q + f[2] * k]; };
+    R.top = li(0.966 + 0.006 * sun, 0.45); R.wall = li(0.944 + 0.016 * sun, 0.72 + 0.1 * sun); R.floor = li(0.893 + 0.034 * sun, 1 + 0.12 * sun); return R;
+  }
+  // Words, buttons and sheets: shades of the same colour, always equally light or dark, so they stay easy to read in every room.
+  function ui(L, dark) {
+    var R = room(L, dark), k = R.felt, d = function (l, c) { return [l, R.ink[0] * c, R.ink[1] * c]; }, s = function (l, c) { return [l, R.hue[0] * c, R.hue[1] * c]; };
+    return dark
+      ? { room: R, ink: s(0.955, 0.010 + 0.004 * k), soft: s(0.755, 0.020 + 0.014 * k), press: s(0.945 - 0.020 * k, 0.014 + 0.028 * k), onPress: d(0.215, 0.022 + 0.020 * k), sheet: d(0.245, 0.017 + 0.008 * k), onSheet: d(0.300, 0.020 + 0.014 * k), chip: s(1 - 0.03 * k, 0.045 * k), piece: s(1 - 0.02 * k, 0.03 * k) }
+      : { room: R, ink: d(0.245, 0.030 + 0.012 * k), soft: d(0.470, 0.030 + 0.022 * k), press: d(0.265 + 0.045 * k, 0.042 + 0.045 * k), onPress: s(0.990, 0.003 + 0.005 * k), sheet: s(0.987, 0.003 + 0.003 * k), onSheet: s(0.948, 0.005 + 0.014 * k), chip: s(1 - 0.008 * k, 0.010 * k), piece: s(1 - 0.003 * k, 0.004 * k) };
+  }
+  // The plus is a flat disc in the colours of a ball. They sit closer together in lightness than in the ball itself, so the sign stands out on all of them: a light one on deep colours, a dark one on light ones.
+  function disc(L) {
+    var D = Object.assign({}, L, { C: new Float32Array(L.C), M: new Float32Array(L.M), key: (L.key || 'x') + '-disc', light: L.mean[0] < 0.62 }), i, j, l, m = L.mean[0];
+    for (i = 0; i < L.n * 3; i++) { j = i * 4; l = m + (D.C[j] - m) * 0.8; D.C[j] = D.light ? Math.min(l, 0.575) : Math.max(l, 0.64); D.C[j + 1] *= 0.95; D.C[j + 2] *= 0.95; }
+    for (i = 0; i < L.n; i++) for (j = 0; j < 3; j++) D.M[i * 4 + j] *= 0.7;
+    return D;
   }
 
   // OKLab to sRGB, 0 to 255. Too strong a colour is softened until the screen can show it, never shifted.
@@ -107,5 +126,5 @@
   }
   function css(c, a) { return 'rgb(' + toRgb(c).join(' ') + (a == null ? '' : ' / ' + a) + ')'; }
 
-  window.Look = { MOODS: MOODS, weights: weights, look: look, pearl: pearl, room: room, lab: lab, toRgb: toRgb, css: css };
+  window.Look = { MOODS: MOODS, weights: weights, look: look, pearl: pearl, room: room, ui: ui, disc: disc, lab: lab, toRgb: toRgb, css: css };
 })();

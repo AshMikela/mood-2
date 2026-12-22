@@ -38,7 +38,7 @@
       'in vec2 v; out vec4 o; uniform vec4 uPos;',
       'uniform float uT, uSeed, uDark, uAlpha, uRoll, uMix, uGlowA, uPearl;',
       'uniform vec4 uC[24], uD[24], uM[8]; uniform ivec2 uN; uniform vec2 uTense, uEnergy; uniform vec3 uMean, uRoom, uSq; uniform vec2 uLean;',
-      'uniform vec4 uDrop; uniform vec3 uDropC[3];', RGB,
+      'uniform vec4 uDrop; uniform vec3 uDropC[3]; uniform float uFlat;', RGB,
       // Colours stay light, strength and hue until the end. Two of them are blended around the circle, by way of rose, violet and blue, so they never meet in the grey middle.
       'float turn(float h){ return h>2.27?h-6.28319:h; }',
       'vec3 lch(vec3 c){ return vec3(c.x,length(c.yz),turn(atan(c.z,c.y))); }',
@@ -56,7 +56,7 @@
       '    for(int j=0;j<3;j++){ int i=k*12+m*3+j; float w=exp(3.1*dot(q,uD[i].xyz)); c3+=uC[i].xyz*w; s3+=w; }',
       '    c3/=s3; vec4 M=uM[k*4+m]; float w=M.w*exp(4.2*dot(q,M.xyz)), h=turn(atan(c3.z,c3.y)); ws+=w; L+=w*c3.x; C+=w*length(c3.yz); H+=w*h; H2+=w*h*h; }',
       // Where two moods far apart meet, the colour goes pale and light, like mother-of-pearl.
-      '  L/=ws; C/=ws; H/=ws; float far=sqrt(max(H2/ws-H*H,0.)); C*=mix(1.,0.55,smoothstep(1.3,2.2,far)); L+=0.22*smoothstep(.9,2.2,far)*(1.-L); return vec3(L,C,H);',
+      '  L/=ws; C/=ws; H/=ws; float far=sqrt(max(H2/ws-H*H,0.)); C*=mix(1.,0.55,smoothstep(1.3,2.2,far)); L+=0.22*smoothstep(.9,2.2,far)*(1.-L)*(1.-uFlat); return vec3(L,C,H);',
       '}',
       'void main(){',
       '  float R0=uPos.z, th=atan(v.y,v.x), tense=mix(uTense.x,uTense.y,uMix), energy=mix(uEnergy.x,uEnergy.y,uMix);',
@@ -91,7 +91,7 @@
       '    deep.x+=.05; c=blend(c,deep,.30*z);',
       '    if(drop>0.){ vec3 dc=mix(uDropC[0],uDropC[1],smoothstep(-.7,.9,n.x-n.y*.4)); dc=mix(dc,uDropC[2],smoothstep(.1,1.,n.y+n.x*.3)); c=blend(c,lch(dc),smoothstep(.15,.85,drop)); }',
       '#endif',
-      '    c=vec3(c.x,c.y*cos(c.z),c.y*sin(c.z));',
+      '    c=vec3(c.x,c.y*cos(c.z),c.y*sin(c.z)); vec3 bare=c;',
       '    float pr=uPearl; vec3 L=normalize(vec3(-.46,-.70,.55)); float dl=dot(n,L), wrap=smoothstep(0.,1.,clamp((dl+.62)/1.62,0.,1.));',
       '    c.x=c.x*mix(.66,1.04,wrap)+.030*wrap; c.yz*=mix(mix(1.12,1.4,pr),1.,wrap); c.y+=.42*max(c.z,0.)*(1.-wrap);',
       // light that has travelled through comes out softly on the far side
@@ -101,6 +101,9 @@
       // satin: one broad, soft light, always in the same place on the ball
       '    vec2 h=(q-vec2(-.30,-.44))*mat2(.86,.5,-.5,.86); float hi=.30*exp(-(h.x*h.x/.26+h.y*h.y/.13));',
       '    hi*=.80+.25*energy; c.x=mix(c.x,.99,hi); c.yz*=1.-.62*hi;',
+      '#ifdef SMALL',
+      '    c=mix(c,bare,uFlat);',
+      '#endif',
       '    outc=outc*(1.-body)+vec4(rgb(c)*body,body);',
       '  }',
       '  outc.rgb+=dither(gl_FragCoord.xy)*outc.a; o=outc*uAlpha;',
@@ -183,7 +186,7 @@
     if (dr) pad = Math.max(pad, Math.sqrt(dr.x * dr.x + dr.y * dr.y) + dr.r + 0.15);
     gl.uniform4f(u.uPos, b.x * k, b.y * k, b.r * k, pad); gl.uniform1f(u.uT, (b.still ? 0 : this.t) + (b.seed || 0) * 7.3); gl.uniform1f(u.uSeed, b.seed || 0);
     gl.uniform1f(u.uRoll, b.roll || 0); gl.uniform1f(u.uAlpha, b.alpha == null ? 1 : b.alpha); gl.uniform1f(u.uPearl, B ? A.pearl + (B.pearl - A.pearl) * mx : A.pearl); gl.uniform3f(u.uSq, sq[0], sq[1], sq[2]);
-    if (!small) {
+    if (small) gl.uniform1f(u.uFlat, b.flat || 0); else {
       gl.uniform1f(u.uMix, mx); gl.uniform2f(u.uLean, ln[0], ln[1]); gl.uniform1f(u.uGlowA, this.dark * (1 - A.pearl * 0.6));
       var m = A.mean, m2 = B ? B.mean : m; gl.uniform3f(u.uMean, m[0] + (m2[0] - m[0]) * mx, m[1] + (m2[1] - m[1]) * mx, m[2] + (m2[2] - m[2]) * mx);
       gl.uniform4f(u.uDrop, dr ? dr.x : 0, dr ? dr.y : 0, dr ? dr.r : 0, dr ? dr.k : 1);
@@ -204,12 +207,13 @@
   FlatPainter.prototype.floorShade = function (x, floor, r, mean, up, a) { var w = 1 + Math.min(up, 5) * 0.16; shade(this.x, x, floor, r * 1.5 * w, r * 0.36 * w, [mean[0] * 0.5, mean[1] * 0.6, mean[2] * 0.6], 0.42 * a / (1 + up * 0.55)); };
   FlatPainter.prototype.backShade = function (x, y, r, mean, a) { shade(this.x, x, y + r * 0.22, r * 1.5, r * 1.5, [mean[0] * 0.5, mean[1] * 0.8, mean[2] * 0.8], 0.34 * a); };
   FlatPainter.prototype.ball = function (b) { flatBall(this.x, b.x, b.y, b.r, b.mix > 0.5 && b.to ? b.to : b.look, (b.still ? 0 : this.t) * 0.1 + (b.seed || 0) + (b.roll || 0), b.alpha == null ? 1 : b.alpha); };
-  function flatBall(x, cx, cy, r, L, turn, alpha) {
+  function flatBall(x, cx, cy, r, L, turn, alpha, bare) {
     var g, i, k, c = Math.cos(turn), s = Math.sin(turn); x.save(); x.globalAlpha = alpha; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); x.fillStyle = css(L.mean); x.fillRect(cx - r, cy - r, r * 2, r * 2);
     for (k = 2; k >= 0; k--) for (i = 0; i < L.n; i++) { var o = (i * 3 + k) * 4, dx = L.D[o], dy = L.D[o + 1], px = cx + (c * dx - s * dy) * r * 0.72, py = cy + (s * dx + c * dy) * r * 0.72, R = r * (0.75 + 0.55 * L.M[i * 4 + 3]), lab = [L.C[o], L.C[o + 1], L.C[o + 2]]; g = x.createRadialGradient(px, py, 0, px, py, R); g.addColorStop(0, css(lab, 0.95)); g.addColorStop(0.45, css(lab, 0.6)); g.addColorStop(1, css(lab, 0)); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+    if (bare) { x.restore(); return; }
     g = x.createRadialGradient(cx - r * 0.36, cy - r * 0.5, r * 0.1, cx - r * 0.2, cy - r * 0.3, r * 1.55); g.addColorStop(0, 'rgb(255 255 255 / .34)'); g.addColorStop(0.34, 'rgb(255 255 255 / .06)'); g.addColorStop(0.6, 'rgb(30 16 48 / .05)'); g.addColorStop(1, 'rgb(30 16 48 / .5)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); x.restore();
   }
-  FlatPainter.prototype.picture = function (look, px) { var c = document.createElement('canvas'); c.width = c.height = px; flatBall(c.getContext('2d'), px / 2, px / 2, px / 2 - 1.5, look, 1.1, 1); return c.toDataURL(); };
+  FlatPainter.prototype.picture = function (look, px, bare) { var c = document.createElement('canvas'); c.width = c.height = px; flatBall(c.getContext('2d'), px / 2, px / 2, bare ? px / 2 + 1 : px / 2 - 1.5, look, 1.1, 1, bare); return c.toDataURL(); };
 
   window.Painter = Painter; window.FlatPainter = FlatPainter;
 })();

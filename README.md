@@ -38,6 +38,13 @@ After you save how you feel, one short note from research can appear on Today. I
 - All notes are under Me, sorted by feeling. The switch is in Settings.
 - Every note was compared with the summary of its study, only rarely with the full paper. Each one says how well tested it is.
 
+## Colours
+
+- The big sphere shows every feeling of the day, each in its own colour, never mixed into one.
+- Walls, text, buttons and the plus take on a little of one colour: the feeling that was there most. On a single day the latest moment counts twice.
+- The plus is flat, so it doesn't compete with the sphere, but it has the same colours and turns with it.
+- Text and buttons are always equally dark, whatever the colour, so they stay easy to read. `node tests/contrast.js` checks this for the whole map of feelings, by day and by night.
+
 ## What it isn't
 
 It isn't therapy or medical advice, and it doesn't tell you what you have. After two heavy weeks it can ask two short questions that doctors use too, and it points to real help.

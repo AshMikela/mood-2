@@ -3,13 +3,27 @@
   --ink: #211d2b; --soft: #5b5566; --chip: rgb(255 255 255 / .62); --chip-press: rgb(255 255 255 / .92); --line: rgb(33 29 43 / .14); --edge: rgb(33 29 43 / .1); --field: rgb(33 29 43 / .42); --in-room: rgb(255 255 255 / .46); --dock: var(--in-room); --on-dock: #fff;
   --press: #211d2b; --on-press: #fff; --sheet: #fbfafc; --on-sheet: #efedf1; --bg: #f0eef2; --ground: #dddbe1; --tint: #b2405e; --veil: rgb(33 29 43 / .28);
   --sans: 'Google Sans Flex', 'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --gut: 24px; --col: 460px; --nav: 90px; --dock-h: 52px; --ball: 64px; --mid: calc(var(--ball) + 12px); --air: 6px; --top: max(14px, env(safe-area-inset-top, 0px)); --low: max(10px, env(safe-area-inset-bottom, 0px));
+  --gut: 24px; --col: 460px; --nav: 90px; --dock-h: 52px; --ball: 64px; --mid: calc(var(--ball) + 18px); --air: 6px; --top: max(14px, env(safe-area-inset-top, 0px)); --low: max(10px, env(safe-area-inset-bottom, 0px));
   --ease: cubic-bezier(.32, .72, 0, 1); color-scheme: light;
 }
 :root.dark {
   --ink: #f2eff6; --soft: #aea7ba; --chip: rgb(255 255 255 / .09); --chip-press: rgb(255 255 255 / .17); --line: rgb(255 255 255 / .16); --edge: rgb(255 255 255 / .07); --field: rgb(255 255 255 / .42); --in-room: rgb(255 255 255 / .07); --dock: var(--in-room); --on-dock: rgb(255 255 255 / .17);
   --press: #f2eff6; --on-press: #1c1923; --sheet: #211e27; --on-sheet: #2f2b37; --bg: #1a181d; --ground: #232127; --tint: #ef8aa2; --veil: rgb(0 0 0 / .5); color-scheme: dark;
 }
+/* What the day colours glides from one shade to the next, together with the wall behind. */
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --press { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --on-press { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --chip { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --chip-press { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --in-room { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --on-dock { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --sheet { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --on-sheet { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --tint { syntax: '<color>'; inherits: true; initial-value: #808080; }
+:root { transition: --ink .3s linear, --soft .3s linear, --press .3s linear, --on-press .3s linear, --chip .3s linear, --chip-press .3s linear, --in-room .3s linear, --on-dock .3s linear, --sheet .3s linear, --on-sheet .3s linear, --ground .3s linear, --tint .3s linear; }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--bg); }
 body { color: var(--ink); font: 430 17px/1.45 var(--sans); overflow-wrap: break-word; font-variation-settings: 'ROND' 30; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; }
@@ -74,13 +88,15 @@ input[type=text], input[type=tel], input[type=time], textarea { width: 100%; min
 #nav.off { opacity: 0; transform: translateY(24px); pointer-events: none; visibility: hidden; transition: opacity .16s, transform .3s, visibility 0s .3s; }
 #nav > * { grid-row: 1; } #nav > :nth-child(2) { grid-column: 1; } #nav > :nth-child(3) { grid-column: 2; } #nav > :nth-child(4) { grid-column: 3; }
 /* Both pages share one bar, and the one you're on lies on a lighter piece that moves over. */
-.dock { grid-column: 1 / -1; height: var(--dock-h); border-radius: 19px; background: var(--dock); position: relative; }
+/* The bar opens around the plus. */
+.dock { grid-column: 1 / -1; height: var(--dock-h); border-radius: 19px; background: var(--dock); position: relative; --hole: radial-gradient(circle, transparent calc(var(--ball) / 2 + 5px), #000 calc(var(--ball) / 2 + 5.7px)); -webkit-mask: var(--hole); mask: var(--hole); }
 .dock i { position: absolute; inset: 4px auto 4px 4px; width: calc(50% - var(--mid) / 2 - 4px); border-radius: 15px; background: var(--on-dock); box-shadow: 0 1px 3px rgb(40 34 60 / .16), 0 4px 10px -6px rgb(40 34 60 / .3); transition: transform .42s var(--ease); } [data-view=me] .dock i { transform: translateX(calc(100% + var(--mid))); }
 #nav .tab { height: var(--dock-h); text-align: center; font-size: 16px; font-weight: 460; color: var(--soft); position: relative; transition: color .2s; } #nav .tab[aria-current=page] { color: var(--ink); font-weight: 600; } #nav .tab:focus-visible { outline-offset: -5px; border-radius: 20px; }
 #nav .dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--tint); margin: 3px 0 0 4px; }
 .plus { position: relative; width: var(--ball); height: var(--ball); margin: auto; border-radius: 50%; display: grid; place-items: center; transition: transform .3s var(--ease); } .plus:active { transform: scale(.95); } .plus:focus-visible { border-radius: 50%; }
-.plus img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 10px 18px -10px rgb(40 34 60 / .5), 0 2px 5px -2px rgb(40 34 60 / .25); transition: opacity .2s; }
-.plus svg { position: relative; width: 28px; height: 28px; stroke: #2b2633; stroke-width: 1.9; stroke-linecap: round; }
+/* As flat as the bar, in the day's own colours. It becomes the ball when you press it. */
+.disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background-color: var(--press); transition: opacity .2s, background-color .85s; } .plus:is(.lit, .dim) .disc { background-color: transparent; } .disc img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; will-change: transform; animation: in .85s linear both; } .disc img.gone { animation: out .85s linear both; }
+.plus svg { position: relative; width: 28px; height: 28px; stroke: var(--on-press); stroke-width: 1.9; stroke-linecap: round; transition: stroke .6s; } .plus.lit svg { stroke: #fff; } .plus.dim svg { stroke: #221d2c; }
 /* On Me the words slide away under the bar instead of running behind the plus. */
 [data-view=me] #nav { --dock: var(--on-sheet); background: linear-gradient(var(--sheet), var(--sheet)) center / min(100%, var(--col)) 100% no-repeat; } [data-view=me] #nav::before { content: ''; position: absolute; left: calc(50% - min(50%, var(--col) / 2)); right: calc(50% - min(50%, var(--col) / 2)); bottom: 100%; height: 20px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; }
 

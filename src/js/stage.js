@@ -44,7 +44,7 @@
     this.w = w; this.h = h; if (this.ok) this.P.size(w, h, d); this.wake();
   };
   Stage.prototype.wake = function (n) { this.need = Math.max(this.need, n || 40); if (!this.on) { this.on = true; this.last = 0; requestAnimationFrame(this.frame.bind(this)); } };
-  Stage.prototype.setRoom = function (look, now) { this.roomLook = look; this.goal = null; if (now) this.cur = null; this.wake(); };
+  Stage.prototype.setRoom = function (look, now) { this.roomLook = look.tone || look; this.goal = null; if (now) this.cur = null; this.wake(); };
   Stage.prototype.setDark = function (d, now) { this.dark.to(d ? 1 : 0); if (now) this.dark.set(d ? 1 : 0); this.goal = null; this.wake(); };
   // The room eases from one light to the next.
   Stage.prototype.roomStep = function (dt) {
@@ -66,7 +66,7 @@
   // When you go somewhere else while a moment is still sinking in, it's simply done.
   Stage.prototype.endJoin = function () { var j = this.join; if (!j) return; this.join = null; this.day.drop = null; this.now.hide = false; this.now.a.set(0); if (!j.turn) this.day.become(j.look, 0.4); };
   // A moment sinks into the day and the day takes on its colour.
-  Stage.prototype.joinDay = function (look, done) { this.join = { look: look, done: done, t: 0, in: false }; this.wake(200); };
+  Stage.prototype.joinDay = function (look, done, turn) { this.join = { look: look, done: done, tone: turn, t: 0, in: false }; this.wake(200); };
   Stage.prototype.frame = function (ms) {
     if (document.hidden) { this.on = false; return; }
     var raw = this.last ? ms - this.last : 0, dt = this.last ? clamp(raw / 1000, 0, 0.05) : 0.016; this.last = ms; this.pace(raw);
@@ -98,7 +98,7 @@
     if (near) {
       if (!j.in) { j.in = true; m.r.to(m.r.v * 0.6, 40); if (j.touch) j.touch(); }
       d.drop = { x: dx / R, y: dy / R, r: m.r.v / R, k: 0.40, look: m.look }; m.hide = true;
-      if (dist < R * 0.55 && !j.turn) { j.turn = true; d.become(j.look, 1.4); this.setRoom(j.look); }
+      if (dist < R * 0.55 && !j.turn) { j.turn = true; d.become(j.look, 1.4); this.setRoom(j.look); if (j.tone) j.tone(); }
       if (dist < R * 0.12 || j.t > 2.2) { d.drop = null; m.a.set(0); m.r.set(0); m.hide = false; this.join = null; if (!j.turn) { d.become(j.look, 0.8); this.setRoom(j.look); } if (j.done) j.done(); }
     }
   };
@@ -116,16 +116,16 @@
     };
     show(D); this.loose.forEach(show); show(N);
   };
-  // A small still picture of a ball, for lists and buttons.
-  Stage.prototype.sprite = function (look, px) {
-    var key = (look.key || 'x') + '@' + px; this.sp = this.sp || {}; if (this.sp[key]) return this.sp[key];
-    if (!this.ok) return ''; if (this.P.flat) return (this.sp[key] = this.P.picture(look, px));
+  // A small still picture of a ball, for lists. Flat: only its colours, for the plus. It has the seed of the day's ball, so it can turn along with it.
+  Stage.prototype.sprite = function (look, px, flat) {
+    var key = (look.key || 'x') + '@' + px + (flat ? 'f' : ''); this.sp = this.sp || {}; if (this.sp[key]) return this.sp[key];
+    if (!this.ok) return ''; if (this.P.flat) return (this.sp[key] = this.P.picture(look, px, !!flat));
     var gl = this.P.gl, P = this.P, keep = [P.W, P.H, P.dpr, P.w, P.h], tex = gl.createTexture(), fb = gl.createFramebuffer(), buf = new Uint8Array(px * px * 4);
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, px, px, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     P.W = P.H = px; P.dpr = 1; P.dark = 0; P.roomLab = [0.96, 0, 0]; P.t = 0; P.small.look = null; P.now = null;
-    P.ball({ x: px / 2, y: px / 2, r: px / 2 - 1.5, look: look, seed: 1.1, still: true }, true);
+    P.ball({ x: px / 2, y: px / 2, r: flat ? px / 2 + 1 : px / 2 - 1.5, look: look, seed: flat ? this.day.seed : 1.1, still: true, flat: flat ? 1 : 0 }, true);
     gl.readPixels(0, 0, px, px, gl.RGBA, gl.UNSIGNED_BYTE, buf); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
     P.W = keep[0]; P.H = keep[1]; P.dpr = keep[2]; P.small.look = null; P.now = null;
     var c = document.createElement('canvas'); c.width = c.height = px; var x = c.getContext('2d'), im = x.createImageData(px, px);
