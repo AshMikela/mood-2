@@ -63,6 +63,8 @@ Emergency numbers are shown only where two official sources agree on them (check
 
 Everything is in `src/`. `node build.js` puts it together in `docs/`, the folder that gets served. For the first address it's `node build.js mood-2`: the same files, only the id a phone knows the app by stays the old one.
 
+Two addresses mean two repositories, [selfhood](https://github.com/AshMikela/selfhood) and [mood-2](https://github.com/AshMikela/mood-2). Every new version goes to both, because in one browser both open the same diary. In mood-2, `node build.js` keeps the old id by itself.
+
 | File | What it does |
 | --- | --- |
 | `js/diary.js` | The counting, and what is asked when |
