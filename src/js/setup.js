@@ -14,7 +14,7 @@
   function old() { var t = App.keep.v1(), r = t && K.fromV1(t); return r && (r.data.moments.length || Object.keys(r.data.days).length) ? r.data : null; }
   V.welcome = function () {
     var v1 = old();
-    return { cls: 'hi', html: '<div class="orb" data-ball="hero"></div><div class="below"><h1 class="h">One sentence for how you are.</h1><p style="margin-top:10px">What you feel, what it’s about, what you did. When something keeps coming back, the app asks: is this you?</p>' +
+    return { cls: 'hi', html: '<div class="orb" data-ball="hero"></div><div class="below"><h1 class="h">One sentence for how you are.</h1><p style="margin-top:10px">What you feel, what it’s about, what you’ll do now. When something keeps coming back, the app asks: is this you?</p>' +
       '<p class="small" style="margin-top:12px">Everything stays on this ' + App.DEV + '. No account, and nothing you write is sent anywhere. It isn’t therapy.</p>' +
       '<div class="live"><label class="pick"><span>I live in</span>' + places() + '</label><p class="small" id="emerg">' + emerg() + '</p></div></div>' +
       '<div class="foot">' + (v1 ? '<div class="stack"><button class="main" data-do="startold">Bring in my version 1 diary</button><button class="other" data-do="start">Start empty</button></div><p class="small" style="margin-top:10px;text-align:center">' + D.cap(many(v1.moments.length, 'check-in')) + '. The original stays as it is.</p>' : '<button class="main" data-do="start">Start</button>') + '</div>' };

@@ -1,6 +1,6 @@
 # Selfhood
 
-A private diary for your phone. You save a moment: what you feel, what it's about, what you did. When the same thing keeps coming back, the app asks "Is this you?", and you can turn a habit into a small plan.
+A private diary for your phone. You save a moment: what you feel, what it's about and what you'll do now. When the same thing keeps coming back, the app asks "Is this you?", and you can turn a habit into a small plan.
 
 It's here: **https://ashmikela.github.io/selfhood/**
 
@@ -32,6 +32,15 @@ If version 1 is on the same phone and in the same browser, the app offers to cop
 - A pattern needs at least five moments. It also has to happen clearly more often than it otherwise does for you, so clearly that luck alone would do it less than once in 500 tries.
 - The count always stands next to the sentence. Tap the small spheres to see the moments behind it.
 - These are hints, not proof. You decide whether a sentence is true.
+
+## And now I'll…
+
+When you feel something right now, you haven't done anything about it yet. So the sentence ends with what comes next: "I feel stressed about work, and now I'll take a break." You can always skip it.
+
+- What helped you before with that feeling comes first, with its count. After that come ideas from research that fit the feeling. Late at night there are only quiet ones.
+- Habits that often cost more than they help, such as scrolling, aren't offered here. If you did one of them, you can still say so.
+- About an hour later the app asks: "You wanted to take a break. Did you?" Only what you really did is counted.
+- For a moment from earlier today or from yesterday it asks what you did, as before.
 
 ## Good to know
 
@@ -76,4 +85,4 @@ Two addresses mean two repositories, [selfhood](https://github.com/AshMikela/sel
 | `js/places.js` | Emergency numbers, made by `node tools/places.js` |
 | `sw.js` | Opening without internet, and updates |
 
-Checks: `node tests/diary.js` (counting), `node tests/words.js` (which words bring the question about help), `node tests/store.js` (saving and backups), `node tests/notes.js` (the notes and when they appear), `node tests/contrast.js` (readable text).
+Checks: `node tests/diary.js` (counting), `node tests/ahead.js` (what's offered for “and now I'll…”), `node tests/words.js` (which words bring the question about help), `node tests/store.js` (saving and backups), `node tests/notes.js` (the notes and when they appear), `node tests/contrast.js` (readable text).

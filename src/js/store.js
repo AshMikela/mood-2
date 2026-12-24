@@ -18,12 +18,12 @@
   function isDay(k) { var p = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k || ''); if (!p) return false; var d = new Date(+p[1], p[2] - 1, +p[3], 12); return +p[1] > 1968 && +p[1] < 2200 && d.getMonth() === p[2] - 1 && d.getDate() === +p[3]; }
 
   // ---------- Words of your own ----------
-  // Typing the same one again uses the one you already have, so it's counted as one thing. base: written for a plan (“call my mum”).
+  // Typing the same one again uses the one you already have, so it's counted as one thing. base: written for what you'll do (“call my mum”). “Called my mum” is the same thing.
   function own(data, kind, text, base) {
     var t = String(text == null ? '' : text).replace(/[<>\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.,;!]+$/, '').slice(0, 80), l = data.mine[kind], same = function (x) { return String(x).toLowerCase() === t.toLowerCase(); };
-    t = kind === 'about' ? t.replace(/^(about|because of|because|from|with) /i, '') : t.replace(/^i(’ll|'ll)? (?=\S)/i, ''); t = t.replace(/^(My|The|A|An|Being|Having|Going|Not|Too) /, function (x) { return x.toLowerCase(); }); if (!t) return '';
-    var known = !base && (kind === 'about' ? C.ABOUT.filter(function (a) { return same(a[1]); }) : C.DID.filter(function (d) { return same(D.fill(d[1], 'I')); }))[0]; if (known) return known[0];
-    var o = l.filter(function (x) { return same(x.label) && !x.base === !base; })[0];
+    t = kind === 'about' ? t.replace(/^(about|because of|because|from|with) /i, '') : t.replace(base ? /^(now )?((i(’ll|'ll| will| want to)?|to) )?(?=\S)/i : /^i(’ll|'ll)? (?=\S)/i, ''); t = t.replace(/^(My|The|A|An|Being|Having|Going|Not|Too) /, function (x) { return x.toLowerCase(); }); if (!t) return '';
+    var known = !base && (kind === 'about' ? C.ABOUT.filter(function (a) { return same(a[1]); }) : C.DID.filter(function (d) { return same(D.fill(d[1], 'I')); }))[0]; if (base) known = C.DID.filter(function (d) { return same(D.fill(d[2], 'I')); })[0]; if (known) return known[0];
+    var o = l.filter(function (x) { return same(x.label) && !x.base === !base; })[0] || (kind === 'did' && l.filter(function (x) { return !x.base !== !base && same(D.turn(x.label, x.base ? C.PAST : C.BASE)); })[0]);
     if (!o) { var n = l.length, id; do { id = 'o' + Date.now().toString(36) + n++; } while (l.some(function (x) { return x.id === id; })); o = { id: id, label: t }; if (base) o.base = true; l.push(o); }
     delete o.off; return o.id;
   }

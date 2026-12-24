@@ -1,7 +1,7 @@
 {
   "name": "Selfhood",
   "short_name": "Selfhood",
-  "description": "A wellness journal in one sentence: what you feel, what it’s about, what you did. Everything stays on your phone.",
+  "description": "A wellness journal in one sentence: what you feel, what it’s about, what you’ll do now. Everything stays on your phone.",
   "lang": "en",
   "id": "/mood-2",
   "start_url": "./",
