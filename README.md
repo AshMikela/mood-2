@@ -68,6 +68,12 @@ If you pick “hopeless”, or write something like “I don't want to live”, 
 
 Emergency numbers are shown only where two official sources agree on them (checked on 22 December 2026, listed in `tools/numbers.tsv`). For other countries the app says that it has no checked number.
 
+## New versions
+
+They arrive by themselves. The app opens at once with the version that's on the phone and asks its own address whether there's a newer one. If so, it fetches it and switches, usually within half a second, but only while you haven't pressed anything. If you've already started something, the new version waits until you're done and back on Today. Without internet the app simply stays on the version it has, and it never keeps half a page or a login page of some wifi.
+
+The diary isn't part of this: a new version reads the same one. Which version you have is in the last line of Settings.
+
 ## How it's made
 
 Everything is in `src/`. `node build.js` puts it together in `docs/`, the folder that gets served. For the first address it's `node build.js mood-2`: the same files, only the id a phone knows the app by stays the old one.
@@ -83,6 +89,6 @@ Two addresses mean two repositories, [selfhood](https://github.com/AshMikela/sel
 | `js/app.js`, `js/setup.js` | The screens |
 | `js/look.js`, `js/paint.js`, `js/field.js`, `js/stage.js` | The spheres |
 | `js/places.js` | Emergency numbers, made by `node tools/places.js` |
-| `sw.js` | Opening without internet, and updates |
+| `sw.js` | Opening without internet, and looking for new versions |
 
 Checks: `node tests/diary.js` (counting), `node tests/ahead.js` (what's offered for “and now I'll…”), `node tests/words.js` (which words bring the question about help), `node tests/store.js` (saving and backups), `node tests/notes.js` (the notes and when they appear), `node tests/contrast.js` (readable text).

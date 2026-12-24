@@ -170,13 +170,15 @@
   window.addEventListener('appinstalled', function () { ask = null; ui.added = true; rehow(); });
 
   // ---------- Without internet, and new versions ----------
+  // A new version is looked for whenever the app is opened or comes back, and the worker says which one it has. A newer one takes over right away, but only if nothing has been pressed yet. Otherwise it waits until you're done, also when it was already on its way.
   function worker() {
     if (!('serviceWorker' in navigator) || (local && !/[?&]sw/.test(location.search))) return;
-    var had = !!navigator.serviceWorker.controller, last = 0;
-    navigator.serviceWorker.addEventListener('controllerchange', function () { if (had) ui.renew = true; had = true; });
-    navigator.serviceWorker.register('sw.js').then(function (r) {
-      var look = function () { if (document.hidden || !navigator.onLine || Date.now() - last < 36e5) return; last = Date.now(); r.update().catch(none); if (r.active) r.active.postMessage('check'); };
-      look(); document.addEventListener('visibilitychange', look); window.addEventListener('online', function () { last = 0; look(); });
+    var sw = navigator.serviceWorker, last = 0, busy = false;
+    ['pointerdown', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { busy = true; if (!ui.going) return; ui.going = false; window.stop(); try { sessionStorage.removeItem('mood-2-new'); } catch (e) { none(); } }, { passive: true, capture: true }); });
+    sw.addEventListener('message', function (e) { if (!e.data || !e.data.page) return; ui.renew = e.data.page !== VERSION; if (ui.renew && !busy) App.later(); });
+    sw.register('sw.js').then(function (r) {
+      var check = function () { if (r.active) r.active.postMessage('check'); }, look = function () { if (document.hidden) { busy = false; return; } if (!navigator.onLine || Date.now() - last < 6e4) return; last = Date.now(); check(); r.update().catch(none); };
+      sw.addEventListener('controllerchange', check); look(); document.addEventListener('visibilitychange', look); window.addEventListener('online', function () { last = 0; look(); });
     }).catch(none);
   }
   App.ready = function () { var f = document.createElement('input'); f.type = 'file'; f.id = 'file'; f.accept = '.txt,text/plain'; f.hidden = true; f.addEventListener('change', function () { opened(f.files[0]); }); document.body.appendChild(f); worker(); };

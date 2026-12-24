@@ -2,7 +2,7 @@
 <html lang="en" data-view="today">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-fOy+JwhbShfTVWcDBsHBixU6j9cGe9p+vEiI2H449L4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-FmsCL45UH6862OJAslMp4Bi6MrMYmOrL8N6jWpk2du4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Selfhood</title>
 <meta name="description" content="A wellness journal in one sentence: what you feel, what it’s about, what you’ll do now. Everything stays on your phone.">
 <meta property="og:type" content="website">
@@ -1995,9 +1995,11 @@ b { font-weight: 560; }
     } else { hero(look); room(look); plus(look); $('#one', el).innerHTML = '<div class="swap" style="animation-delay:.12s">' + one() + '</div>'; }
   };
   function oneKey() { var o = D.one(data, now(), ui); return today() + (o ? o.type + (o.m ? o.m.id + o.m.did.length : '') + (o.know ? o.know.id : '') : ''); }
+  // Over to the new version. Not twice in ten minutes: while one goes online, the address can hand out the old and the new one by turns.
+  function renew() { var t = Date.now(); try { if (t - sessionStorage.getItem('mood-2-new') < 6e5) return false; sessionStorage.setItem('mood-2-new', t); } catch (e) { return false; } ui.going = true; location.reload(); return true; }
   function later() {
     shade(); fresh(); if ($('#panel').open || draft || ui.joining || S.join || !/^(today|me|day)$/.test(ui.view)) return;
-    if (ui.renew && ui.view === 'today' && !ui.unsaved) { location.reload(); return; }
+    if (ui.renew && ui.view === 'today' && !ui.unsaved && renew()) return;
     if (ui.day !== today()) go(ui.view, Object.assign({}, ui.o, { keepBack: true, join: null, from: null, at: null })); else if (ui.view === 'today' && ui.oneIs !== oneKey()) swap('#one', one());
   }
   function one() {
@@ -2561,7 +2563,7 @@ b { font-weight: 560; }
 // Everything around the diary: the first pages, help and numbers, the two questions, settings, backup, the home screen and updates.
 (function () {
   'use strict';
-  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = '87e26333';
+  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = 'aed6c277';
   var ua = navigator.userAgent || '', android = /Android/i.test(ua), ios = !android && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)), phone = android || ios, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function none() { /* nothing to do */ }
   function many(n, one, more) { return n + ' ' + (n === 1 ? one : more || one + 's'); }
@@ -2730,13 +2732,15 @@ b { font-weight: 560; }
   window.addEventListener('appinstalled', function () { ask = null; ui.added = true; rehow(); });
 
   // ---------- Without internet, and new versions ----------
+  // A new version is looked for whenever the app is opened or comes back, and the worker says which one it has. A newer one takes over right away, but only if nothing has been pressed yet. Otherwise it waits until you're done, also when it was already on its way.
   function worker() {
     if (!('serviceWorker' in navigator) || (local && !/[?&]sw/.test(location.search))) return;
-    var had = !!navigator.serviceWorker.controller, last = 0;
-    navigator.serviceWorker.addEventListener('controllerchange', function () { if (had) ui.renew = true; had = true; });
-    navigator.serviceWorker.register('sw.js').then(function (r) {
-      var look = function () { if (document.hidden || !navigator.onLine || Date.now() - last < 36e5) return; last = Date.now(); r.update().catch(none); if (r.active) r.active.postMessage('check'); };
-      look(); document.addEventListener('visibilitychange', look); window.addEventListener('online', function () { last = 0; look(); });
+    var sw = navigator.serviceWorker, last = 0, busy = false;
+    ['pointerdown', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { busy = true; if (!ui.going) return; ui.going = false; window.stop(); try { sessionStorage.removeItem('mood-2-new'); } catch (e) { none(); } }, { passive: true, capture: true }); });
+    sw.addEventListener('message', function (e) { if (!e.data || !e.data.page) return; ui.renew = e.data.page !== VERSION; if (ui.renew && !busy) App.later(); });
+    sw.register('sw.js').then(function (r) {
+      var check = function () { if (r.active) r.active.postMessage('check'); }, look = function () { if (document.hidden) { busy = false; return; } if (!navigator.onLine || Date.now() - last < 6e4) return; last = Date.now(); check(); r.update().catch(none); };
+      sw.addEventListener('controllerchange', check); look(); document.addEventListener('visibilitychange', look); window.addEventListener('online', function () { last = 0; look(); });
     }).catch(none);
   }
   App.ready = function () { var f = document.createElement('input'); f.type = 'file'; f.id = 'file'; f.accept = '.txt,text/plain'; f.hidden = true; f.addEventListener('change', function () { opened(f.files[0]); }); document.body.appendChild(f); worker(); };
