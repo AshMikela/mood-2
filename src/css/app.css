@@ -191,7 +191,7 @@ b { font-weight: 560; }
 
 @media (min-width: 700px) { .up { bottom: auto; top: 50%; transform: translateY(-50%); border-radius: 26px; padding-bottom: 28px; animation-name: in; } .view { --gut: 28px; } }
 @media (min-width: 940px), (min-width: 600px) and (max-height: 500px) {
-  .view.v-me { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; max-width: 1240px; padding: 0; overflow: hidden; } .meTop { position: static; padding: max(60px, 8vh) 56px 0 48px; }
+  .view.v-me { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; max-width: 1240px; padding: 0; overflow: hidden; overflow: clip; } .meTop { position: static; padding: max(60px, 8vh) 56px 0 48px; }
   .v-me .sheet { margin: 24px 24px 0 0; border-radius: 28px; overflow: hidden auto; padding: 36px 44px 20px; min-height: 0; height: calc(100dvh - 30px - var(--nav) - var(--low)); box-shadow: 0 30px 60px -40px rgb(40 34 60 / .45); scrollbar-width: none; } .v-me .sheet::after { display: none; }
   [data-view=me] #nav { --dock: var(--in-room); } #nav::before { display: none; } /* the bar never moves, the sheet ends above it */
 }

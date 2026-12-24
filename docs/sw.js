@@ -1,7 +1,7 @@
 // Keeps the app's own files on the phone, so it opens without internet.
 // The diary is never in here: it lives in the page's own storage and never leaves the phone.
 // The app has two addresses: /selfhood/, and /mood-2/ from the time that was its name. Each keeps its own files, so neither throws away what the other one needs.
-var V = '2d95b1ef', MINE = /\/mood-2\/[^\/]*$/.test(self.location.pathname) ? 'mood2-' : 'selfhood-', VERSION = MINE + V, FONTS = MINE + 'fonts', CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+var V = '536a4051', MINE = /\/mood-2\/[^\/]*$/.test(self.location.pathname) ? 'mood2-' : 'selfhood-', VERSION = MINE + V, FONTS = MINE + 'fonts', CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 // Gets the page of one version, with that version written on it. While a new version is going online, the address can still hand out the old page for a while. That one is never kept, and neither is half a page.
 function page(v) {
