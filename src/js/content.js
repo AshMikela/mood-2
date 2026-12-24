@@ -101,6 +101,27 @@
   // What the app never holds up as something that helped, even when it felt better right after: the diary can’t see what comes later. It still shows in your own counts.
   var COSTS = ['juggle', 'push', 'busy', 'over', 'checked', 'reassure', 'vent', 'snapped', 'quiet', 'kept', 'along', 'argued', 'scroll', 'putoff', 'cancel', 'comfort', 'drink', 'bought', 'moveon', 'playdown', 'late', 'phone', 'yes'];
   var LATER = { drink: 'The next day isn’t in this count.' };
+
+  // ---------- What I'll do now ----------
+  // For a feeling you have right now nothing has been done about it yet, so the third step looks ahead: “and now I’ll take a break”.
+  // First comes what helped you before, then the ideas from research (FOR, NIGHT), then these. Never anything from COSTS.
+  var ALSO = {
+    over: ['said', 'settime', 'music'], worried: ['talk', 'walk', 'music'], think: ['wrote', 'talk', 'breathe'], waiting: ['walk', 'talk', 'music'], angry: ['breathe', 'said', 'wrote', 'music'], envy: ['letbe', 'wrote', 'absorb', 'music'],
+    lonely: ['time', 'music', 'absorb', 'letbe', 'wrote'], low: ['music', 'wrote', 'moved'], numb: ['moved', 'music', 'letbe', 'wrote'], tired: ['rest', 'eat', 'music'], flat: ['moved', 'music', 'onething'], mixed: ['wrote', 'talk', 'walk', 'breathe', 'letbe', 'break', 'music']
+  };
+  // From ten in the evening only these.
+  var QUIET = ['rest', 'music', 'letbe', 'wrote', 'breathe', 'pray', 'bed', 'waited', 'outsideview', 'absorb', 'letgo'];
+  // These two happen by deciding, so nobody has to be asked later whether they did.
+  var ATONCE = ['savour', 'kepton'];
+  // The full list for right now: the same shelves, looking ahead, with a few things that otherwise only the evening offers.
+  var AHEAD = { do: 'Do something about it', care: 'Look after myself', with: 'Stay with it', people: 'With other people', away: 'Get away from it', good: 'With a good moment' };
+  var AHEADTOO = { care: ['out', 'metime'], people: ['time', 'sorry'], away: ['forfun'] };
+  // Your own words are written one way and needed the other way too: “call my mum”, “called my mum”. Only verbs that can hardly be anything else.
+  var PAST = {}, BASE = {};
+  ('call called,go went,take took,have had,make made,do did,get got,talk talked,speak spoke,ask asked,tell told,say said,write wrote,read read,text texted,message messaged,email emailed,phone phoned,see saw,meet met,visit visited,hug hugged,invite invited,thank thanked,help helped,' +
+    'eat ate,drink drank,cook cooked,bake baked,clean cleaned,tidy tidied,wash washed,shower showered,listen listened,watch watched,play played,sing sang,draw drew,paint painted,sit sat,lie lay,stand stood,sleep slept,nap napped,relax relaxed,rest rested,breathe breathed,stretch stretched,meditate meditated,pray prayed,' +
+    'walk walked,run ran,jog jogged,swim swam,cycle cycled,ride rode,drive drove,move moved,leave left,stop stopped,start started,finish finished,try tried,buy bought,give gave,send sent,bring brought,keep kept,put put,set set,let let,turn turned,open opened,close closed,look looked,find found,think thought,wait waited,spend spent,learn learned,study studied,practise practised,practice practiced,cry cried,laugh laughed')
+    .split(',').forEach(function (p) { var w = p.split(' '); PAST[w[0]] = w[1]; BASE[w[1]] = w[0]; });
   // What you can want more of next week. “More weather” makes no sense. Reasons of your own are always fine.
   var MORE = ['friends', 'out', 'active', 'family', 'partner', 'alone', 'fun', 'sleep', 'home', 'study'];
 
@@ -172,5 +193,5 @@
   FEEL.concat(OLD).forEach(function (w) { word[w[0]] = { w: w[0], p: w[1], e: w[2], tense: w[3], fam: w[4], say: w[0].toLowerCase() }; });
   ABOUT.forEach(function (a) { about[a[0]] = { id: a[0], chip: a[1], pre: a[2], w: a[3], noun: a[4] }; });
   DID.forEach(function (d) { did[d[0]] = { id: d[0], past: d[1], now: d[2], shelf: d[3], when: d[4] }; });
-  root.Content = { FEEL: FEEL, OLD: OLD, GROUP: GROUP, ABOUT: ABOUT, LINK: LINK, PEOPLE: PEOPLE, DID: DID, SHELF: SHELF, FIRST: FIRST, REASONS: REASONS, EVENING: EVENING, SWAP: SWAP, COSTS: COSTS, LATER: LATER, MORE: MORE, IDEAS: IDEAS, FOR: FOR, NIGHT: NIGHT, ANY: ANY, PARTS: PARTS, AFTER: AFTER, word: word, about: about, did: did };
+  root.Content = { FEEL: FEEL, OLD: OLD, GROUP: GROUP, ABOUT: ABOUT, LINK: LINK, PEOPLE: PEOPLE, DID: DID, SHELF: SHELF, FIRST: FIRST, REASONS: REASONS, EVENING: EVENING, SWAP: SWAP, COSTS: COSTS, LATER: LATER, ALSO: ALSO, QUIET: QUIET, ATONCE: ATONCE, AHEAD: AHEAD, AHEADTOO: AHEADTOO, PAST: PAST, BASE: BASE, MORE: MORE, IDEAS: IDEAS, FOR: FOR, NIGHT: NIGHT, ANY: ANY, PARTS: PARTS, AFTER: AFTER, word: word, about: about, did: did };
 })(typeof window !== 'undefined' ? window : globalThis);

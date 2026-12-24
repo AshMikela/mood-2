@@ -1,7 +1,7 @@
 // Keeps the app's own files on the phone, so it opens without internet.
 // The diary is never in here: it lives in the page's own storage and never leaves the phone.
 // The app has two addresses: /selfhood/, and /mood-2/ from the time that was its name. Each keeps its own files, so neither throws away what the other one needs.
-var V = '6e5e11b2', MINE = /\/mood-2\/[^\/]*$/.test(self.location.pathname) ? 'mood2-' : 'selfhood-', VERSION = MINE + V, FONTS = MINE + 'fonts', CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+var V = '87e26333', MINE = /\/mood-2\/[^\/]*$/.test(self.location.pathname) ? 'mood2-' : 'selfhood-', VERSION = MINE + V, FONTS = MINE + 'fonts', CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 // Gets whatever is missing. Another app on the same address may clear everything here, so this runs again whenever the page asks for it.
 function fill() {

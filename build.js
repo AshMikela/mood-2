@@ -1,8 +1,8 @@
 // Puts everything into docs/, the folder that is served: one page with its styles and code inside, the worker for opening without internet, the icons.
 // Run it with: node build.js
 // The app's first address, /mood-2/, serves the same files. Only its id stays the old one, so a phone that has the app from there keeps getting updates: node build.js mood-2
-const HOME = process.argv[2] || 'selfhood';
 'use strict';
+const HOME = process.argv[2] || 'selfhood';
 var fs = require('fs'), path = require('path'), crypto = require('crypto'), S = path.join(__dirname, 'src'), O = path.join(__dirname, 'docs');
 var read = function (f) { return fs.readFileSync(path.join(S, f), 'utf8'); }, sha = function (t) { return crypto.createHash('sha256').update(t, 'utf8'); };
 var JS = ['look', 'paint', 'field', 'stage', 'content', 'notes', 'diary', 'store', 'places', 'app', 'setup'], LINK = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,380..600,0..100&display=swap';
