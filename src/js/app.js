@@ -202,7 +202,7 @@
       if (D.trying(m)) return '<p class="q">' + whenText(m.ts) + ' you felt ' + esc(D.wordOf(m.word).say) + '. You wanted to ' + esc(D.now(m.tried, 'you')) + '. Did you?</p><div class="chips"><button class="chip" data-do="did" data-id="' + m.id + '" data-v="' + m.tried + '">Yes</button><button class="chip" data-do="untried" data-id="' + m.id + '">No</button></div>';
       if (!m.did.length) {
         out = '<p class="q">' + whenText(m.ts) + ' ' + html(D.feelParts(m.word, 'you', true).concat(D.aboutParts(m.about, 'you', m.word)), true).replace(/^You/, 'you') + ', and you…</p><div class="chips">';
-        D.rank(data, 'did', D.fam(m), C.FIRST[D.fam(m)]).filter(function (id) { return !(ui.no && ui.no.id === m.id && ui.no.v === id); }).slice(0, 3).forEach(function (id) { out += '<button class="chip" data-do="did" data-id="' + m.id + '" data-v="' + id + '">' + esc(D.past(id, 'you')) + '</button>'; });
+        D.done(data, m).filter(function (id) { return !(ui.no && ui.no.id === m.id && ui.no.v === id); }).slice(0, 3).forEach(function (id) { out += '<button class="chip" data-do="did" data-id="' + m.id + '" data-v="' + id + '">' + esc(D.past(id, 'you')) + '</button>'; });
         return out + '<button class="chip aside" data-do="moredid" data-id="' + m.id + '">More</button><button class="chip aside" data-do="close" data-id="' + m.id + '">Skip</button></div>';
       }
       // From yesterday it also says what it was about, because by now that's easy to mix up.
@@ -318,11 +318,22 @@
   }
   // The answers. What isn't one stands below them, outlined, in a row of its own.
   function aside(b) { b = b.filter(Boolean); return b.length ? '<div class="adds">' + b.map(function (x) { return '<button class="chip aside" data-do="' + x[0] + '"' + (x[2] ? ' data-v="' + x[2] + '"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' : ''; }
+  // As few rows of answers as possible. The order only changes when that saves a row, and then as little as possible. The first one stays first.
+  function pack(box) {
+    var l = $$('.chip', box), w = l.map(function (e) { return e.offsetWidth + 9; }), wide = box.clientWidth + 8, best = null; if (l.length < 3 || l.length > 8) return;
+    (function put(i, rows) {
+      if (best && rows.length > best.rows) return;
+      if (i === l.length) { var o = [].concat.apply([], rows), off = o.reduce(function (s, x, at) { return s + Math.abs(x - at); }, 0); if (!best || rows.length < best.rows || off < best.off) best = { rows: rows.length, off: off, o: o }; return; }
+      rows.forEach(function (r, k) { if (r.reduce(function (s, x) { return s + w[x]; }, w[i]) <= wide) put(i + 1, rows.map(function (x, j) { return j === k ? x.concat(i) : x; })); });
+      put(i + 1, rows.concat([[i]]));
+    })(0, []);
+    if (best.off) best.o.forEach(function (i) { box.appendChild(l[i]); });
+  }
   function options(more) {
     var k = draft.slot, f = D.wordOf(draft.word).fam, box = $('#opts'), both = bothWays(), out = '', list = [], label = {}, chosen = [], plan = k === 'did' && ahead(), act = plan ? D.now : D.past; if (!box) return;
     if (k === 'feel') { list = nearest(7).map(function (w) { label[w[0]] = w[0].toLowerCase(); return w[0]; }); chosen = [draft.word]; }
-    if (k === 'about') { list = D.rank(data, 'about', f, C.REASONS[D.light(draft) ? 'good' : 'hard']); if (!more) list = list.slice(0, 8); else C.ABOUT.forEach(function (a) { if (list.indexOf(a[0]) < 0) list.push(a[0]); }); list.forEach(function (id) { label[id] = D.aboutOf(id).chip; }); chosen = draft.about; }
-    if (k === 'did') { list = plan ? D.next(data, asMoment(), late22()) : D.rank(data, 'did', f, C.FIRST[f]).slice(0, 7); chosen = plan ? (draft.will ? [draft.will] : []) : draft.did; if (!plan && draft.will) list = [draft.will].concat(list.filter(function (id) { return id !== draft.will; })); list.forEach(function (id) { label[id] = act(id, 'I'); }); }
+    if (k === 'about') { list = D.rank(data, 'about', f, C.REASONS[f]); if (!more) list = list.slice(0, 8); else C.ABOUT.forEach(function (a) { if (list.indexOf(a[0]) < 0) list.push(a[0]); }); list.forEach(function (id) { label[id] = D.aboutOf(id).chip; }); chosen = draft.about; }
+    if (k === 'did') { list = plan ? D.next(data, asMoment(), late22()) : D.done(data, asMoment()); chosen = plan ? (draft.will ? [draft.will] : []) : draft.did; if (!plan && draft.will) list = [draft.will].concat(list.filter(function (id) { return id !== draft.will; })); list.forEach(function (id) { label[id] = act(id, 'I'); }); }
     if (k) {
       chosen.forEach(function (id) { if (list.indexOf(id) < 0) { list.unshift(id); label[id] = k === 'did' ? act(id, 'I') : k === 'about' ? D.aboutOf(id).chip : id.toLowerCase(); } });
       out = '<div class="chips">' + list.map(function (id) { return '<button class="chip" data-do="pick" data-v="' + esc(id) + '" aria-pressed="' + (chosen.indexOf(id) >= 0) + '">' + esc(label[id]) + '</button>'; }).join('') + '</div>' + (more && k === 'about' ? ownForm('about', 'Write your own reason') : '') +
@@ -337,7 +348,7 @@
     // The switch stays where it is. Only what's below it changes.
     if (both && $('.seg', box)) $('.swap', box).outerHTML = out;
     else box.innerHTML = (both ? '<div class="seg rise" role="group" aria-label="What you’ll do now, or what you did"><button data-do="notyet">What I’ll do</button><button data-do="past">What I did</button></div>' : '') + out;
-    $$('.seg button', box).forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.do === 'notyet') === plan); }); box.scrollTop = 0;
+    $$('.seg button', box).forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.do === 'notyet') === plan); }); if (k === 'did') pack($('.chips', box)); box.scrollTop = 0;
   }
   // Why the first choice comes first, when it’s from your own diary.
   function whyFirst() {
@@ -485,23 +496,23 @@
   var RES = { Strong: 'Well tested', Moderate: 'Tested in some studies', Early: 'Only early studies' };
   V.plan = function (o) {
     var q = o.q, sw = swapOf(q), hard = C.GROUP[famOf(q)].hard, opts = (sw ? sw[1] : ['break', 'walk', 'talk']).slice();
-    var own = (hard ? D.helpers(data, famOf(q), q.about || '', q.did) : []).slice(0, 3), rest = opts.filter(function (id) { return own.indexOf(id) < 0; });
+    var own = (hard ? D.helpers(data, famOf(q), q.about || '', q.did) : []).slice(0, 3), rest = D.instead(data, famOf(q), q.about || '', opts, own.concat(q.did));
     var chip = function (id) { return '<button class="chip popt" aria-pressed="false" data-do="planpick" data-v="' + id + '">' + esc(D.now(id, 'I')) + '</button>'; }; ui.plan = { q: q, did: null, ask: sw ? sw[0] + (hard ? ' What could give you the same?' : ' What would you like to try instead?') : 'What would you like to do instead?' };
     return { cls: 'long', html: bar(BACK) + '<div class="mini left" data-ball="hero"></div><h1 class="me sent long tone" id="plansent"></h1><div id="planwhy" aria-live="polite"></div>' +
       '<div class="picks">' + (own.length ? '<h2 class="small">Helped you before</h2><div class="chips">' + own.map(chip).join('') + '</div>' : '') + '<h2 class="small">' + (own.length ? 'Worth a try' : 'Some ideas') + '</h2><div class="chips">' + rest.map(chip).join('') + '<button class="chip aside" id="planelse" aria-pressed="false" data-do="planown">Something else</button></div><div id="planown"></div></div>' +
       '<div class="foot stick"><button class="main" data-do="plansave" id="plansave" disabled>Make it my plan</button></div>' };
   };
   // Why it can work: first what your own diary says, then the research.
-  function planWhy(id, f) {
-    var r = D.record(data, id), s = C.FOR[f === 'worry' ? 'worried' : f] || [], l = C.IDEAS.filter(function (x) { return x.did === id; }), i = l.filter(function (x) { return s.indexOf(x.title) >= 0; })[0] || l.filter(function (x) { return C.ANY.indexOf(x.title) >= 0; })[0], k = N.by[{ savour: 'good-36', share: 'good-35', celebrate: 'good-35' }[id]];
-    return (C.GROUP[f].hard && r.m ? '<p>You felt better ' + r.n + ' of ' + r.m + (r.m === 1 ? ' time' : ' times') + ' after this.</p>' : '') + (i ? '<p class="soft">' + esc(i.why) + '</p><p class="small">' + RES[i.evidence] + ': ' + esc(i.source) + '</p>' : k ? '<p class="soft">' + esc(k.say) + '</p><p class="small">' + RES[k.sure] + ': ' + esc(k.src.map(function (x) { return x[0]; }).join('; ')) + '</p>' : '');
+  function planWhy(id, f, a) {
+    var r = D.yours(data, id, { fam: f, word: '', about: [] }), i = D.whyOf(id, f, a), k = N.by[{ savour: 'good-36', share: 'good-35', celebrate: 'good-35', talk: 'good-35' }[id]];
+    return (C.GROUP[f].hard && r.m ? '<p>' + (r.near ? 'You' : 'With other feelings, you') + ' felt better ' + r.n + ' of ' + r.m + (r.m === 1 ? ' time' : ' times') + ' after this.</p>' : '') + (i ? '<p class="soft">' + esc(i.why) + '</p><p class="small">' + RES[i.evidence] + ': ' + esc(i.source) + '</p>' : k ? '<p class="soft">' + esc(k.say) + '</p><p class="small">' + RES[k.sure] + ': ' + esc(k.src.map(function (x) { return x[0]; }).join('; ')) + '</p>' : '');
   }
   AFTER.plan = function (el, o) { var l = groupLook(famOf(o.q)); S.day.a.set(0); hero(l); room(l); planText(); };
   function planText() {
     var p = ui.plan, f = famOf(p.q), nm = p.name = p.q.name || D.nameFor(p.q.all.map(byId).filter(function (m) { return m && D.fam(m) === f; }), f), parts = [{ t: 'When I feel ' }, { t: nm, k: 'feel' }].concat(D.aboutParts(p.q.about ? [p.q.about] : [], 'I', nm, f), [{ t: ', I’ll ' }]);
     $('#plansent').innerHTML = html(parts) + (p.did ? '<span class="w new">' + esc(D.now(p.did, 'I')) + '</span>.' : glue('<span class="slot none on"></span>.')); $('#plansave').disabled = !p.did;
     $$('.popt').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === p.did); }); var mine = !!p.did && !C.did[p.did]; $('#planelse').setAttribute('aria-pressed', mine); $('#planelse').classList.toggle('aside', !mine); if (p.did) $('#planown').innerHTML = ''; if (ui.planSaid === p.did && $('#planwhy').innerHTML) return; ui.planSaid = p.did;
-    $('#planwhy').innerHTML = '<div class="swap">' + (p.did ? planWhy(p.did, f) || '<p class="soft">' + (C.did[p.did] ? '' : 'Your own idea. ') + 'It comes up the next time you feel this.</p>' : '<p class="soft">' + esc(p.ask) + '</p>') + '</div>';
+    $('#planwhy').innerHTML = '<div class="swap">' + (p.did ? planWhy(p.did, f, p.q.about) || '<p class="soft">' + (C.did[p.did] ? '' : 'Your own idea. ') + 'It comes up the next time you feel this.</p>' : '<p class="soft">' + esc(p.ask) + '</p>') + '</div>';
     if (p.did && $('#plansent').getBoundingClientRect().top < 56) $('.view:not(.out)').scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   }
 
@@ -509,26 +520,23 @@
   V.idea = function (o) {
     var m = whose(o.id); if (!o.can) return { cls: 'long', html: bar(BACK) + '<div class="mini left" data-ball="hero"></div><h1 class="h" style="font-size:30px">Can you do anything about it right now?</h1><div class="stack" style="margin-top:28px"><button class="other" data-do="can" data-v="y">Yes</button><button class="other" data-do="can" data-v="l">Not now</button><button class="other" data-do="can" data-v="n">It’s not in my hands</button></div>' };
     var i = o.idea;
-    return { cls: 'long', html: bar(BACK) + '<div class="mini left" data-ball="hero"></div>' + (o.own ? '<p class="small">Your own plan</p>' : '') + '<h1 class="h" style="font-size:30px">' + esc(i.title) + '</h1><p class="soft">' + esc(i.time) + '</p>' + ideaHow(i) + '<div class="stack"><button class="main" data-do="try">I’ll try it</button><div class="pair"><button class="other" data-do="another">Another one</button>' + (m.id === 'draft' ? '<button class="other" data-do="back">No, thanks</button>' : '<button class="other" data-do="letbe">Let it be</button>') + '</div></div>' +
+    return { cls: 'long', html: bar(BACK) + '<div class="mini left" data-ball="hero"></div>' + (o.own ? '<p class="small">Your own plan</p>' : '') + '<h1 class="h" style="font-size:30px">' + esc(i.title) + '</h1><p class="soft">' + esc(i.time) + '</p>' + ideaHow(i, m) + '<div class="stack"><button class="main" data-do="try">I’ll try it</button><div class="pair"><button class="other" data-do="another">Another one</button>' + (m.id === 'draft' ? '<button class="other" data-do="back">No, thanks</button>' : '<button class="other" data-do="letbe">Let it be</button>') + '</div></div>' +
       '<div class="facts"><section class="fact"><h2 class="h2">Why it works</h2>' + ideaWhy(i) + '</section></div>' };
   };
   AFTER.idea = function (el, o) { var l = lookOf(whose(o.id)); hero(l); room(l); };
   // “Help me choose” comes before Save, so the moment is still the sentence you’re writing.
   function whose(id) { return id === 'draft' ? asMoment() : byId(id); }
-  function ideas(l) { return (l || []).map(function (t) { return C.IDEAS.filter(function (i) { return i.title === t; })[0]; }); }
   // How to do what you’ve picked, if there’s an idea from research for it that fits this feeling. The one you were shown comes first.
   function howFor(m) {
-    var sh = D.shelf(m), had = ui.how && ui.how.id === m.id ? ui.how.t : '', l = ideas((D.night(m.ts) ? C.NIGHT[sh] || C.NIGHT.mixed : []).concat(C.FOR[sh] || [], C.ANY)).filter(function (i) { return i.did === m.tried; });
+    var had = ui.how && ui.how.id === m.id ? ui.how.t : '', l = D.ideaOf(m.tried, m, D.night(m.ts));
     return l.filter(function (i) { return i.title === had; })[0] || l[0] || null;
   }
   // What your own diary says about an idea, then the steps.
-  function ideaHow(i) { var r = D.record(data, i.did); return (r.m ? '<p style="margin-top:12px">' + (r.n ? 'For you: ' + (r.m === 1 ? 'you felt better the one time' : 'you felt better ' + r.n + ' of ' + r.m + ' times') + ' after you ' + esc(D.past(i.did, 'you')) + '.' : 'You ' + esc(D.past(i.did, 'you')) + ' ' + times(r.m) + ' before, and it didn’t help then.') + '</p>' : '') + '<ol class="steps">' + i.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' + (i.caution ? '<p class="small" style="margin-bottom:16px">' + esc(i.caution) + '</p>' : ''); }
+  function ideaHow(i, m) { var r = D.yours(data, i.did, m), did = esc(D.past(i.did, 'you')), when = r.near ? 'when you felt ' + esc(r.name) : 'with other feelings'; return (r.m ? '<p style="margin-top:12px">' + (r.n ? 'For you: ' + when + ', you felt better ' + (r.m === 1 ? 'the one time you ' : r.n + ' of ' + r.m + ' times after you ') + did + '.' : when.charAt(0).toUpperCase() + when.slice(1) + ', you ' + did + ' ' + times(r.m) + ', and it didn’t help then.') + '</p>' : '') + '<ol class="steps">' + i.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' + (i.caution ? '<p class="small" style="margin-bottom:16px">' + esc(i.caution) + '</p>' : ''); }
   function ideaWhy(i) { return '<p>' + esc(i.why) + '</p><p class="small" style="margin-top:5px">' + RES[i.evidence] + ': ' + esc(i.source) + '</p>'; }
   function nextIdea(o) {
     // Late at night only quiet things, whatever the answer was.
-    var m = whose(o.id), seen = o.seen || [], sh = D.shelf(m), nt = late22(), all = ideas(nt ? C.NIGHT[sh] || C.NIGHT.mixed : C.FOR[sh] || C.ANY), fit = nt ? all : all.filter(function (i) { return i.fit.indexOf(o.can) >= 0; });
-    var pool = fit.concat(all).filter(function (i, n, a) { return a.indexOf(i) === n && seen.indexOf(i.title) < 0; }), p = D.planFor(data, m), mine = p && !seen.length && pool.filter(function (i) { return i.did === p.did; })[0];
-    if (!mine) pool.sort(function (a, b) { var s = function (i) { var r = D.record(data, i.did); return (fit.indexOf(i) >= 0 ? 2 : 0) + (r.m >= 2 ? r.n / r.m - 0.5 : 0) + (!nt && sh === 'over' && o.can === 'n' && i.did === 'breathe' ? 0.2 : 0); }; return s(b) - s(a); });
+    var m = Object.assign({}, whose(o.id), { ts: now() }), seen = o.seen || [], all = D.sorted(data, m, o.can, late22()), pool = all.filter(function (i) { return seen.indexOf(i.title) < 0; }), p = D.planFor(data, m), mine = p && !seen.length && all.filter(function (i) { return i.did === p.did; })[0];
     var i = mine || pool[0] || all[0]; return { id: o.id, can: o.can, idea: i, own: !!mine, seen: pool.length ? seen.concat(i.title) : [i.title], keepBack: true };
   }
   // ---------- Good to know ----------
@@ -537,8 +545,8 @@
   // had: the notes that came up for you. Those say when that was.
   function tipList(l, had) { return '<div class="lines">' + l.map(function (n) { var e = (had || []).filter(function (x) { return x.k === n.id; })[0]; return '<button class="tip" data-do="know" ' + (e ? 'data-id="' + esc(e.id) + '"' : 'data-v="' + n.id + '"') + '>' + esc(n.say) + '</button>'; }).join('') + '</div>'; }
   function tipPage(n, e, m) {
-    var t = today(), near = !!m && open(D.of(m)), w = m && D.wordOf(m.word).say, own = m && D.lately(data, m), hp = m && D.hard(m) && D.helped(data, m), b = '', y = D.addDays(near ? D.of(m) : t, -1), up = n.go === 'lighter' && D.lighter(data, m || { ts: now() });
-    if (n.idea && near) b = '<button class="other" data-do="knowidea" data-id="' + m.id + '">' + esc(n.idea) + '</button>'; else if (n.go === 'write' && near) b = '<button class="other" data-do="knowwrite" data-id="' + m.id + '">Write it down</button>'; else if (up) b = '<button class="other" data-do="day" data-key="' + D.of(up) + '">Show me a lighter moment</button>'; else if (n.go === 'yesterday' && D.any(data, y)) b = '<button class="other" data-do="day" data-key="' + y + '">' + (y === t ? 'Look at today' : y === D.addDays(t, -1) ? 'Look at yesterday' : 'Look at the day before') + '</button>';
+    var t = today(), near = !!m && open(D.of(m)), w = m && D.wordOf(m.word).say, own = m && D.lately(data, m), hp = m && D.hard(m) && D.helped(data, m), b = '', y = D.addDays(near ? D.of(m) : t, -1), up = n.go === 'lighter' && D.lighter(data, m || { ts: now() }), does = near && [].concat(n.idea || []).filter(function (x) { return D.tipFits(x, m, now()); })[0];
+    if (does) b = '<button class="other" data-do="knowidea" data-id="' + m.id + '" data-v="' + esc(does) + '">' + esc(does) + '</button>'; else if (n.go === 'write' && near) b = '<button class="other" data-do="knowwrite" data-id="' + m.id + '">Write it down</button>'; else if (up) b = '<button class="other" data-do="day" data-key="' + D.of(up) + '">Show me a lighter moment</button>'; else if (n.go === 'yesterday' && D.any(data, y)) b = '<button class="other" data-do="day" data-key="' + y + '">' + (y === t ? 'Look at today' : y === D.addDays(t, -1) ? 'Look at yesterday' : 'Look at the day before') + '</button>';
     ui.tip = { k: n.id, id: e ? e.id : '' };
     return '<h2 class="h2">Good to know</h2>' + (m ? '<p class="small">' + (near ? whenText(m.ts) : 'On ' + dateText(D.of(m))) + ' ' + html(D.feelParts(m.word, 'you', true).concat(D.aboutParts(m.about, 'you', m.word))).replace(/^You/, 'you') + '.</p>' : '') + '<p class="tipsay">' + esc(n.say) + '</p>' + (n.more ? '<p>' + esc(n.more) + '</p>' : '') +
       '<h3>What you could do</h3><p>' + esc(n.act) + '</p>' + (n.care ? '<p class="small" style="margin-top:6px">' + esc(n.care) + '</p>' : '') + (b ? '<div class="stack" style="margin-top:12px">' + b + '</div>' : '') +
@@ -642,7 +650,7 @@
     know: function (b) { var e = data.know.filter(function (x) { return x.id === b.dataset.id; })[0], n = N.by[e ? e.k : b.dataset.v], m = e && byId(e.m); if (!n) return; if (e) { ui.know = { id: e.id, at: now() }; if (!e.seen) { e.seen = true; save(); } } panel(tipPage(n, e, m)); },
     knowall: function (b) { var f = b.dataset.v; shut(); if (ui.view === 'know') trail.push({ view: 'know', o: ui.o }); go('know', f ? { f: f } : {}); }, knowmore: function () { var y = $('.view:not(.out)').scrollTop; go('know', { all: true, keepBack: true }); $('.view:not(.out)').scrollTop = y; },
     knowno: function () { var e = data.know.filter(function (x) { return x.id === ui.tip.id; })[0]; shut(); if (!e) return; e.no = true; save(); knew(); toast('Okay. It won’t come up again.', 'knowyes', 'Undo'); }, knowyes: function () { var e = data.know.filter(function (x) { return x.id === ui.tip.id; })[0]; $('#toast').classList.remove('on'); if (e) { delete e.no; ui.know = { id: e.id, at: now() }; save(); knew(); } },
-    knowidea: function (b) { var n = N.by[ui.tip.k], m = byId(b.dataset.id), i = n && C.IDEAS.filter(function (x) { return x.title === n.idea; })[0]; shut(); if (m && i) go('idea', { id: m.id, can: 'y', idea: i, seen: [i.title] }); }, knowwrite: function (b) { A.edit(b); if (draft) A.note(); },
+    knowidea: function (b) { var m = byId(b.dataset.id), i = C.IDEAS.filter(function (x) { return x.title === b.dataset.v; })[0]; shut(); if (m && i) go('idea', { id: m.id, can: 'y', idea: i, seen: [i.title] }); }, knowwrite: function (b) { A.edit(b); if (draft) A.note(); },
     // Today: how the day has felt. Me: everything. Pressed once more, both lead back to the sphere.
     home: function () { if (ui.view !== 'today') go('today', { keepBack: true }); }, today: function () { if (lit(ui.view, ui.o) === 'today') A.home(); else go('day', { key: today(), tab: true }); }, me: function () { if (ui.view === 'me') { A.home(); return; } ui.last = today(); go('me', { keepBack: true }); }, back: back, shut: shut, help: function () { shut(); go('help'); },
     plus: function (b, f) { start(); choose(b, f); },
@@ -656,13 +664,13 @@
     slot: function (b) { var k = b.dataset.v, full = k === 'did' ? draft.did.length || draft.will : draft[k] && draft[k].length; draft.slot = draft.slot === k && full ? '' : k; sentence(); options(); },
     // The switch above the answers: what I did, or what I’ll do. Only one thing is planned at a time: that’s easier to really do.
     past: function () { if (ahead()) A.flip(); }, notyet: function () { if (!ahead()) A.flip(); }, flip: function () { Object.assign(draft, turned()); buzz(6); sentence(); options(); },
-    // Late at night the answer to “can you do anything about it?” is sleep, so it isn’t asked then.
-    helpme: function () { trail = [{ view: 'say', o: {} }]; S.now.a.to(0, 160); go('idea', late22() ? nextIdea({ id: 'draft', can: 'n' }) : { id: 'draft', keepBack: true }); },
+    // “Can you do anything about it?” isn’t asked late at night, because then the answer is sleep, and not when there’s nothing to act on. a: any answer.
+    helpme: function () { trail = [{ view: 'say', o: {} }]; S.now.a.to(0, 160); go('idea', late22() ? nextIdea({ id: 'draft', can: 'n' }) : D.asks(asMoment()) ? { id: 'draft', keepBack: true } : nextIdea({ id: 'draft', can: 'a' })); },
     more: function () { if (draft.slot === 'about') options(true); else if (draft.slot === 'feel') A.allwords(); else allActs('draft', D.light(draft) ? 'good' : 'hard'); },
     pick: function (b) {
       var k = draft.slot, v = b.dataset.v; buzz(6); if (k === 'feel') { draft.word = v; var w = C.word[v]; draft.p = w.p; draft.e = w.e; draft.slot = draft.about.length ? '' : 'about'; AFTER.say(); sentence('feel'); place(); return; }
       if (k === 'did' && ahead()) { var on = draft.will !== v; draft.will = on ? v : null; draft.how = ''; if (on) { draft.skip = false; draft.slot = ''; } sentence(on ? 'did' : ''); options(); return; }
-      var l = draft[k], i = l.indexOf(v), was = l.length; if (i >= 0) l.splice(i, 1); else { if (l.length > 1) l.pop(); l.push(v); }
+      var l = draft[k], i = l.indexOf(v), was = l.length; if (i >= 0) l.splice(i, 1); else { if (v === 'none' || l[0] === 'none') l.length = 0; if (l.length > 1) l.pop(); l.push(v); }
       if (!was && i < 0) draft.slot = k === 'about' && !draft.did.length && !draft.will ? 'did' : ''; sentence(i < 0 ? k : ''); options();
     },
     addown: function (b) {
@@ -693,7 +701,7 @@
     addto: function (b, f) { if (!open(b.dataset.key)) { go('day', { key: b.dataset.key, keepBack: true }); return; } start({ ts: b.dataset.key === today() ? null : D.dayAt(b.dataset.key, 15) }); choose(b, f); },
     // Today
     letbe: function () { told(ui.fresh); ui.fresh = null; if (ui.view !== 'today') { go('today', { keepBack: true }); return; } swap('#one', '<p class="soft">Then it can be there. Feelings come and go.</p>'); setTimeout(function () { if (ui.view === 'today') swap('#one', one()); }, 3200); },
-    how: function (b) { var m = byId(b.dataset.id), i = m && howFor(m); if (i) panel('<h2 class="h2">' + esc(i.title) + '</h2><p class="small">' + esc(i.time) + '</p>' + ideaHow(i) + '<h3>Why it works</h3>' + ideaWhy(i)); }, safeyes: function () { trail = [{ view: 'today' }]; go('help', { keepBack: true, hard: true }); }, numbers: function () { go('help', { hard: true }); }, cared: function (b) { var m = byId(b.dataset.id); if (m) m.cared = true; if (data.care) data.care.done = true; save(); swap('#one', one()); }, safeno: function () { go('today', { keepBack: true }); },
+    how: function (b) { var m = byId(b.dataset.id), i = m && howFor(m); if (i) panel('<h2 class="h2">' + esc(i.title) + '</h2><p class="small">' + esc(i.time) + '</p>' + ideaHow(i, m) + '<h3>Why it works</h3>' + ideaWhy(i)); }, safeyes: function () { trail = [{ view: 'today' }]; go('help', { keepBack: true, hard: true }); }, numbers: function () { go('help', { hard: true }); }, cared: function (b) { var m = byId(b.dataset.id); if (m) m.cared = true; if (data.care) data.care.done = true; save(); swap('#one', one()); }, safeno: function () { go('today', { keepBack: true }); },
     can: function (b) { go('idea', nextIdea({ id: ui.o.id, can: b.dataset.v })); }, another: function () { go('idea', nextIdea(ui.o)); },
     try: function () { if (ui.o.id === 'draft') { draft.will = ui.o.idea.did; draft.how = ui.o.idea.title; draft.past = draft.skip = false; draft.slot = ''; back(); return; } var m = byId(ui.o.id); m.tried = ui.o.idea.did; told(m.id); ui.fresh = null; save(); go('today', { keepBack: true }); answer('Okay. You can say how it went later.'); },
     planyes: function (b) { var m = byId(b.dataset.id), p = D.planFor(data, m); m.tried = p.did; told(m.id); ui.fresh = null; save(); answer('Okay. You can say how it went later.'); },

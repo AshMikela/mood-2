@@ -242,22 +242,22 @@
     return { kind: 'memory', m: m, good: light(m), n: 1, hit: [m.id], all: [m.id] };
   }
   // What helped the last times you felt like this, more often than not. The same feeling about the same thing comes first, even after one time.
-  // Without that it has to be at least twice.
+  // Without that it has to be at least twice, and make sense with what it's about now.
   function helped(data, m) {
     var M = data.moments.filter(function (x) { return x !== m && x.ts < m.ts && fam(x) === fam(m) && hard(x) && x.after && x.did && x.did.length; }), up = function (l) { return l.filter(function (x) { return x.after === 'lighter'; }).length; };
     var best = function (l, least, a) {
-      var c = count(l, function (x) { return x.did; }), id = Object.keys(c).filter(function (k) { return holds(k, fam(m)) && (m.did || []).indexOf(k) < 0 && up(c[k]) >= least && up(c[k]) / c[k].length >= 0.6; }).sort(function (a, b) { return up(c[b]) - up(c[a]) || up(c[b]) / c[b].length - up(c[a]) / c[a].length || (a < b ? -1 : 1); })[0], w = id && Object.keys(count(c[id], function (x) { return x.word; }));
+      var c = count(l, function (x) { return x.did; }), id = Object.keys(c).filter(function (k) { return holds(k, fam(m)) && (a || can(data, k, m)) && (m.did || []).indexOf(k) < 0 && up(c[k]) >= least && up(c[k]) / c[k].length >= 0.6; }).sort(function (a, b) { return up(c[b]) - up(c[a]) || up(c[b]) / c[b].length - up(c[a]) / c[a].length || (a < b ? -1 : 1); })[0], w = id && Object.keys(count(c[id], function (x) { return x.word; }));
       return id ? { did: id, n: up(c[id]), m: c[id].length, about: a || '', name: w.length === 1 ? wordOf(w[0]).say : 'like this' } : null;
     }, near = null;
     (m.about || []).forEach(function (a) { if (a === 'none' || shy('about', a)) return; var b = best(M.filter(function (x) { return (x.about || []).indexOf(a) >= 0; }), 1, a); if (b && (!near || b.n > near.n)) near = b; });
     return near || best(M, 2);
   }
   // The same for a plan: what helped with this feeling (and this reason) first, then what helped with hard moments at all.
-  function helpers(data, f, a, not) {
+  function helpers(data, f, a, not, close) {
     var E = data.moments.filter(function (m) { return hard(m) && m.after && m.did && m.did.length; }), c = count(E, function (m) { return m.did; }), up = function (l) { return l.filter(function (m) { return m.after === 'lighter'; }).length; };
-    var fits = function (l, least) { return up(l) >= least && up(l) / l.length >= 0.6 ? up(l) : 0; }, score = {}; Object.keys(c).forEach(function (k) {
+    var fits = function (l, least) { return up(l) >= least && up(l) / l.length >= 0.6 ? up(l) : 0; }, score = {}, pm = { fam: f, word: '', about: a ? [a] : [] }; Object.keys(c).forEach(function (k) {
       if (k === not || C.SWAP[k] && k !== 'rest' || !holds(k, f)) return; var same = c[k].filter(function (m) { return fam(m) === f; }), near = a ? same.filter(function (m) { return (m.about || []).indexOf(a) >= 0; }) : [];
-      score[k] = fits(near, 1) ? 2e3 + up(near) : fits(same, a ? 2 : 1) ? 1e3 + up(same) : fits(c[k], 2);
+      score[k] = fits(near, 1) ? 2e3 + up(near) : !can(data, k, pm) ? 0 : fits(same, a ? 2 : 1) ? 1e3 + up(same) : close ? 0 : fits(c[k], 2);
     });
     return Object.keys(score).filter(function (k) { return score[k]; }).sort(function (x, y) { return score[y] - score[x] || (x < y ? -1 : 1); });
   }
@@ -299,25 +299,74 @@
   // Did the plan happen? Counted over the moments where it could have.
   function planCount(data, p) { var l = data.moments.filter(function (m) { return m.ts > p.since && fam(m) === p.fam && (!p.about || (m.about || []).indexOf(p.about) >= 0) && m.did && m.did.length; }), did = l.filter(function (m) { return m.did.indexOf(p.did) >= 0; }), e = did.filter(function (m) { return m.after; }); return { n: did.length, m: l.length, up: e.filter(function (m) { return m.after === 'lighter'; }).length, ended: e.length }; }
   function planParts(p, who) { var I = who === 'I'; return [{ t: 'When ' + (I ? 'I' : 'you') + ' feel ' }, { t: p.name || C.GROUP[p.fam].say, k: 'feel' }].concat(aboutParts(p.about ? [p.about] : [], who, p.name || C.GROUP[p.fam].say, p.fam), [{ t: I ? ', I\u2019ll ' : ', you\u2019ll ' }, { t: now(p.did, who), k: 'did' }, { t: '.' }]); }
+  // ---------- What fits ----------
+  // The feeling alone isn’t enough: drained because of work needs something else than drained for no clear reason. r is a rule from C.FITS or C.DOFITS.
+  // With two reasons it has to be for one of them and against none. Going over something again and again counts as overthinking. lax: only the feeling and the hour count.
+  function famOf(m) { return m.fam || fam(m); }
+  function glad(f) { return !C.GROUP[f].hard && f !== 'mixed'; }
+  function whys(m) { var a = (m.about || []).map(function (x) { return C.about[x] ? x : 'own'; }); if (a.length > 1) a = a.filter(function (x) { return x !== 'none'; }); return a.length ? a : ['skip']; }
+  // Is one of these true: a feeling, a reason, or both as in “angry+work”?
+  function match(l, m) { var f = famOf(m), a = whys(m); if ((m.did || []).indexOf('over') >= 0) a = a.concat('think'); return (l || []).some(function (x) { return x.split('+').every(function (p) { return p === m.word || p === f || a.indexOf(p) >= 0; }); }); }
+  function right(r, m, lax) {
+    if (!r) return true; if ((r.w && !match(r.w, m)) || match(r.x, m) || (r.h && m.ts && !within(new Date(m.ts).getHours(), r.h))) return false;
+    return !!lax || ((!r.a || match(r.a, m)) && !match(r.not, m));
+  }
+  // Something to do fits, or you’ve done it before with this feeling for the same reason.
+  function can(data, id, m) {
+    var r = C.DOFITS[id]; return right(r, m) || (right(r, m, true) && data.moments.some(function (x) { return x.id !== m.id && fam(x) === famOf(m) && (x.did || []).indexOf(id) >= 0 && (x.about || []).some(function (a) { return a !== 'none' && (m.about || []).indexOf(a) >= 0; }); }));
+  }
+  // Which list of tips is for this feeling. Tired isn’t sad, jealous isn’t angry, stuck isn’t bored.
+  function kind(m) { var f = famOf(m); return { Numb: 'numb', Hopeless: 'hopeless', Restless: 'restless', Scared: 'scared', Stuck: 'stuck' }[m.word] || (f === 'worry' ? 'worried' : f); }
+  // Waiting, being alone and overthinking are situations of their own.
+  function shelf(m) { var a = m.about || [], k = kind(m), f = famOf(m); if (k === 'hopeless') return k; if (a.indexOf('news') >= 0) return 'waiting'; if (f === 'angry' || f === 'envy') return f; if (f === 'lonely' || (a.indexOf('alone') >= 0 && f === 'low')) return 'lonely'; return a.indexOf('think') >= 0 ? 'think' : k; }
+  // The tips that fit, best first: what this reason needs, then what this feeling needs, then what’s fine with any hard feeling. own: without those last ones.
+  function ideasFor(m, late, own) {
+    var sh = shelf(m), k = kind(m), S = late ? C.NIGHT : C.FOR, l = []; whys(m).forEach(function (x) { l = l.concat(C.BY[x] || []); });
+    l = l.concat(S[sh] || [], S[k] || [], own || late ? [] : C.ANY); l = l.filter(function (x, i) { return l.indexOf(x) === i && right(C.FITS[x], m) && (!late || C.FITS[x].n === 1 || match(C.FITS[x].n, m)); });
+    return l.filter(function (x) { return leads(x, m); }).concat(l.filter(function (x) { return !leads(x, m); })).map(function (x) { return C.IDEAS.filter(function (i) { return i.title === x; })[0]; });
+  }
+  // The same in the order they’re shown: what fits your answer, first of all what’s made for exactly that answer, then what helped you with this feeling before. a: any answer.
+  // What helped with other feelings says little about this one. Only if it never helped, it goes to the back.
+  function sorted(data, m, answer, late) {
+    var l = ideasFor(m, late), own = function (id) { var r = record(data, id, famOf(m)), all = record(data, id); return r.m >= 2 ? r.n / r.m - 0.5 : all.m >= 2 ? Math.min(0, all.n / all.m - 0.5) : 0; }, s = function (i) { return (late || answer === 'a' || i.fit.indexOf(answer) >= 0 ? 2 : 0) + (!late && i.fit === answer ? 0.5 : 0) + (leads(i.title, m) ? 0.6 : 0) + own(i.did) + (!late && famOf(m) === 'over' && answer === 'n' && i.did === 'breathe' ? 0.2 : 0); };
+    return l.slice().sort(function (a, b) { return s(b) - s(a); });
+  }
+  // How to do something you’ve picked yourself: the tips for it that fit.
+  function ideaOf(id, m, late) { return ideasFor(m, late).concat(late ? ideasFor(m) : [], C.IDEAS.filter(function (i) { return right(C.FITS[i.title], m); })).filter(function (i) { return i.did === id; }); }
+  // The tip that says why a plan can work. After good moments only the ones that are true in any mood.
+  function whyOf(id, f, a) { var m = { fam: f, word: '', about: a ? [a] : [] }; return (glad(f) ? C.IDEAS.filter(function (i) { return i.did === id && ['walk', 'break', 'absorb', 'breathe'].indexOf(id) >= 0 && C.ANY.indexOf(i.title) >= 0; }) : ideaOf(id, m))[0] || null; }
+  function leads(title, m) { return match(C.FITS[title].lead, m); }
+  function tipFits(title, m, at) { return right(C.FITS[title], Object.assign({}, m, { ts: at || m.ts })); }
+  // “Can you do anything about it right now?” needs something to act on. For the weather or a short night there’s nothing, so the tip comes right away.
+  function asks(m) { var a = m.about || []; return !a.length || a.some(function (x) { return C.STILL.indexOf(x) < 0; }); }
+
   // ---------- What I’ll do now ----------
-  // Which list of ideas fits. Tired isn’t sad, and jealous isn’t angry, so each has its own.
-  function shelf(m) { var a = m.about || [], f = fam(m); if (a.indexOf('news') >= 0) return 'waiting'; if (f === 'angry' || f === 'envy') return f; if (f === 'lonely' || (a.indexOf('alone') >= 0 && f === 'low')) return 'lonely'; if (a.indexOf('think') >= 0) return 'think'; return m.word === 'Numb' ? 'numb' : f === 'worry' ? 'worried' : f; }
-  // Your own plan, then what helped you before, then what research suggests for this feeling. Late at night only quiet things. Six are enough.
+  // Your own plan, then what helped you before, then what research suggests for this feeling and this reason. Late at night only quiet things. Six are enough.
   function next(data, m, late) {
-    var f = fam(m), sh = shelf(m), out = [], p = planFor(data, m), add = function (id) { if (out.indexOf(id) < 0) out.push(id); }; if (p && offered('did', p.did)) add(p.did);
-    if (light(m)) { rank(data, 'did', f, C.FIRST[f].concat('wrote', 'photo')).forEach(function (id) { if (example(id) && offered('did', id)) add(id); }); return out.slice(0, 6); }
-    var fits = function (id) { return holds(id, f) && id !== 'cried' && (!late || C.QUIET.indexOf(id) >= 0); }, h = before(data, m, late), a = (m.about || []).filter(function (x) { return x !== 'none' && !shy('about', x); })[0] || '';
-    if (h) add(h.did); helpers(data, f, a, '').filter(fits).slice(0, 2).forEach(add);
+    var f = fam(m), out = [], p = planFor(data, m), add = function (id) { if (out.indexOf(id) < 0) out.push(id); }; if (p && offered('did', p.did)) add(p.did);
+    if (light(m)) { rank(data, 'did', f, C.FIRST[f]).concat(C.GLAD).forEach(function (id) { if (example(id) && offered('did', id) && can(data, id, m)) add(id); }); return out.slice(0, 6); }
+    var ok = function (id) { return holds(id, f) && id !== 'cried' && (!late || C.QUIET.indexOf(id) >= 0) && can(data, id, m); }, h = before(data, m, late), a = (m.about || []).filter(function (x) { return x !== 'none' && !shy('about', x); })[0] || '', acts = function (l) { return l.map(function (i) { return i.did; }); };
+    if (h) add(h.did); helpers(data, f, a, '', true).filter(ok).slice(0, 2).forEach(add);
     // What you’ve tried with this feeling, and it hardly ever helped, goes to the back.
     var poor = function (id) { var l = data.moments.filter(function (x) { return x.after && fam(x) === f && (x.did || []).indexOf(id) >= 0; }); return l.length > 1 && l.filter(function (x) { return x.after === 'lighter'; }).length * 3 < l.length; };
-    var l = (late ? C.NIGHT[sh] || C.NIGHT.mixed : C.FOR[sh] || []).map(function (t) { return C.IDEAS.filter(function (i) { return i.title === t; })[0].did; }).concat(C.ALSO[sh] || C.ALSO.mixed, late ? C.QUIET : []).filter(fits);
+    var l = acts(ideasFor(m, late, true)).concat(C.ALSO[shelf(m)], C.ALSO[kind(m)], late ? C.QUIET : acts(ideasFor(m))).filter(ok);
     l.filter(function (id) { return !poor(id); }).concat(l.filter(poor)).forEach(add); return out.slice(0, 6);
+  }
+  // What you did about it: the usual ones for this feeling that fit the reason, your own first.
+  function done(data, m) { var f = fam(m), x = Object.assign({}, m, { did: [] }); return rank(data, 'did', f, C.FIRST[f]).filter(function (id) { return can(data, id, x); }).slice(0, 7); }
+  // Three things to try instead of an old habit.
+  function instead(data, f, a, base, not) {
+    var m = { fam: f, word: '', about: a ? [a] : [] }, l = base.concat(glad(f) ? C.GLAD : ideasFor(m).map(function (i) { return i.did; }).concat('break', 'talk', 'wrote', 'music'));
+    return l.filter(function (id, i) { return l.indexOf(id) === i && not.indexOf(id) < 0 && holds(id, f) && can(data, id, m); }).slice(0, 3);
   }
   // What helped you before with this feeling, if it’s something you can do now.
   function before(data, m, late) { var h = light(m) ? null : helped(data, m); return h && h.did !== 'cried' && (!late || C.QUIET.indexOf(h.did) >= 0) ? h : null; }
 
   // How often this helped before, in hard moments.
-  function record(data, id) { var l = data.moments.filter(function (m) { return hard(m) && m.after && (m.did || []).indexOf(id) >= 0; }); return { n: l.filter(function (m) { return m.after === 'lighter'; }).length, m: l.length }; }
+  function tried(data, id, f) { return data.moments.filter(function (m) { return hard(m) && m.after && (!f || fam(m) === f) && (m.did || []).indexOf(id) >= 0; }); }
+  function record(data, id, f) { var l = tried(data, id, f); return { n: l.filter(function (m) { return m.after === 'lighter'; }).length, m: l.length }; }
+  // The same for what you feel now. near: it was with this feeling, and name is the word for it. Otherwise it was with other ones.
+  function yours(data, id, m) { var f = famOf(m), r = record(data, id, f), w = Object.keys(count(tried(data, id, f), function (x) { return x.word; })), near = r.m > 0; if (!near) r = record(data, id); return { n: r.n, m: r.m, near: near, name: !near ? '' : w.length === 1 ? wordOf(w[0]).say : 'like this' }; }
 
   // ---------- Two heavy weeks, and a diary without a copy ----------
   // In both of the last two weeks at least four days have moments, and two out of three of those days were mostly hard. Asked at most once in four weeks.
@@ -352,7 +401,7 @@
   // How well a note fits a moment. 0: not at all.
   function suits(data, n, m) {
     var h = new Date(m.ts).getHours(), a = m.about || [], d = (m.did || []).concat(light(m) && trying(m) ? [m.tried] : []), has = function (l, x) { return x.some(function (k) { return l.indexOf(k) >= 0; }); }, word = n.w.indexOf(m.word) >= 0;
-    if (!(word || (n.w.indexOf('hard') >= 0 && !light(m)) || (n.w.indexOf('light') >= 0 && light(m))) || (night(m.ts) && !n.n) || (n.not && has(n.not, d)) || (n.safe && afraid(data))) return 0;
+    if (!(word || (n.w.indexOf('hard') >= 0 && !light(m)) || (n.w.indexOf('light') >= 0 && light(m))) || (night(m.ts) && !n.n) || (n.not && has(n.not, d)) || (n.no && has(n.no, whys(m))) || (n.safe && afraid(data))) return 0;
     if (n.need && !NEED[n.need](data, m)) return 0; var why = !!n.a && (has(n.a, a) || (!a.length && n.a.indexOf('') >= 0)), act = !!n.d && has(n.d, d), hour = (within(h, n.h) || within(h, n.h2)) && (!n.free || why || !a.length || a[0] === 'none');
     if ((n.only && (n.a || n.d || n.h) && !why && !act && !hour) || (n.all && ((n.a && !why) || (n.d && !act) || (n.h && !hour))) || (n.must === 'd' && !act)) return 0;
     return 1 + (word ? 1 : 0) + (why ? 3 : 0) + (act ? 3 : 0) + (hour ? 2 : 0);
@@ -410,7 +459,7 @@
   }
 
   var D = { data: null, HOUR: HOUR, DAY: DAY, RULE: RULE, two: two, of: of, any: any, dayKey: dayKey, dayAt: dayAt, addDays: addDays, part: part, clock: clock, weekday: weekday, fill: fill, turn: turn, cap: cap, join: join, wordOf: wordOf, aboutOf: aboutOf, didOf: didOf, past: past, now: now, feelParts: feelParts, aboutParts: aboutParts, didParts: didParts, moment: moment, plain: plain, line: line, mostly: mostly, evening: evening,
-    could: could, hard: hard, light: light, heavy: heavy, alarms: alarms, worry: worry, shy: shy, offered: offered, watch: watch, helpers: helpers, quiet: quiet, trying: trying, memory: memory, helped: helped, ends: ends, link: link, fam: fam, count: count, most: most, onDay: onDay, day: day, rank: rank, notice: notice, question: question, still: still, soFar: soFar, since: since, nameFor: nameFor, example: example, holds: holds, ing: ing, luck: luck, clear: clear, lineParts: lineParts, often: often, shelf: shelf, next: next, before: before, planFor: planFor, planCount: planCount, planParts: planParts, record: record, open: open, one: one, heavyWeeks: heavyWeeks, unsaved: unsaved,
+    could: could, hard: hard, light: light, heavy: heavy, alarms: alarms, worry: worry, shy: shy, offered: offered, watch: watch, helpers: helpers, quiet: quiet, trying: trying, memory: memory, helped: helped, ends: ends, link: link, fam: fam, count: count, most: most, onDay: onDay, day: day, rank: rank, notice: notice, question: question, still: still, soFar: soFar, since: since, nameFor: nameFor, example: example, holds: holds, ing: ing, luck: luck, clear: clear, lineParts: lineParts, often: often, shelf: shelf, next: next, done: done, instead: instead, right: right, can: can, ideasFor: ideasFor, sorted: sorted, ideaOf: ideaOf, whyOf: whyOf, tipFits: tipFits, leads: leads, asks: asks, before: before, planFor: planFor, planCount: planCount, planParts: planParts, record: record, yours: yours, open: open, one: one, heavyWeeks: heavyWeeks, unsaved: unsaved,
     suits: suits, choose: choose, learn: learn, tip: tip, tips: tips, notesFor: notesFor, lately: lately, lighter: lighter, night: night };
   root.Diary = D;
 })(typeof window !== 'undefined' ? window : globalThis);
