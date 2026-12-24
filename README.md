@@ -26,6 +26,13 @@ On an iPhone, open the address in Safari, tap ⋯ next to the address, then **Sh
 
 If version 1 is on the same phone and in the same browser, the app offers to copy that diary once. Version 1 keeps its own diary, unchanged.
 
+## Getting around
+
+- **The sphere and the plus** let you choose how you are. The ball is in your hand from the first touch: press and move it in one go, or tap and take your time. Cancel leads back to where you were.
+- **Today** shows how you've felt through the day. You can add something, change it or open yesterday.
+- **Me** shows everything: the last weeks, what keeps coming back and your own sentences.
+- Pressing Today or Me once more leads back to the sphere, and so does the phone's own Back.
+
 ## How it counts
 
 - It looks at the last eight weeks, and only at what you saved.
@@ -44,7 +51,7 @@ When you feel something right now, you haven't done anything about it yet. So th
 
 ## Good to know
 
-After you save how you feel, one short note from research can appear on Today. It's picked by simple rules from the feeling, the reason, what you did and the time of day. Tap it for the rest: what you could do, what your own diary says, and which study it comes from.
+After you save how you feel, one short note from research can appear under the sphere. It's picked by simple rules from the feeling, the reason, what you did and the time of day. Tap it for the rest: what you could do, what your own diary says, and which study it comes from.
 
 - Three a day at most, and one for each kind of feeling. A note you've read stays away for four months, one you haven't opened for a month. "Not for me" puts one away for good.
 - There's none after words like “hopeless”. Late at night only the ones that suit the night appear.
@@ -64,13 +71,13 @@ After you save how you feel, one short note from research can appear on Today. I
 
 It isn't therapy or medical advice, and it doesn't tell you what you have. After two heavy weeks it can ask two short questions that doctors use too, and it points to real help.
 
-If you pick “hopeless”, or write something like “I don't want to live”, the app asks one question and shows ways to get help. It compares your words with a list on the phone, nothing is sent. The list is in English and can miss things, so “Need help now?” is always at the top of Today.
+If you pick “hopeless”, or write something like “I don't want to live”, the app asks one question and shows ways to get help. It compares your words with a list on the phone, nothing is sent. The list is in English and can miss things, so “Need help now?” is always at the top of the first page and of Today.
 
 Emergency numbers are shown only where two official sources agree on them (checked on 22 December 2026, listed in `tools/numbers.tsv`). For other countries the app says that it has no checked number.
 
 ## New versions
 
-They arrive by themselves. The app opens at once with the version that's on the phone and asks its own address whether there's a newer one. If so, it fetches it and switches, usually within half a second, but only while you haven't pressed anything. If you've already started something, the new version waits until you're done and back on Today. Without internet the app simply stays on the version it has, and it never keeps half a page or a login page of some wifi.
+They arrive by themselves. The app opens at once with the version that's on the phone and asks its own address whether there's a newer one. If so, it fetches it and switches, usually within half a second, but only while you haven't pressed anything. If you've already started something, the new version waits until you're done and back at the sphere. Without internet the app simply stays on the version it has, and it never keeps half a page or a login page of some wifi.
 
 The diary isn't part of this: a new version reads the same one. Which version you have is in the last line of Settings.
 
