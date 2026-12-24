@@ -287,7 +287,7 @@
       '<button class="mini left hold" data-ball="now" data-do="backcheck" aria-label="Move the sphere"></button><h1 class="me sent" id="sent"></h1><div class="opts" id="opts"></div><div class="foot"><button class="main" data-do="save">Save</button></div>' };
   };
   AFTER.say = function () { var s = spot('now'), n = S.now, l = lookAt(draft.p, draft.e, D.wordOf(draft.word).tense); if (n.a.v < 0.05) { n.look = l; n.next = null; n.mix = 0; n.place(s.x, s.y, s.r * 0.9, 0); } else if (n.look !== l) n.become(l, 0.5); room(l); sentence(); options(); };
-  var realPlace = place; place = function (q) { realPlace(q); if (ui.view === 'say') { var s = spot('now'); if (s) { S.now.go(s.x, s.y, s.r, 1, 58); S.now.f.to(s.y + s.r + 2, 58); S.floor.to(s.y + s.r + 2, 58); if (q === true) { S.now.x.set(s.x); S.now.y.set(s.y); } } } if (ui.view === 'check') padPlace(); };
+  var realPlace = place; place = function (q) { realPlace(q); if (ui.view === 'say') { var s = spot('now'); if (s) { S.now.go(s.x, s.y, s.r, 1, 58); S.now.f.to(s.y + s.r + 2, 58); S.floor.to(s.y + s.r + 2, 58); if (q === true) { S.now.x.set(s.x); S.now.y.set(s.y); } } } if (ui.view === 'check') padPlace(); if (ui.view === 'week' && q === true && !ui.o.step) weekPlace(true); };
   function whenLabel() { return draft.ts ? whenText(draft.ts).replace('At ', 'Today at ') : 'Now'; }
   // The open line and the full stop after it stay together.
   function glue(h) { return h.replace(/(<span class="slot none[^>]*><\/span>)([.,])/g, '<span class="nb">$1$2</span>'); }
@@ -612,9 +612,13 @@
   AFTER.week = function (el, o) {
     var ks = weekKeys(), l = mixLook(data.moments.filter(function (m) { return ks.indexOf(D.of(m)) >= 0; })); hero(l); room(l);
     if (o.step) { S.fa.to(0, 120); return; }
-    fill(); el.style.setProperty('--ch', Math.min(60, el.clientWidth / 7) + 'px'); S.fieldOn = true;
-    var at = {}, r = 20; $$('.cell', el).forEach(function (c) { var b = c.getBoundingClientRect(); at[c.dataset.key] = { x: b.left + b.width / 2, y: b.top + b.height / 2 }; r = Math.min(b.width, b.height) * 0.42; }); S.field.toDays(at, r, S.fa.v < 0.05 || S.still); S.fa.to(1, 60);
+    fill(); S.fieldOn = true; weekPlace(S.fa.v < 0.05 || S.still); S.fa.to(1, 60);
   };
+  // The balls of the week lie behind the page, so they're put back on their days whenever the page moves or changes its size.
+  function weekPlace(now) {
+    var el = $('.view:not(.out)'), at = {}, r = 20; el.style.setProperty('--ch', Math.min(60, el.clientWidth / 7) + 'px');
+    $$('.cell', el).forEach(function (c) { var b = c.getBoundingClientRect(); at[c.dataset.key] = { x: b.left + b.width / 2, y: b.top + b.height / 2 }; r = Math.min(b.width, b.height) * 0.42; }); S.field.toDays(at, r, now);
+  }
 
   // ---------- Panels ----------
   // The title and Close stay at the top while the rest scrolls.
@@ -751,7 +755,7 @@
     window.addEventListener('popstate', function () { if (!ui.guard) return; ui.guard = false; if ($('#panel').open) { shut(); guard(); } else leave(); });
     document.addEventListener('input', function (e) { if (e.target.id === 'note' && draft) draft.note = e.target.value; if (e.target.id === 'wtext') ui.typed = e.target.value; });
     // While you're writing on Me it's only the keyboard that comes and goes, so the calendar stays as it is.
-    var rs = function () { var same = ui.w === window.innerWidth, x = document.activeElement; ui.w = window.innerWidth; S.size(); if (same && ui.view === 'me' && x && x.id === 'wtext') { reach(); return; } if (ui.view === 'me') { var g = $('#grid'); AFTER.me($('.view:not(.out)'), {}); S.day.a.set(0); } else { if (ui.view === 'say' && draft) sentence(); place(true); } reach(); }; window.addEventListener('resize', rs);
+    var rs = function () { var same = ui.w === window.innerWidth, x = document.activeElement; ui.w = window.innerWidth; S.size(); if (same && ui.view === 'me' && x && x.id === 'wtext') { sort(true); /* a shorter window moves the days, and their balls come along */ reach(); return; } if (ui.view === 'me') { var g = $('#grid'); AFTER.me($('.view:not(.out)'), {}); S.day.a.set(0); } else { if (ui.view === 'say' && draft) sentence(); place(true); } reach(); }; window.addEventListener('resize', rs);
     var wake = function () { if (document.hidden) return; rejoin(); S.last = 0; S.touched = performance.now(); S.wake(); fresh(); later(); };
     document.addEventListener('visibilitychange', function () { if (document.hidden) { var n = $('#note'); if (n && draft) draft.note = n.value; park(); } else wake(); });
     window.addEventListener('focus', wake); window.addEventListener('pageshow', wake); window.addEventListener('pagehide', park); window.addEventListener('storage', function (e) { if (!e.key || e.key === K.KEY) fresh(); });
@@ -773,7 +777,7 @@
     shade(); S.dark.set(root.classList.contains('dark') ? 1 : 0); S.day.look = mixLook(D.onDay(data, today())); wire();
     // The typeface never holds up the first page. Until it's here, the phone's own one is used, and then everything finds its place again.
     var face = document.getElementById('face'), here = function () { face.media = 'all'; }; if (face) { if (face.sheet) here(); else face.addEventListener('load', here); }
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (ui.view === 'me') window.dispatchEvent(new Event('resize')); else { if (ui.view === 'say' && draft) sentence(); place(); } });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (ui.view === 'me' || ui.view === 'week') window.dispatchEvent(new Event('resize')); else { if (ui.view === 'say' && draft) sentence(); place(); } });
     if (keep.lost) ui.note = (keep.lost === 1 ? 'One entry' : keep.lost + ' entries') + ' couldn’t be read, so ' + (keep.lost === 1 ? 'it isn’t' : 'they aren’t') + ' shown. The original is kept on this ' + DEV + '.';
     if (keep.state === 'copy') ui.note = 'Your diary couldn’t be read. This is the copy from the last day before. The damaged one is kept too.'; if (keep.state === 'broken') ui.note = 'Your diary couldn’t be read, and there’s no copy of it here. The damaged one is kept. If you have a backup, you can bring it back in Me, under Settings.'; if (keep.state === 'newer') ui.note = 'This diary was saved by a newer version of the app. Close the app and open it again.'; if (keep.state === 'nostore') ui.note = 'This browser can’t keep a diary, so nothing will be saved. Open the app in ' + BROWSER + ', not in a private tab.';
     if (keep.state === 'new' || !unpark()) go(keep.state === 'new' ? window.App.first() : 'today'); S.cur = null; S.first(); if (window.App.ready) window.App.ready();
