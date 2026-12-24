@@ -2,7 +2,7 @@
 <html lang="en" data-view="today">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-V5b+t6SCXfCpzZFlRcRfDmKR3vIPbjXFcxHMP4oIKpg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0FPmepjiY2n9m9X496UoJGGQir4Kwf2PZ4eWguf85I=' 'sha256-DYGVEKs4NFTVVprxgoutDB37+OvmclE+LzQWSe7Yq1E='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Selfhood</title>
 <meta name="description" content="A wellness journal in one sentence: what you feel, what it’s about, what you’ll do now. Everything stays on your phone.">
 <meta property="og:type" content="website">
@@ -69,7 +69,7 @@ img { display: block; -webkit-user-drag: none; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Pages ---------- */
-.view { position: absolute; inset: 0; margin: 0 auto; max-width: var(--col); padding: var(--top) var(--gut) 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; animation: in .38s var(--ease) both; } .view::-webkit-scrollbar { display: none; }
+.view { position: absolute; inset: 0; margin: 0 auto; max-width: var(--col); padding: var(--top) var(--gut) 0; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: none; /* a phone would stretch the page past its end, and the balls behind it can't come along */ scrollbar-width: none; animation: in .38s var(--ease) both; } .view::-webkit-scrollbar { display: none; }
 .view.out { animation: out .16s linear both; pointer-events: none; }
 .view.nav { padding-bottom: calc(var(--nav) + var(--low) + var(--air)); }
 .view.long { max-width: none; padding-left: max(var(--gut), calc(50% - var(--col) / 2 + var(--gut))); padding-right: max(var(--gut), calc(50% - var(--col) / 2 + var(--gut))); padding-bottom: calc(40px + var(--low)); }
@@ -2620,7 +2620,7 @@ b { font-weight: 560; }
 // Everything around the diary: the first pages, help and numbers, the two questions, settings, backup, the home screen and updates.
 (function () {
   'use strict';
-  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = '87488701';
+  var App = window.App, K = window.Store, C = window.Content, P = window.Places, V = App.V, A = App.A, AFTER = App.AFTER, ui = App.ui, D = App.D, $ = App.$, $$ = App.$$, esc = App.esc, bar = App.bar, VERSION = '2d95b1ef';
   var ua = navigator.userAgent || '', android = /Android/i.test(ua), ios = !android && (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)), phone = android || ios, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function none() { /* nothing to do */ }
   function many(n, one, more) { return n + ' ' + (n === 1 ? one : more || one + 's'); }
