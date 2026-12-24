@@ -174,9 +174,11 @@
     } else { hero(look); room(look); plus(look); $('#one', el).innerHTML = '<div class="swap" style="animation-delay:.12s">' + one() + '</div>'; }
   };
   function oneKey() { var o = D.one(data, now(), ui); return today() + (o ? o.type + (o.m ? o.m.id + o.m.did.length : '') + (o.know ? o.know.id : '') : ''); }
+  // Over to the new version. Not twice in ten minutes: while one goes online, the address can hand out the old and the new one by turns.
+  function renew() { var t = Date.now(); try { if (t - sessionStorage.getItem('mood-2-new') < 6e5) return false; sessionStorage.setItem('mood-2-new', t); } catch (e) { return false; } ui.going = true; location.reload(); return true; }
   function later() {
     shade(); fresh(); if ($('#panel').open || draft || ui.joining || S.join || !/^(today|me|day)$/.test(ui.view)) return;
-    if (ui.renew && ui.view === 'today' && !ui.unsaved) { location.reload(); return; }
+    if (ui.renew && ui.view === 'today' && !ui.unsaved && renew()) return;
     if (ui.day !== today()) go(ui.view, Object.assign({}, ui.o, { keepBack: true, join: null, from: null, at: null })); else if (ui.view === 'today' && ui.oneIs !== oneKey()) swap('#one', one());
   }
   function one() {
