@@ -51,7 +51,7 @@
   // Can an open sentence from back then still be used? Only for today and yesterday, and only when it already has its feeling.
   function late(t, d) { return typeof t === 'number' && t <= now() && (now() - t < 72e5 || (!!d.word && D.dayKey(t) >= D.addDays(today(), -1))); }
   function rejoin() {
-    var t = ui.left; ui.left = 0; unparked(); if (!draft || !t || now() - t < 72e5) return; if (!late(t, draft)) { shut(); A.cancel(); return; }
+    var t = ui.left; ui.left = 0; unparked(); if (!draft || !t || now() - t < 72e5) return; if (!late(t, draft)) { shut(); ui.from = null; A.cancel(); return; }
     if (!draft.id && !draft.ts) { draft.ts = t; if (ui.view === 'say') { $('#when').textContent = whenLabel(); sentence(); options(); } }
   }
   function byId(id) { return data.moments.filter(function (m) { return m.id === id; })[0]; }
@@ -98,22 +98,25 @@
   }
 
   // ---------- Moving between screens ----------
-  var V = {}, AFTER = {}, NAV = { today: 'today', me: 'me' }, trail = [];
+  var V = {}, AFTER = {}, trail = [];
+  // Which of the two at the bottom is lit: Today shows how the day has felt, Me shows everything. The first page, with the big sphere, is neither of them.
+  function lit(view, o) { return view === 'me' ? 'me' : view === 'day' && o.key === today() ? 'today' : ''; }
   function go(view, o) {
-    if (view !== 'today') S.endJoin();
+    if (view !== 'today') S.endJoin(); if (view !== 'check') ui.finger = null;
     var old = $('#views .view:not(.out)'), v = V[view](o || {}), el = document.createElement('main'); o = o || {};
-    if (view === 'today' || view === 'me') trail = []; else if (!o.keepBack && ui.view && ui.view !== view) trail.push({ view: ui.view, o: ui.o });
+    if (view === 'today' || view === 'me' || o.tab) trail = []; else if (!o.keepBack && ui.view && ui.view !== view) trail.push({ view: ui.view, o: ui.o });
     ui.view = view; ui.o = o; ui.day = today(); ui.writing = false; ui.at = performance.now(); root.dataset.view = view;
-    if (old) { old.classList.add('out'); old.inert = true; setTimeout(function () { old.remove(); }, calm.matches ? 0 : 170); }
+    // What a finger still rests on stays until it lets go: some phones stop telling where the finger is otherwise.
+    if (old) { var gone = function () { if (ui.finger) setTimeout(gone, 170); else old.remove(); }; old.classList.add('out'); old.inert = true; setTimeout(gone, calm.matches ? 0 : 170); }
     el.className = 'view v-' + view + ' ' + (v.cls || ''); el.innerHTML = v.html; $('#views').appendChild(el); el.addEventListener('scroll', function () { if ($('[data-ball]', el)) place(true); }, { passive: true });
-    var n = $('#nav'), on = NAV[view]; n.classList.toggle('off', !on); n.inert = !on; $$('.tab', n).forEach(function (b) { if (b.dataset.do === on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    var n = $('#nav'), at = lit(view, o), on = at || view === 'today'; n.classList.toggle('off', !on); n.inert = !on; $$('.tab', n).forEach(function (b) { if (b.dataset.do === at) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (AFTER[view]) AFTER[view](el, o); if (view !== 'today') plus(); dot(); place();
     var h = $('h1', el); if (h && ui.started) { h.tabIndex = -1; h.focus({ preventScroll: true }); } ui.started = true; guard();
   }
   function back() { var b = trail.pop() || { view: 'today' }; go(b.view, Object.assign({}, b.o, { keepBack: true, join: null, from: null })); }
   // The phone's own Back button does what Back, Cancel or Close does on the screen.
-  function leave() { var x = $('.view:not(.out) .bar .link'); if (ui.view === 'me' || ui.view === 'safe') A.today(); else if (ui.view !== 'today' && ui.view !== 'welcome' && x && A[x.dataset.do]) A[x.dataset.do](x); }
-  function guard() { if (ui.guard || !ui.live || ((ui.view === 'today' || ui.view === 'welcome') && !$('#panel').open)) return; try { history.pushState({ mood: 1 }, ''); ui.guard = true; } catch (e) { /* then the phone's Back leaves the page */ } }
+  function leave() { var x = $('.view:not(.out) .bar .link'); if (ui.view === 'me' || ui.view === 'safe') A.home(); else if (ui.view !== 'today' && ui.view !== 'welcome' && x && A[x.dataset.do]) A[x.dataset.do](x); }
+  function guard() { if (ui.guard || !ui.live || ui.finger || ((ui.view === 'today' || ui.view === 'welcome') && !$('#panel').open)) return; try { history.pushState({ mood: 1 }, ''); ui.guard = true; } catch (e) { /* then the phone's Back leaves the page */ } }
   function dot() { var b = $('#nav .tab[data-do=me]'), q = ui.view !== 'me' && !ui.seen && (D.question(data, now()) || D.still(data, now())); b.classList.toggle('new', !!q); $('.vh', b).textContent = q ? ', something new' : ''; }
   function swap(sel, inner) { var el = $('#views .view:not(.out) ' + sel); if (!el) return; el.innerHTML = '<div class="swap">' + inner + '</div>'; setTimeout(place, 0); }
   function tell(t) { $('#tell').textContent = ''; setTimeout(function () { $('#tell').textContent = t; }, 60); }
@@ -149,13 +152,13 @@
   function shade() { var h = new Date(now()).getHours(), l = data.set.look, d = l === 'dark' || (l === 'auto' && (h >= 19 || h < 7)) || (l === 'phone' && night.matches); if (root.classList.contains('dark') !== d) { root.classList.toggle('dark', d); S.setDark(d, !ui.started); if (ui.started) tint(S.roomLook); } }
 
   function bar(l, r) { return '<header class="bar">' + (l || '<span></span>') + (r || '<span></span>') + '</header>'; }
-  var BACK = '<button class="link" data-do="back">Back</button>';
+  var BACK = '<button class="link" data-do="back">Back</button>', HELP = '<button class="link" data-do="help">Need help now?</button>';
 
   // ---------- Today ----------
   V.today = function () {
     var t = today(), ms = D.onDay(data, t);
-    return { cls: 'nav', html: bar('<button class="link" data-do="day" data-key="' + t + '"><span>' + DAYS[D.weekday(t)] + ' ' + (+t.slice(8)) + '</span><span class="vh">, open today</span></button>', '<button class="link" data-do="help">Need help now?</button>') +
-      '<button class="orb" data-ball="hero" data-do="' + (ms.length ? 'day' : 'plus') + '" data-key="' + t + '" aria-label="' + (ms.length ? 'Open today, ' + ms.length + (ms.length === 1 ? ' moment' : ' moments') : 'Add how you are') + '"></button>' +
+    return { cls: 'nav', html: bar('<button class="link" data-do="day" data-key="' + t + '"><span>' + DAYS[D.weekday(t)] + ' ' + (+t.slice(8)) + '</span><span class="vh">, open today</span></button>', HELP) +
+      '<button class="orb" data-ball="hero" data-do="plus" aria-label="Add how you are"><span class="hold"></span></button>' +
       '<div class="below"><h1 class="me big" id="line">' + esc(D.line(ms, true) || 'How are you?') + '</h1><div id="one" aria-live="polite"></div></div>' };
   };
   AFTER.today = function (el, o) {
@@ -179,12 +182,14 @@
   function later() {
     shade(); fresh(); if ($('#panel').open || draft || ui.joining || S.join || !/^(today|me|day)$/.test(ui.view)) return;
     if (ui.renew && ui.view === 'today' && !ui.unsaved && renew()) return;
-    if (ui.day !== today()) go(ui.view, Object.assign({}, ui.o, { keepBack: true, join: null, from: null, at: null })); else if (ui.view === 'today' && ui.oneIs !== oneKey()) swap('#one', one());
+    // A new day starts with the sphere, not with the list of the day before.
+    if (ui.day !== today() && ui.view === 'day' && ui.o.key === ui.day) go('today', { keepBack: true });
+    else if (ui.day !== today()) go(ui.view, Object.assign({}, ui.o, { keepBack: true, join: null, from: null, at: null })); else if (ui.view === 'today' && ui.oneIs !== oneKey()) swap('#one', one());
   }
   function one() {
     var o = D.one(data, now(), ui), m = o && o.m, out = '', un = ui.unsaved ? '<p class="q">Your last change isn’t saved. ' + why() + '</p><div class="chips"><button class="chip" data-do="again">Try again</button></div>' : ''; ui.oneIs = oneKey();
     // The way to help comes before everything else, also before a full storage.
-    if (o && o.type === 'care') return '<p class="q">You don’t have to get through it alone. Is there someone you could call or sit with?</p><div class="chips"><button class="chip" data-do="numbers">Numbers to call</button><button class="chip skip" data-do="cared" data-id="' + (m ? m.id : '') + '">Not now</button></div>' + (un ? '<div style="margin-top:26px">' + un + '</div>' : '');
+    if (o && o.type === 'care') return '<p class="q">You don’t have to get through it alone. Is there someone you could call or sit with?</p><div class="chips"><button class="chip" data-do="numbers">Numbers to call</button><button class="chip aside" data-do="cared" data-id="' + (m ? m.id : '') + '">Not now</button></div>' + (un ? '<div style="margin-top:26px">' + un + '</div>' : '');
     if (un) return un;
     if (ui.note) return '<p class="q">' + ui.note + '</p><div class="chips"><button class="chip" data-do="noted">Okay</button></div>';
     // What you wanted more of is a line for the morning, but not right after a hard moment.
@@ -198,16 +203,16 @@
       if (!m.did.length) {
         out = '<p class="q">' + whenText(m.ts) + ' ' + html(D.feelParts(m.word, 'you', true).concat(D.aboutParts(m.about, 'you', m.word)), true).replace(/^You/, 'you') + ', and you…</p><div class="chips">';
         D.rank(data, 'did', D.fam(m), C.FIRST[D.fam(m)]).filter(function (id) { return !(ui.no && ui.no.id === m.id && ui.no.v === id); }).slice(0, 3).forEach(function (id) { out += '<button class="chip" data-do="did" data-id="' + m.id + '" data-v="' + id + '">' + esc(D.past(id, 'you')) + '</button>'; });
-        return out + '<button class="chip" data-do="moredid" data-id="' + m.id + '">More</button><button class="chip skip" data-do="close" data-id="' + m.id + '">Skip</button></div>';
+        return out + '<button class="chip aside" data-do="moredid" data-id="' + m.id + '">More</button><button class="chip aside" data-do="close" data-id="' + m.id + '">Skip</button></div>';
       }
       // From yesterday it also says what it was about, because by now that's easy to mix up.
       var then = D.of(m) === today() ? ' you ' : ' ' + html(D.feelParts(m.word, 'you', true).concat(D.aboutParts(m.about, 'you', m.word)), true).replace(/^You/, 'you') + ', and you ';
-      return '<p class="q">' + whenText(m.ts) + then + D.join(m.did.map(function (d) { return esc(D.past(d, 'you')); })) + '. After that, you felt…</p><div class="chips">' + ['lighter', 'same', 'heavier'].map(function (a) { return '<button class="chip" data-do="after" data-id="' + m.id + '" data-v="' + a + '">' + C.AFTER[a][0] + '</button>'; }).join('') + '<button class="chip skip" data-do="close" data-id="' + m.id + '">Skip</button></div>';
+      return '<p class="q">' + whenText(m.ts) + then + D.join(m.did.map(function (d) { return esc(D.past(d, 'you')); })) + '. After that, you felt…</p><div class="chips">' + ['lighter', 'same', 'heavier'].map(function (a) { return '<button class="chip" data-do="after" data-id="' + m.id + '" data-v="' + a + '">' + C.AFTER[a][0] + '</button>'; }).join('') + '<button class="chip aside" data-do="close" data-id="' + m.id + '">Skip</button></div>';
     }
-    if (o.type === 'evening') return '<p class="q">Look back at today? It takes half a minute.</p><div class="chips"><button class="chip" data-do="evening">Look back</button><button class="chip skip" data-do="noevening">Not today</button></div>';
-    if (o.type === 'week') return '<p class="q">Your week is complete. Want to see it?</p><div class="chips"><button class="chip" data-do="week">Show my week</button><button class="chip skip" data-do="noweek">Not now</button></div>';
-    if (o.type === 'two') return '<p class="q">The last two weeks look heavy. Two short questions, the ones doctors ask too?</p><div class="chips"><button class="chip" data-do="two">Ask me</button><button class="chip skip" data-do="notwo">Not now</button></div>';
-    if (o.type === 'save') return '<p class="q">Your diary is only on this ' + DEV + '. Save a copy somewhere safe?</p><div class="chips"><button class="chip" data-do="backup">Save a backup</button><button class="chip skip" data-do="nobackup">Not now</button></div>';
+    if (o.type === 'evening') return '<p class="q">Look back at today? It takes half a minute.</p><div class="chips"><button class="chip" data-do="evening">Look back</button><button class="chip aside" data-do="noevening">Not today</button></div>';
+    if (o.type === 'week') return '<p class="q">Your week is complete. Want to see it?</p><div class="chips"><button class="chip" data-do="week">Show my week</button><button class="chip aside" data-do="noweek">Not now</button></div>';
+    if (o.type === 'two') return '<p class="q">The last two weeks look heavy. Two short questions, the ones doctors ask too?</p><div class="chips"><button class="chip" data-do="two">Ask me</button><button class="chip aside" data-do="notwo">Not now</button></div>';
+    if (o.type === 'save') return '<p class="q">Your diary is only on this ' + DEV + '. Save a copy somewhere safe?</p><div class="chips"><button class="chip" data-do="backup">Save a backup</button><button class="chip aside" data-do="nobackup">Not now</button></div>';
     return '';
   }
 
@@ -223,14 +228,23 @@
   function wish() { return data.next && data.next.until >= today() ? data.next : null; }
 
   // ---------- Check-in, first step ----------
+  // One ball takes the place of the other, and nothing jumps.
+  function takeOver(a, b) { ['look', 'next', 'mix', 'rate'].forEach(function (k) { a[k] = b[k]; }); a.lean = b.lean.slice(); a.place(b.x.v, b.y.v, b.r.v, b.a.v); a.f.set(b.f.v); b.a.set(0); }
+  // What you press is what you move: the day's sphere, the plus or the ball next to your sentence. With a finger on it (f) it can be moved at once. With the keyboard or a screen reader it waits in the middle.
+  function choose(b, f) {
+    var d = S.day, n = S.now, plus = !!b && b.classList.contains('plus');
+    if (ui.view !== 'say' && ui.view !== 'check') { ui.from = { view: ui.view, o: ui.o }; if (plus) $('.disc').style.opacity = 0; else if (d.a.v > 0.3) { takeOver(n, d); n.become(PEARL, 0.5); } }
+    S.lean = [0, 0]; ui.finger = f || null; go('check', { keepBack: true });
+  }
   V.check = function () {
     return { html: bar('<button class="link" data-do="cancel">Cancel</button>') + '<div class="head"><h1 class="h">How are you?</h1></div>' +
       '<div class="pad" id="pad" tabindex="0" role="application" aria-label="Drag the sphere, or use the arrow keys. Left is not good, right is good, up is more energy, down is less energy.">' + [['t', 'More energy'], ['b', 'Less energy'], ['l', 'Not good'], ['r', 'Good']].map(function (x) { return '<span class="ax ' + x[0] + '" aria-hidden="true">' + x[1] + '</span>'; }).join('') + '</div>' +
       '<div class="vh"><label>From not good to good<input type="range" id="rp" min="0" max="100" tabindex="-1"></label><label>From less to more energy<input type="range" id="re" min="0" max="100" tabindex="-1"></label></div>' +
-      '<div class="wordbox"><p class="hint"' + (draft.moved ? ' hidden' : '') + ' id="hint">Drag the sphere to match how you feel.</p><div class="words' + (draft.moved ? '' : ' wait') + '" id="words"></div></div><div class="foot" style="padding-top:4px;text-align:center"><button class="link" data-do="allwords">' + (draft.moved ? 'More words' : 'Choose a word instead') + '</button></div>' };
+      '<div class="wordbox"><p class="hint"' + (draft.moved ? ' hidden' : '') + ' id="hint">Drag the sphere to match how you feel.</p><div class="words' + (draft.moved ? '' : ' wait') + '" id="words"></div></div><div class="foot" style="padding-top:11px;text-align:center"><button class="chip aside" data-do="allwords">' + (draft.moved ? 'More words' : 'Choose a word instead') + '</button></div>' };
   };
   function padBox() { var r = $('#pad').getBoundingClientRect(), b = clamp(Math.min(r.width * 0.165, r.height * 0.17), 42, 74); return { l: r.left + b * 0.8, r: r.right - b * 0.8, t: r.top + 40 + b, b: r.bottom - b - 50, ball: b, floor: r.bottom - 50 }; }
-  function padPlace(k) { var b = padBox(), n = S.now, x = b.l + (b.r - b.l) * draft.p / 100, y = b.b - (b.b - b.t) * draft.e / 100; n.go(x, y, b.ball, 1, k || 60); n.f.to(b.floor + 2, 60); S.floor.to(b.floor + 2, 60); S.wake(); edges(x, y, b.ball); }
+  // The ball lies where the feeling is. Right after you've picked it up, it's simply where your finger is.
+  function padPlace(k) { var b = padBox(), n = S.now, f = ui.finger, held = f && !f.on, x = held ? f.x : b.l + (b.r - b.l) * draft.p / 100, y = held ? f.y : b.b - (b.b - b.t) * draft.e / 100; n.go(x, y, b.ball, 1, held ? 150 : k || 60); n.f.to((held ? Math.max(b.floor, y + b.ball) : b.floor) + 2, 60); S.floor.to(b.floor + 2, 60); S.wake(); edges(x, y, b.ball); }
   // A label steps back when the sphere comes close to it.
   function edges(x, y, r) { $$('#pad .ax').forEach(function (a) { var q = a.getBoundingClientRect(), dx = Math.max(q.left - x, 0, x - q.right), dy = Math.max(q.top - y, 0, y - q.bottom); a.style.opacity = clamp((Math.hypot(dx, dy) - r - 2) / 22, 0, 1); }); }
   AFTER.check = function (el) {
@@ -238,16 +252,25 @@
     // The plus lifts off, loses the day's colour on the way and becomes the ball for a new moment.
     if (n.a.v < 0.05) { var from = dayLook(), to = draft.moved ? lookAt(draft.p, draft.e, draft.tense) : PEARL; n.look = from.tone || from; n.next = null; n.mix = 0; n.place(p.left + p.width / 2, p.top + p.height / 2, p.width / 2, 1); n.f.set(p.bottom); if (n.look !== to) n.become(to, 0.5); }
     room(draft.moved ? lookAt(draft.p, draft.e, draft.tense) : PEARL); padPlace(46); words(true);
-    var on = false, move = function (e) { var b = padBox(); setMood(clamp((e.clientX - b.l) / (b.r - b.l), 0, 1) * 100, clamp((b.b - e.clientY) / (b.b - b.t), 0, 1) * 100); };
-    pad.addEventListener('pointerdown', function (e) { if (e.button) return; on = true; try { pad.setPointerCapture(e.pointerId); } catch (x) { /* the window listeners do it */ } move(e); });
-    var mv = function (e) { if (!pad.isConnected) { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); return; } if (on) move(e); }, up = function () { on = false; };
+    var f = ui.finger, on = f ? f.id : null, take = function (id) { try { pad.setPointerCapture(id); } catch (x) { /* the window listeners do it */ } }, move = function (e) { var b = padBox(); setMood(clamp((e.clientX - b.l) / (b.r - b.l), 0, 1) * 100, clamp((b.b - e.clientY) / (b.b - b.t), 0, 1) * 100); };
+    pad.addEventListener('pointerdown', function (e) { if (e.button || !e.isPrimary) return; on = e.pointerId; take(on); move(e); });
+    // The finger that pressed the sphere or the plus is still there. Coming up from the plus, it first has to reach the field. A tap doesn't move anything.
+    if (f) { take(on); f.low = f.y > pad.getBoundingClientRect().bottom; pad.style.cursor = 'grabbing'; el.classList.toggle('low', f.low); }
+    var mv = function (e) {
+      if (!pad.isConnected) { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); return; } if (e.pointerId !== on) return;
+      if (ui.finger && !f.on) { f.far = f.far || Math.hypot(e.clientX - f.x0, e.clientY - f.y0) > 8; f.x = e.clientX; f.y = e.clientY; if (!f.far || (f.low && f.y > padBox().b)) { padPlace(); return; } f.on = true; el.classList.remove('low'); } move(e);
+    }, up = function (e) {
+      if (e.pointerId !== on) return; on = null; if (!ui.finger || !pad.isConnected) return; ui.finger = null; pad.style.cursor = ''; el.classList.remove('low'); setTimeout(function () { ui.held = false; }, 400);
+      // The phone needed the finger for something else, before anything was chosen: then it's as if nothing had been pressed.
+      if (e.type === 'pointercancel' && !f.on) { if (draft.word) go('say', { keepBack: true }); else A.cancel(); return; } if (!f.on) padPlace(); guard();
+    };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     pad.addEventListener('keydown', function (e) { var d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (d) { e.preventDefault(); setMood(clamp(draft.p + d[0], 0, 100), clamp(draft.e + d[1], 0, 100)); } });
     $('#rp', el).value = draft.p; $('#re', el).value = draft.e; $('#rp', el).oninput = $('#re', el).oninput = function () { setMood(+$('#rp').value, +$('#re').value); };
   };
   function setMood(p, e) {
     var first = !draft.moved; draft.p = p; draft.e = e; draft.moved = true; draft.tense = nearest(1)[0][3]; var l = L.look([[p, e, draft.soft = (draft.soft == null ? draft.tense : draft.soft + (draft.tense - draft.soft) * 0.12)]]), n = S.now; l.id = 0; l.key = 'live';
-    if (first) { n.become(l, 0.5); $('#words').classList.remove('wait'); $('#hint').hidden = true; $('.foot .link').textContent = 'More words'; } else if (n.next) n.next = l; else n.look = l;
+    if (first) { n.become(l, 0.5); $('#words').classList.remove('wait'); $('#hint').hidden = true; $('.foot [data-do=allwords]').textContent = 'More words'; } else if (n.next) n.next = l; else n.look = l;
     room(l); padPlace(150); words();
   }
   function nearest(k) { return C.FEEL.map(function (w) { return [w, Math.hypot((draft.p - w[1]), (draft.e - w[2]) * 0.9)]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, k).map(function (x) { return x[0]; }); }
@@ -261,7 +284,7 @@
   // ---------- Check-in, the sentence ----------
   V.say = function () {
     return { html: bar('<button class="link" data-do="' + (draft.id ? 'cancel' : 'backcheck') + '">' + (draft.id ? 'Cancel' : 'Back') + '</button>', draft.id ? '<button class="link" data-do="remove">Delete</button>' : '<button class="link" data-do="when" id="when">' + whenLabel() + '</button>') +
-      '<div class="mini left" data-ball="now"></div><h1 class="me sent" id="sent"></h1><div class="opts" id="opts"></div><div class="foot"><button class="main" data-do="save">Save</button></div>' };
+      '<button class="mini left hold" data-ball="now" data-do="backcheck" aria-label="Move the sphere"></button><h1 class="me sent" id="sent"></h1><div class="opts" id="opts"></div><div class="foot"><button class="main" data-do="save">Save</button></div>' };
   };
   AFTER.say = function () { var s = spot('now'), n = S.now, l = lookAt(draft.p, draft.e, D.wordOf(draft.word).tense); if (n.a.v < 0.05) { n.look = l; n.next = null; n.mix = 0; n.place(s.x, s.y, s.r * 0.9, 0); } else if (n.look !== l) n.become(l, 0.5); room(l); sentence(); options(); };
   var realPlace = place; place = function (q) { realPlace(q); if (ui.view === 'say') { var s = spot('now'); if (s) { S.now.go(s.x, s.y, s.r, 1, 58); S.now.f.to(s.y + s.r + 2, 58); S.floor.to(s.y + s.r + 2, 58); if (q === true) { S.now.x.set(s.x); S.now.y.set(s.y); } } } if (ui.view === 'check') padPlace(); };
@@ -270,8 +293,19 @@
   function glue(h) { return h.replace(/(<span class="slot none[^>]*><\/span>)([.,])/g, '<span class="nb">$1$2</span>'); }
   // A feeling you have right now: nothing has been done about it yet, so the third part looks ahead. Something from before, or something you’ve already done, stays in the past.
   function ahead() { return !draft.ts && !draft.id && !draft.past && !draft.did.length; }
+  // Only a feeling from right now can look ahead or back, so only there the switch stands above the answers.
+  function bothWays() { return draft.slot === 'did' && !draft.ts && !draft.id; }
+  // The other side of the switch: the same answer in the other tense. A costly habit is nothing to plan, so that one stays behind.
+  function turned() { return ahead() ? { past: true, did: draft.will ? [draft.will] : [], will: null, how: '' } : { past: false, did: [], after: null, will: draft.did.filter(function (id) { return C.COSTS.indexOf(id) < 0 && D.offered('did', id); })[0] || null }; }
   function asMoment() { return Object.assign({}, draft, { id: 'draft', ts: draft.ts || now() }); }
   function sentence(mark) {
+    var x = $('#sent'), mine = draft, text = said(mark), other = '', room; if (!x) return;
+    var put = function (h) { x.innerHTML = glue(h); return x; }, long = function (h) { return put(h).textContent.length > 84; }, high = function (h) { return parseFloat(getComputedStyle(put(h)).height); };
+    if (bothWays()) { draft = Object.assign({}, mine, turned()); other = said(); draft = mine; }
+    // Both sides of the switch get letters of the same size and the same room, so the switch doesn’t jump away from the finger.
+    x.style.minHeight = ''; x.classList.toggle('long', (other && long(other)) || long(text)); room = other ? high(other) : 0; if (high(text) < room) x.style.minHeight = room + 'px';
+  }
+  function said(mark) {
     var then = !!draft.ts || !!draft.id, f = D.feelParts(draft.word, 'I', then), hole = function (k, label) { return '<span class="slot none' + (draft.slot === k ? ' on' : '') + '" role="button" tabindex="0" data-do="slot" data-v="' + k + '" aria-label="' + label + '"></span>'; };
     var fill = function (k, t, label) { return '<span class="slot' + (draft.slot === k ? ' on' : '') + (mark === k ? ' new' : '') + '" role="button" tabindex="0" data-do="slot" data-v="' + k + '" aria-label="' + label + ': ' + esc(t) + '. Change">' + esc(t) + '</span>'; };
     var out = f.map(function (p) { return p.k ? fill('feel', p.t, 'The feeling') : esc(p.t); }).join(''), rest = draft.slot === 'did' || draft.did.length || draft.will, gap = draft.slot === 'about' && !draft.about.length;
@@ -280,26 +314,30 @@
     if (rest && ahead()) out += ', and now I’ll ' + (draft.will ? fill('did', D.now(draft.will, 'I'), 'What you’ll do') : hole('did', 'What will you do?'));
     else if (rest && draft.will && !draft.did.length && draft.slot !== 'did') out += ', and wanted to ' + fill('did', D.now(draft.will, 'I'), 'What you wanted to do');
     else if (rest) out += ', and I ' + (draft.did.length ? D.didParts(draft.did, 'I').map(function (p) { return p.k ? fill('did', p.t, 'What you did') : esc(p.t); }).join('') : hole('did', 'What did you do?'));
-    out += gap && !rest ? '' : '.';
-    var x = $('#sent'); if (!x) return; x.innerHTML = glue(out); x.classList.toggle('long', x.textContent.length > 84);
+    return out + (gap && !rest ? '' : '.');
   }
+  // The answers. What isn't one stands below them, outlined, in a row of its own.
+  function aside(b) { b = b.filter(Boolean); return b.length ? '<div class="adds">' + b.map(function (x) { return '<button class="chip aside" data-do="' + x[0] + '"' + (x[2] ? ' data-v="' + x[2] + '"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' : ''; }
   function options(more) {
-    var k = draft.slot, f = D.wordOf(draft.word).fam, box = $('#opts'), out = '', list = [], label = {}, chosen = [], plan = k === 'did' && ahead(), act = plan ? D.now : D.past; if (!box) return;
+    var k = draft.slot, f = D.wordOf(draft.word).fam, box = $('#opts'), both = bothWays(), out = '', list = [], label = {}, chosen = [], plan = k === 'did' && ahead(), act = plan ? D.now : D.past; if (!box) return;
     if (k === 'feel') { list = nearest(7).map(function (w) { label[w[0]] = w[0].toLowerCase(); return w[0]; }); chosen = [draft.word]; }
     if (k === 'about') { list = D.rank(data, 'about', f, C.REASONS[D.light(draft) ? 'good' : 'hard']); if (!more) list = list.slice(0, 8); else C.ABOUT.forEach(function (a) { if (list.indexOf(a[0]) < 0) list.push(a[0]); }); list.forEach(function (id) { label[id] = D.aboutOf(id).chip; }); chosen = draft.about; }
     if (k === 'did') { list = plan ? D.next(data, asMoment(), late22()) : D.rank(data, 'did', f, C.FIRST[f]).slice(0, 7); chosen = plan ? (draft.will ? [draft.will] : []) : draft.did; if (!plan && draft.will) list = [draft.will].concat(list.filter(function (id) { return id !== draft.will; })); list.forEach(function (id) { label[id] = act(id, 'I'); }); }
     if (k) {
       chosen.forEach(function (id) { if (list.indexOf(id) < 0) { list.unshift(id); label[id] = k === 'did' ? act(id, 'I') : k === 'about' ? D.aboutOf(id).chip : id.toLowerCase(); } });
-      out = '<div class="chips">' + list.map(function (id) { return '<button class="chip" data-do="pick" data-v="' + esc(id) + '" aria-pressed="' + (chosen.indexOf(id) >= 0) + '">' + esc(label[id]) + '</button>'; }).join('') + (more ? '' : '<button class="chip" data-do="more">More</button>') + ((k === 'about' && !draft.about.length && !draft.did.length) || (k === 'did' && !draft.did.length && !(plan && draft.will)) ? '<button class="chip skip" data-do="skip">Skip</button>' : '') + '</div>';
-      if (more && k === 'about') out += ownForm('about', 'Write your own reason');
-      if (plan) out += whyFirst() + '<div class="adds">' + (D.light(draft) ? '' : '<button class="link" data-do="helpme">Help me choose</button>') + '<button class="link" data-do="past" aria-label="I already did something">I already did</button></div>';
-      else if (k === 'did' && !draft.did.length) out += draft.past && !draft.ts ? '<div class="adds"><button class="link" data-do="notyet">Nothing yet</button></div>' : '<p class="small" style="margin-top:16px">You can also leave this open.</p>';
+      out = '<div class="chips">' + list.map(function (id) { return '<button class="chip" data-do="pick" data-v="' + esc(id) + '" aria-pressed="' + (chosen.indexOf(id) >= 0) + '">' + esc(label[id]) + '</button>'; }).join('') + '</div>' + (more && k === 'about' ? ownForm('about', 'Write your own reason') : '') +
+        aside([!more && ['more', 'More'], plan && !D.light(draft) && ['helpme', 'Help me choose'], ((k === 'about' && !draft.about.length && !draft.did.length) || (k === 'did' && !draft.did.length && !(plan && draft.will))) && ['skip', 'Skip']]);
+      if (plan) out += whyFirst(); else if (k === 'did' && !both && !draft.did.length) out += '<p class="small" style="margin-top:16px">You can also leave this open.</p>';
     } else {
       if (D.hard(draft) && (draft.ts || draft.id) && draft.did.length) out += '<p style="margin-bottom:10px">After that, I felt…</p><div class="chips">' + ['lighter', 'same', 'heavier'].map(function (a) { return '<button class="chip" data-do="dafter" data-v="' + a + '" aria-pressed="' + (draft.after === a) + '">' + C.AFTER[a][0] + '</button>'; }).join('') + '</div>';
       if (draft.noting || draft.note) out += '<label style="display:block;margin-top:14px"><span class="vh">A note for yourself</span><textarea id="note" rows="3" maxlength="280" placeholder="A note for yourself">' + esc(draft.note || '') + '</textarea></label>';
-      out += '<div class="adds">' + (draft.about.length ? '' : '<button class="link" data-do="slot" data-v="about">Add a reason</button>') + (draft.did.length || draft.will ? '' : '<button class="link" data-do="slot" data-v="did">' + (ahead() ? 'Add what I’ll do' : 'Add what I did') + '</button>') + (draft.noting || draft.note ? '' : '<button class="link" data-do="note">Add a note</button>') + '</div>';
+      out += aside([!draft.about.length && ['slot', 'Add a reason', 'about'], !draft.did.length && !draft.will && ['slot', ahead() ? 'Add what I’ll do' : 'Add what I did', 'did'], !draft.noting && !draft.note && ['note', 'Add a note']]);
     }
-    box.innerHTML = '<div class="swap">' + out + '</div>'; box.scrollTop = 0;
+    out = '<div class="swap">' + out + '</div>';
+    // The switch stays where it is. Only what's below it changes.
+    if (both && $('.seg', box)) $('.swap', box).outerHTML = out;
+    else box.innerHTML = (both ? '<div class="seg rise" role="group" aria-label="What you’ll do now, or what you did"><button data-do="notyet">What I’ll do</button><button data-do="past">What I did</button></div>' : '') + out;
+    $$('.seg button', box).forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.do === 'notyet') === plan); }); box.scrollTop = 0;
   }
   // Why the first choice comes first, when it’s from your own diary.
   function whyFirst() {
@@ -315,12 +353,12 @@
   function open(k) { return k >= D.addDays(today(), -1); }
   function item(m, can) { can = can || D.of(m) > today(); return '<li><' + (can ? 'button data-do="edit" data-id="' + m.id + '"' : 'div') + ' class="moment">' + pic(lookOf(m), 36) + '<span><span class="small">' + D.clock(m.ts) + '</span><span class="me">' + html(D.moment(m, 'I', true)) + '</span>' + (m.note ? '<span class="small note">' + esc(m.note) + '</span>' : '') + '</span></' + (can ? 'button' : 'div') + '></li>'; }
   V.day = function (o) {
-    var k = o.key, ms = D.onDay(data, k), d = D.day(data, k), can = open(k), near = can && k <= today(), did = d.acts.length || d.like.length, most = ms.some(D.heavy) ? null : D.mostly(ms), eve = near ? '<button class="link" data-do="evechange" data-key="' + k + '" aria-label="' + (did ? 'Change' : 'Add') + ' what else I did">' + (did ? 'Change' : 'Add') + '</button>' : '';
-    return { cls: 'long', html: bar(BACK, near && ms.length ? '<button class="link" data-do="addto" data-key="' + k + '">Add a moment</button>' : '') + '<div class="mini mid" data-ball="hero"></div><h1 class="h" style="margin-top:6px">' + dayName(k) + '</h1>' + (most ? '<p style="margin-top:4px">Mostly ' + esc(most.say) + ', ' + most.n + ' of ' + most.m + ' moments.</p>' : '') + '<p class="soft" style="margin:4px 0 16px">' + (ms.length ? esc(D.line(ms, false)) : D.any(data, k) ? 'No feelings saved.' : k === today() ? 'Nothing saved yet.' : 'Nothing saved.') + '</p>' + (near && !ms.length ? '<button class="main" style="margin:6px 0 14px" data-do="addto" data-key="' + k + '">Add a moment</button>' : '') +
+    var k = o.key, is = k === today(), ms = D.onDay(data, k), d = D.day(data, k), can = open(k), near = can && k <= today(), did = d.acts.length || d.like.length, most = ms.some(D.heavy) ? null : D.mostly(ms), eve = near ? '<button class="link" data-do="evechange" data-key="' + k + '" aria-label="' + (did ? 'Change' : 'Add') + ' what else I did">' + (did ? 'Change' : 'Add') + '</button>' : '';
+    return { cls: 'long' + (is ? ' nav' : ''), html: bar(BACK, is ? HELP : near && ms.length ? '<button class="link" data-do="addto" data-key="' + k + '">Add a moment</button>' : '') + (near ? '<button class="mini mid hold" data-ball="hero" data-do="addto" data-key="' + k + '" aria-label="Add how you ' + (is ? 'are' : 'were') + '"></button>' : '<div class="mini mid" data-ball="hero"></div>') + '<h1 class="h" style="margin-top:6px">' + dayName(k) + '</h1>' + (most ? '<p style="margin-top:4px">Mostly ' + esc(most.say) + ', ' + most.n + ' of ' + most.m + ' moments.</p>' : '') + '<p class="soft" style="margin:4px 0 16px">' + (ms.length ? esc(D.line(ms, false)) : D.any(data, k) ? 'No feelings saved.' : is ? 'Nothing saved yet.' : 'Nothing saved.') + '</p>' + (near && !ms.length ? '<button class="main" style="margin:6px 0 14px" data-do="addto" data-key="' + k + '">Add a moment</button>' : '') +
       '<ul class="moments">' + ms.map(function (m) { return item(m, can); }).join('') + '</ul>' +
       (did || eve ? '<div class="block" style="margin-top:18px"><div class="hd"><h2 class="h2">What else I did</h2>' + eve + '</div>' + (d.acts.length ? '<p>' + D.cap(D.join(d.acts.map(function (a) { return esc(D.past(a, 'I')); }))) + '.</p>' : did ? '' : '<p class="soft">Nothing added yet.</p>') + (d.like.length ? '<p class="small" style="margin-top:6px">I was glad I ' + D.join(d.like.map(function (a) { return esc(D.past(a, 'I')); })) + '.</p>' : '') + '</div>' : '') +
       (d.good ? '<div class="block" style="margin-top:18px"><h2 class="h2">Something good</h2>' + d.good.map(function (g) { return '<p>' + esc(g) + '</p>'; }).join('') + '</div>' : '') +
-      (k === today() ? '<div class="block" style="margin-top:18px"><button class="link strong" data-do="day" data-key="' + D.addDays(k, -1) + '">Open yesterday</button></div>' : '') };
+      (is ? '<div class="block" style="margin-top:18px"><button class="link strong" data-do="day" data-key="' + D.addDays(k, -1) + '">Open yesterday</button></div>' : '') };
   };
   AFTER.day = function (el, o) { var ms = D.onDay(data, o.key), l = mixLook(ms); if (o.from) { S.day.look = l; S.day.next = null; S.day.mix = 0; S.day.place(o.from.x, o.from.y, o.from.r, 1); S.day.f.set(o.from.y + o.from.r + 2); } hero(l, 0.6); room(l); };
 
@@ -386,7 +424,7 @@
     out += writeBox() + '</div>';
     var ps = data.plans.filter(function (p) { return p.state === 'on'; }), nx = wish();
     if (ps.length || nx) out += '<div class="block plan" id="plans"><h2 class="h2">What I’m changing</h2>' + ps.map(function (p) { var c = D.planCount(data, p); return  '<div class="lines"><button class="me lineb' + (ui.said === p.id ? ' new' : '') + '" data-do="planopt" data-id="' + p.id + '">' + esc(D.plain(D.planParts(p, 'I'))) + '</button></div><p class="small">' + doneText(c) + '</p>'; }).join('') + (nx ? '<p class="small" style="margin-top:14px">This week I want more of this: ' + esc(nx.t) + '.</p>' : '') + '</div>';
-    var had = D.tips(data).slice(0, 3); out += '<div class="block" id="notes"><h2 class="h2">Good to know</h2>' + (had.length ? tipList(had.map(function (e) { return N.by[e.k]; }), had) : '<p class="soft">Short notes from research. When one fits how you feel, it comes up on Today and stays here.</p>') + '<button class="link strong" data-do="knowall">See all notes</button></div>';
+    var had = D.tips(data).slice(0, 3); out += '<div class="block" id="notes"><h2 class="h2">Good to know</h2>' + (had.length ? tipList(had.map(function (e) { return N.by[e.k]; }), had) : '<p class="soft">Short notes from research. When one fits how you feel, it comes up under the sphere and stays here.</p>') + '<button class="link strong" data-do="knowall">See all notes</button></div>';
     return out;
   }
   function doneText(c) { return c.n === 1 ? 'You did it once.' : c.n ? 'You’ve done it ' + times(c.n) + (c.ended > 1 ? ', and felt better ' + c.up + ' of ' + c.ended + ' times.' : '.') : 'It comes up the next time you feel this.'; }
@@ -450,7 +488,7 @@
     var own = (hard ? D.helpers(data, famOf(q), q.about || '', q.did) : []).slice(0, 3), rest = opts.filter(function (id) { return own.indexOf(id) < 0; });
     var chip = function (id) { return '<button class="chip popt" aria-pressed="false" data-do="planpick" data-v="' + id + '">' + esc(D.now(id, 'I')) + '</button>'; }; ui.plan = { q: q, did: null, ask: sw ? sw[0] + (hard ? ' What could give you the same?' : ' What would you like to try instead?') : 'What would you like to do instead?' };
     return { cls: 'long', html: bar(BACK) + '<div class="mini left" data-ball="hero"></div><h1 class="me sent long tone" id="plansent"></h1><div id="planwhy" aria-live="polite"></div>' +
-      '<div class="picks">' + (own.length ? '<h2 class="small">Helped you before</h2><div class="chips">' + own.map(chip).join('') + '</div>' : '') + '<h2 class="small">' + (own.length ? 'Worth a try' : 'Some ideas') + '</h2><div class="chips">' + rest.map(chip).join('') + '<button class="chip" id="planelse" aria-pressed="false" data-do="planown">Something else</button></div><div id="planown"></div></div>' +
+      '<div class="picks">' + (own.length ? '<h2 class="small">Helped you before</h2><div class="chips">' + own.map(chip).join('') + '</div>' : '') + '<h2 class="small">' + (own.length ? 'Worth a try' : 'Some ideas') + '</h2><div class="chips">' + rest.map(chip).join('') + '<button class="chip aside" id="planelse" aria-pressed="false" data-do="planown">Something else</button></div><div id="planown"></div></div>' +
       '<div class="foot stick"><button class="main" data-do="plansave" id="plansave" disabled>Make it my plan</button></div>' };
   };
   // Why it can work: first what your own diary says, then the research.
@@ -462,7 +500,7 @@
   function planText() {
     var p = ui.plan, f = famOf(p.q), nm = p.name = p.q.name || D.nameFor(p.q.all.map(byId).filter(function (m) { return m && D.fam(m) === f; }), f), parts = [{ t: 'When I feel ' }, { t: nm, k: 'feel' }].concat(D.aboutParts(p.q.about ? [p.q.about] : [], 'I', nm, f), [{ t: ', I’ll ' }]);
     $('#plansent').innerHTML = html(parts) + (p.did ? '<span class="w new">' + esc(D.now(p.did, 'I')) + '</span>.' : glue('<span class="slot none on"></span>.')); $('#plansave').disabled = !p.did;
-    $$('.popt').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === p.did); }); $('#planelse').setAttribute('aria-pressed', !!p.did && !C.did[p.did]); if (p.did) $('#planown').innerHTML = ''; if (ui.planSaid === p.did && $('#planwhy').innerHTML) return; ui.planSaid = p.did;
+    $$('.popt').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === p.did); }); var mine = !!p.did && !C.did[p.did]; $('#planelse').setAttribute('aria-pressed', mine); $('#planelse').classList.toggle('aside', !mine); if (p.did) $('#planown').innerHTML = ''; if (ui.planSaid === p.did && $('#planwhy').innerHTML) return; ui.planSaid = p.did;
     $('#planwhy').innerHTML = '<div class="swap">' + (p.did ? planWhy(p.did, f) || '<p class="soft">' + (C.did[p.did] ? '' : 'Your own idea. ') + 'It comes up the next time you feel this.</p>' : '<p class="soft">' + esc(p.ask) + '</p>') + '</div>';
     if (p.did && $('#plansent').getBoundingClientRect().top < 56) $('.view:not(.out)').scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   }
@@ -524,7 +562,7 @@
     if (!o.step) {
       // What you often did comes first, also when you added it yourself.
       var used = D.count(Object.keys(data.days).map(function (k) { return data.days[k]; }), function (x) { return x.acts; }), base = C.EVENING.concat(Object.keys(used).filter(function (a) { return C.EVENING.indexOf(a) < 0; })).filter(function (a) { return D.offered('did', a) && (then || late22() || ['late', 'bedtime', 'bed'].indexOf(a) < 0); }).sort(function (a, b) { return (used[b] ? used[b].length : 0) - (used[a] ? used[a].length : 0); }); list = d.acts.concat(base.filter(function (a) { return d.acts.indexOf(a) < 0; })).slice(0, Math.max(8, d.acts.length)); if (ui.eveList) list = ui.eveList.concat(list.filter(function (a) { return d.acts.indexOf(a) >= 0 && ui.eveList.indexOf(a) < 0; })); ui.eveList = list;
-      out = '<h1 class="h">What else did you do ' + (then ? 'yesterday' : 'today') + '?</h1><div class="chips" style="margin-top:20px">' + list.map(function (a) { return '<button class="chip" data-do="act" data-v="' + a + '" aria-pressed="' + (d.acts.indexOf(a) >= 0) + '">' + esc(D.past(a, 'I')) + '</button>'; }).join('') + '<button class="chip" data-do="moreacts">More</button></div>';
+      out = '<h1 class="h">What else did you do ' + (then ? 'yesterday' : 'today') + '?</h1><div class="chips" style="margin-top:20px">' + list.map(function (a) { return '<button class="chip" data-do="act" data-v="' + a + '" aria-pressed="' + (d.acts.indexOf(a) >= 0) + '">' + esc(D.past(a, 'I')) + '</button>'; }).join('') + '<button class="chip aside" data-do="moreacts">More</button></div>';
       return { cls: 'long', html: bar('<button class="link" data-do="evecancel">Cancel</button>') + '<div class="mini tall" data-ball="hero"></div>' + out + '<div class="foot stick"><button class="main" data-do="evenext">' + (d.quick ? 'Save' : 'Next') + '</button></div>' };
     }
     list = eveList();
@@ -601,16 +639,19 @@
     knowall: function (b) { var f = b.dataset.v; shut(); if (ui.view === 'know') trail.push({ view: 'know', o: ui.o }); go('know', f ? { f: f } : {}); }, knowmore: function () { var y = $('.view:not(.out)').scrollTop; go('know', { all: true, keepBack: true }); $('.view:not(.out)').scrollTop = y; },
     knowno: function () { var e = data.know.filter(function (x) { return x.id === ui.tip.id; })[0]; shut(); if (!e) return; e.no = true; save(); knew(); toast('Okay. It won’t come up again.', 'knowyes', 'Undo'); }, knowyes: function () { var e = data.know.filter(function (x) { return x.id === ui.tip.id; })[0]; $('#toast').classList.remove('on'); if (e) { delete e.no; ui.know = { id: e.id, at: now() }; save(); knew(); } },
     knowidea: function (b) { var n = N.by[ui.tip.k], m = byId(b.dataset.id), i = n && C.IDEAS.filter(function (x) { return x.title === n.idea; })[0]; shut(); if (m && i) go('idea', { id: m.id, can: 'y', idea: i, seen: [i.title] }); }, knowwrite: function (b) { A.edit(b); if (draft) A.note(); },
-    today: function () { if (ui.view !== 'today') go('today', { keepBack: true }); }, me: function () { ui.last = today(); if (ui.view !== 'me') go('me', { keepBack: true }); }, back: back, shut: shut, help: function () { shut(); go('help'); },
-    plus: function () { start(); $('.disc').style.opacity = 0; go('check', { keepBack: true }); }, cancel: function () { var was = draft && draft.id && byId(draft.id), to = was ? D.of(was) : null; draft = null; S.now.a.to(0, 160); go(to ? 'day' : 'today', { key: to, keepBack: true }); },
+    // Today: how the day has felt. Me: everything. Pressed once more, both lead back to the sphere.
+    home: function () { if (ui.view !== 'today') go('today', { keepBack: true }); }, today: function () { if (lit(ui.view, ui.o) === 'today') A.home(); else go('day', { key: today(), tab: true }); }, me: function () { if (ui.view === 'me') { A.home(); return; } ui.last = today(); go('me', { keepBack: true }); }, back: back, shut: shut, help: function () { shut(); go('help'); },
+    plus: function (b, f) { start(); choose(b, f); },
+    // Back to where you were. On the pages with the day's sphere the ball turns into it again.
+    cancel: function () { var was = draft && draft.id && byId(draft.id), w = was ? { view: 'day', o: { key: D.of(was) } } : ui.from || { view: 'today' }; draft = ui.from = null; if (w.view !== 'me' && S.now.a.v > 0.3) takeOver(S.day, S.now); else S.now.a.to(0, 160); go(w.view, Object.assign({}, w.o, { keepBack: true, join: null, from: null, at: null })); },
     word: function (b) { pickWord(b.dataset.v); }, allwords: function () { var part = function (t, f) { return '<h3>' + t + '</h3><div class="chips">' + C.FEEL.filter(f).map(function (w) { return '<button class="chip" data-do="panelword" data-v="' + w[0] + '">' + w[0] + '</button>'; }).join('') + '</div>'; }; panel('<h2 class="h2">How are you?</h2>' + part('Not good', function (w) { return w[1] < 38; }) + part('In between', function (w) { return w[1] >= 38 && w[1] < 60; }) + part('Good', function (w) { return w[1] >= 60; })); },
     panelword: function (b) { shut(); if (!draft) return; var w = C.word[b.dataset.v]; draft.p = w.p; draft.e = w.e; draft.moved = true; pickWord(b.dataset.v); },
-    backcheck: function () { go('check', { keepBack: true }); },
+    backcheck: function (b, f) { choose(b, f); },
     // Skipping what you did means: don't ask me later either. Just saving leaves it open.
     skip: function () { if (draft.slot === 'did') draft.skip = true; draft.slot = draft.slot === 'about' ? 'did' : ''; sentence(); options(); },
     slot: function (b) { var k = b.dataset.v, full = k === 'did' ? draft.did.length || draft.will : draft[k] && draft[k].length; draft.slot = draft.slot === k && full ? '' : k; sentence(); options(); },
-    // Only one thing at a time: that’s easier to really do.
-    past: function () { draft.past = true; draft.will = null; draft.slot = 'did'; sentence(); options(); }, notyet: function () { draft.past = false; sentence(); options(); },
+    // The switch above the answers: what I did, or what I’ll do. Only one thing is planned at a time: that’s easier to really do.
+    past: function () { if (ahead()) A.flip(); }, notyet: function () { if (!ahead()) A.flip(); }, flip: function () { Object.assign(draft, turned()); buzz(6); sentence(); options(); },
     // Late at night the answer to “can you do anything about it?” is sleep, so it isn’t asked then.
     helpme: function () { trail = [{ view: 'say', o: {} }]; S.now.a.to(0, 160); go('idea', late22() ? nextIdea({ id: 'draft', can: 'n' }) : { id: 'draft', keepBack: true }); },
     more: function () { if (draft.slot === 'about') options(true); else if (draft.slot === 'feel') A.allwords(); else allActs('draft', D.light(draft) ? 'good' : 'hard'); },
@@ -645,7 +686,7 @@
     remove: function () { if (!draft) return; var m = byId(draft.id), k = m ? D.of(m) : today(); data.moments = data.moments.filter(function (x) { return x !== m; }); ui.gone = m; draft = null; save(); S.now.a.to(0, 160); go('day', { key: k, keepBack: true }); toast('Deleted.', 'undo', 'Undo'); },
     undo: function () { if (ui.gone) { data.moments.push(ui.gone); var k = D.of(ui.gone); ui.gone = null; save(); $('#toast').classList.remove('on'); go('day', { key: k, keepBack: true }); } },
     edit: function (b) { var m = byId(b.dataset.id); shut(); if (!m) return; if (!open(D.of(m))) { go('day', { key: D.of(m), keepBack: true }); return; } start({ id: m.id, p: m.p, e: m.e, moved: true, word: m.word, about: m.about.slice(), did: m.did.slice(), will: D.trying(m) && !m.did.length ? m.tried : null, after: m.after, note: m.note, slot: '', ts: null }); go('say', { keepBack: true }); },
-    addto: function (b) { if (!open(b.dataset.key)) { go('day', { key: b.dataset.key, keepBack: true }); return; } start({ ts: b.dataset.key === today() ? null : D.dayAt(b.dataset.key, 15) }); $('.disc').style.opacity = 0; go('check', { keepBack: true }); },
+    addto: function (b, f) { if (!open(b.dataset.key)) { go('day', { key: b.dataset.key, keepBack: true }); return; } start({ ts: b.dataset.key === today() ? null : D.dayAt(b.dataset.key, 15) }); choose(b, f); },
     // Today
     letbe: function () { told(ui.fresh); ui.fresh = null; if (ui.view !== 'today') { go('today', { keepBack: true }); return; } swap('#one', '<p class="soft">Then it can be there. Feelings come and go.</p>'); setTimeout(function () { if (ui.view === 'today') swap('#one', one()); }, 3200); },
     how: function (b) { var m = byId(b.dataset.id), i = m && howFor(m); if (i) panel('<h2 class="h2">' + esc(i.title) + '</h2><p class="small">' + esc(i.time) + '</p>' + ideaHow(i) + '<h3>Why it works</h3>' + ideaWhy(i)); }, safeyes: function () { trail = [{ view: 'today' }]; go('help', { keepBack: true, hard: true }); }, numbers: function () { go('help', { hard: true }); }, cared: function (b) { var m = byId(b.dataset.id); if (m) m.cared = true; if (data.care) data.care.done = true; save(); swap('#one', one()); }, safeno: function () { go('today', { keepBack: true }); },
@@ -654,7 +695,7 @@
     planyes: function (b) { var m = byId(b.dataset.id), p = D.planFor(data, m); m.tried = p.did; told(m.id); ui.fresh = null; save(); answer('Okay. You can say how it went later.'); },
     did: function (b) { var m = byId(b.dataset.id), v = b.dataset.v, was = D.alarms(m), bad; if (D.trying(m) && v === m.tried) { m.did = m.did.concat(v); m.after = null; } else m.did = [v]; if (ui.fresh === m.id) ui.fresh = null; told(m.id); bad = more(m, was); if (bad) worried(m); save(); buzz(6); if (bad) go('safe', { id: m.id, keepBack: true }); else swap('#one', one()); }, moredid: function (b) { allActs(b.dataset.id, 'hard'); }, untried: function (b) { var m = byId(b.dataset.id); ui.no = { id: m.id, v: m.tried }; m.tried = null; told(m.id); save(); swap('#one', one()); },
     after: function (b) { byId(b.dataset.id).after = b.dataset.v; told(b.dataset.id); save(); buzz(6); ui.seen = false; dot(); answer('Saved.'); setTimeout(function () { if (ui.view === 'today') swap('#one', one()); }, 1300); }, close: function (b) { byId(b.dataset.id).closed = true; told(b.dataset.id); save(); swap('#one', one()); },
-    day: function (b) { var k = b.dataset.key, f = null; ui.last = k; if (ui.view === 'me') { var r = b.getBoundingClientRect(); f = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: cellR(r.height) }; } go('day', { key: k, from: f, keepBack: ui.view === 'day' }); },
+    day: function (b) { var k = b.dataset.key, f = null; ui.last = k; if (ui.view === 'me') { var r = b.getBoundingClientRect(); f = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: cellR(r.height) }; } if (ui.view === 'day') trail.push({ view: 'day', o: ui.o }); go('day', { key: k, from: f, keepBack: ui.view === 'day' }); },
     evening: function () { ui.eve = ui.eveList = null; go('evening', { keepBack: true }); },
     evechange: function (b) { var k = b.dataset.key; if (!open(k)) { go('day', { key: k, keepBack: true }); return; } ui.eveList = null; ui.eve = eveOf(k, true); go('evening', { keepBack: true }); }, noevening: function () { var t = today(); told(''); data.days[t] = Object.assign(D.day(data, t), { done: true }); save(); swap('#one', one()); }, evecancel: function () { var k = ui.eve && ui.eve.back ? ui.eve.key : ''; ui.eve = null; go(k ? 'day' : 'today', { key: k, keepBack: true }); }, eveback: function () { go('evening', { keepBack: true }); }, evenext: function () { if (eveList().length && !ui.eve.quick) go('evening', { step: 1, keepBack: true }); else A.evesave(); },
     act: function (b) { var l = ui.eve.acts, i = l.indexOf(b.dataset.v); if (i < 0) l.push(b.dataset.v); else l.splice(i, 1); b.setAttribute('aria-pressed', i < 0); buzz(6); }, like: function (b) { var v = b.dataset.v, l = ui.eve.like, i = l.indexOf(v); if (i < 0) l.push(v); else l.splice(i, 1); $$('.chip[data-do=like]').forEach(function (x) { if (x.dataset.v === v) x.setAttribute('aria-pressed', i < 0); }); $('#glad').innerHTML = gladLine(i < 0 && v); buzz(6); }, moreacts: function () { allActs('eve', 'day'); }, panelact: function (b) { takeAct(b.dataset.v); },
@@ -705,28 +746,34 @@
     // An empty box closes again when you press somewhere else. Only after the press, so nothing moves away under your finger.
     var idle = function (e) { if (ui.writing && !e.target.closest('#write') && !(ui.typed || '').trim()) writing(false); }; document.addEventListener('focusin', function (e) { if (e.target.id === 'wtext') writing(true); });
     document.addEventListener('pointerdown', function (e) { var p = $('#panel'), r = p.open && p.getBoundingClientRect(); ui.beside = r && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }, true);
-    document.addEventListener('click', function (e) { var b = e.target.closest('[data-do]'); if (e.target.id === 'panel') { if (ui.beside) shut(); return; } if (!b || b.disabled) { idle(e); return; } var f = A[b.dataset.do]; if (!f) { idle(e); return; } e.preventDefault(); idle(e); var q = ui.tap || {}, twice = e.detail && performance.now() - ui.at < 420 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 26; ui.tap = { x: e.clientX, y: e.clientY }; if (twice) return; ui.live = true; press(f, b); });
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-do]'); if (e.target.id === 'panel') { if (ui.beside) shut(); return; } if (ui.held && e.detail) { ui.held = false; return; } if (!b || b.disabled) { idle(e); return; } var f = A[b.dataset.do]; if (!f) { idle(e); return; } e.preventDefault(); idle(e); var q = ui.tap || {}, twice = e.detail && performance.now() - ui.at < 420 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 26; ui.tap = { x: e.clientX, y: e.clientY }; if (twice) return; ui.live = true; press(f, b); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'own') { e.preventDefault(); A.addown($('button', e.target.closest('.own'))); return; } var b = e.target.closest && e.target.closest('[role=button][data-do], [role=link][data-do]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ui.live = true; press(A[b.dataset.do], b); } if (e.key === 'Escape' && !$('#panel').open && ui.view !== 'me') leave(); });
     window.addEventListener('popstate', function () { if (!ui.guard) return; ui.guard = false; if ($('#panel').open) { shut(); guard(); } else leave(); });
     document.addEventListener('input', function (e) { if (e.target.id === 'note' && draft) draft.note = e.target.value; if (e.target.id === 'wtext') ui.typed = e.target.value; });
     // While you're writing on Me it's only the keyboard that comes and goes, so the calendar stays as it is.
-    var rs = function () { var same = ui.w === window.innerWidth, x = document.activeElement; ui.w = window.innerWidth; S.size(); if (same && ui.view === 'me' && x && x.id === 'wtext') { reach(); return; } if (ui.view === 'me') { var g = $('#grid'); AFTER.me($('.view:not(.out)'), {}); S.day.a.set(0); } else place(true); reach(); }; window.addEventListener('resize', rs);
+    var rs = function () { var same = ui.w === window.innerWidth, x = document.activeElement; ui.w = window.innerWidth; S.size(); if (same && ui.view === 'me' && x && x.id === 'wtext') { reach(); return; } if (ui.view === 'me') { var g = $('#grid'); AFTER.me($('.view:not(.out)'), {}); S.day.a.set(0); } else { if (ui.view === 'say' && draft) sentence(); place(true); } reach(); }; window.addEventListener('resize', rs);
     var wake = function () { if (document.hidden) return; rejoin(); S.last = 0; S.touched = performance.now(); S.wake(); fresh(); later(); };
     document.addEventListener('visibilitychange', function () { if (document.hidden) { var n = $('#note'); if (n && draft) draft.note = n.value; park(); } else wake(); });
     window.addEventListener('focus', wake); window.addEventListener('pageshow', wake); window.addEventListener('pagehide', park); window.addEventListener('storage', function (e) { if (!e.key || e.key === K.KEY) fresh(); });
-    // The sphere on Today answers to your hand: it leans towards it and gives a little when pressed.
+    // The sphere answers to your hand: it leans towards it.
     document.addEventListener('pointermove', function (e) { if (ui.view !== 'today' && ui.view !== 'day') return; var d = S.day, dx = (e.clientX - d.x.v) / Math.max(d.r.v, 1), dy = (e.clientY - d.y.v) / Math.max(d.r.v, 1), n = Math.hypot(dx, dy); S.lean = n < 2.4 ? [clamp(dx, -1, 1) * 0.55, clamp(dy, -1, 1) * 0.55] : [0, 0]; S.wake(); }, { passive: true });
-    document.addEventListener('pointerdown', function (e) { if (e.target.closest('.orb')) { S.day.r.to(S.day.r.v * 0.975, 220); S.wake(); } }, { passive: true }); document.addEventListener('pointerup', function () { S.lean = [0, 0]; if (ui.view === 'today') { var s = spot('hero'); if (s) S.day.r.to(s.r, 90); S.wake(); } }, { passive: true });
+    document.addEventListener('pointerup', function () { S.lean = [0, 0]; S.wake(); }, { passive: true }); document.addEventListener('contextmenu', function (e) { if (ui.finger) e.preventDefault(); });
+    // The sphere and the plus are in your hand from the first touch: pressing opens the choice, and the same finger already moves the ball. The press that ends it isn't one on the new page.
+    document.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary) return; ui.finger = null; ui.held = false; var h = e.target.closest('.hold, .plus'), b = h && h.closest('[data-do]'), q = ui.tap || {}, x = e.clientX, y = e.clientY;
+      if (!b || e.button || (performance.now() - ui.at < 420 && Math.hypot(x - q.x, y - q.y) < 26)) return;
+      e.preventDefault(); ui.live = ui.held = true; ui.tap = { x: x, y: y }; A[b.dataset.do](b, { id: e.pointerId, x: x, y: y, x0: x, y0: y });
+    }, true);
     S.touched = performance.now(); ['pointerdown', 'pointermove', 'keydown', 'scroll'].forEach(function (t) { window.addEventListener(t, function () { S.touched = performance.now(); if (!S.on) S.wake(); }, { passive: true, capture: true }); });
     setInterval(later, 6e4); if (night.addEventListener) night.addEventListener('change', shade);
   }
   function boot() {
     S = window.stage = new window.Stage($('#stage')); load(); S.still = calm.matches; S.size(); calm.addEventListener && calm.addEventListener('change', function () { S.still = calm.matches; });
-    S.tick = function (dt) { var d = S.day, l = S.lean || [0, 0], q = Math.min(1, dt * 5); d.lean[0] += (l[0] - d.lean[0]) * q; d.lean[1] += (l[1] - d.lean[1]) * q; if (ui.view === 'help' && !S.still) { var s = spot('hero'); ui.breath = (ui.breath + dt) % 10; var b = ui.breath < 4 ? 0.5 - 0.5 * Math.cos(ui.breath / 4 * Math.PI) : 0.5 + 0.5 * Math.cos((ui.breath - 4) / 6 * Math.PI); if (s) d.r.to(s.r * (0.66 + 0.34 * b), 60); return true; } if (ui.view !== 'check' && ui.view !== 'say') { var p = $('.disc'), x = p.children; for (var i = 0; i < x.length; i++) x[i].style.transform = 'rotate(' + (S.t * x[i].pace % 6.28319).toFixed(4) + 'rad)'; if (p.style.opacity === '0') p.style.opacity = 1; } return Math.abs(l[0] - d.lean[0]) > 0.01; };
+    S.tick = function (dt) { var d = S.day, l = S.lean || [0, 0], q = Math.min(1, dt * 5); d.lean[0] += (l[0] - d.lean[0]) * q; d.lean[1] += (l[1] - d.lean[1]) * q; S.now.lean[0] -= S.now.lean[0] * q; S.now.lean[1] -= S.now.lean[1] * q; if (ui.view === 'help' && !S.still) { var s = spot('hero'); ui.breath = (ui.breath + dt) % 10; var b = ui.breath < 4 ? 0.5 - 0.5 * Math.cos(ui.breath / 4 * Math.PI) : 0.5 + 0.5 * Math.cos((ui.breath - 4) / 6 * Math.PI); if (s) d.r.to(s.r * (0.66 + 0.34 * b), 60); return true; } if (ui.view !== 'check' && ui.view !== 'say') { var p = $('.disc'), x = p.children; for (var i = 0; i < x.length; i++) x[i].style.transform = 'rotate(' + (S.t * x[i].pace % 6.28319).toFixed(4) + 'rad)'; if (p.style.opacity === '0') p.style.opacity = 1; } return Math.abs(l[0] - d.lean[0]) > 0.01; };
     shade(); S.dark.set(root.classList.contains('dark') ? 1 : 0); S.day.look = mixLook(D.onDay(data, today())); wire();
     // The typeface never holds up the first page. Until it's here, the phone's own one is used, and then everything finds its place again.
     var face = document.getElementById('face'), here = function () { face.media = 'all'; }; if (face) { if (face.sheet) here(); else face.addEventListener('load', here); }
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (ui.view === 'me') window.dispatchEvent(new Event('resize')); else place(); });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (ui.view === 'me') window.dispatchEvent(new Event('resize')); else { if (ui.view === 'say' && draft) sentence(); place(); } });
     if (keep.lost) ui.note = (keep.lost === 1 ? 'One entry' : keep.lost + ' entries') + ' couldn’t be read, so ' + (keep.lost === 1 ? 'it isn’t' : 'they aren’t') + ' shown. The original is kept on this ' + DEV + '.';
     if (keep.state === 'copy') ui.note = 'Your diary couldn’t be read. This is the copy from the last day before. The damaged one is kept too.'; if (keep.state === 'broken') ui.note = 'Your diary couldn’t be read, and there’s no copy of it here. The damaged one is kept. If you have a backup, you can bring it back in Me, under Settings.'; if (keep.state === 'newer') ui.note = 'This diary was saved by a newer version of the app. Close the app and open it again.'; if (keep.state === 'nostore') ui.note = 'This browser can’t keep a diary, so nothing will be saved. Open the app in ' + BROWSER + ', not in a private tab.';
     if (keep.state === 'new' || !unpark()) go(keep.state === 'new' ? window.App.first() : 'today'); S.cur = null; S.first(); if (window.App.ready) window.App.ready();

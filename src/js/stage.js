@@ -36,7 +36,7 @@
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); self.ok = false; });
     canvas.addEventListener('webglcontextrestored', function () { try { self.P.init(); self.ok = true; self.size(); self.wake(); } catch (x) { /* stays as it was */ } });
     this.last = 0; this.dark = new Spring(0, 60, 16); this.floor = new Spring(500, 120, 22);
-    this.day = new Ball(L.pearl(), 1.7); this.now = new Ball(L.pearl(), 2.6); this.loose = []; this.field = new window.Field(); this.fieldOn = false; this.fa = new Spring(0, 90, 19);
+    this.day = new Ball(L.pearl(), 1.7); this.now = new Ball(L.pearl(), 1.7); /* the same pattern, so one can take the other's place */ this.loose = []; this.field = new window.Field(); this.fieldOn = false; this.fa = new Spring(0, 90, 19);
     this.roomLook = L.pearl(); this.cur = null; this.still = false; this.join = null; this.need = 60; this.pointer = null;
   }
   Stage.prototype.size = function () {
