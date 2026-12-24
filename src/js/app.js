@@ -189,7 +189,7 @@
   function one() {
     var o = D.one(data, now(), ui), m = o && o.m, out = '', un = ui.unsaved ? '<p class="q">Your last change isn’t saved. ' + why() + '</p><div class="chips"><button class="chip" data-do="again">Try again</button></div>' : ''; ui.oneIs = oneKey();
     // The way to help comes before everything else, also before a full storage.
-    if (o && o.type === 'care') return '<p class="q">You don’t have to get through it alone. Is there someone you could call or sit with?</p><div class="chips"><button class="chip" data-do="numbers">Numbers to call</button><button class="chip skip" data-do="cared" data-id="' + (m ? m.id : '') + '">Not now</button></div>' + (un ? '<div style="margin-top:26px">' + un + '</div>' : '');
+    if (o && o.type === 'care') return '<p class="q">You don’t have to get through it alone. Is there someone you could call or sit with?</p><div class="chips"><button class="chip" data-do="numbers">Numbers to call</button><button class="chip aside" data-do="cared" data-id="' + (m ? m.id : '') + '">Not now</button></div>' + (un ? '<div style="margin-top:26px">' + un + '</div>' : '');
     if (un) return un;
     if (ui.note) return '<p class="q">' + ui.note + '</p><div class="chips"><button class="chip" data-do="noted">Okay</button></div>';
     // What you wanted more of is a line for the morning, but not right after a hard moment.
@@ -203,16 +203,16 @@
       if (!m.did.length) {
         out = '<p class="q">' + whenText(m.ts) + ' ' + html(D.feelParts(m.word, 'you', true).concat(D.aboutParts(m.about, 'you', m.word)), true).replace(/^You/, 'you') + ', and you…</p><div class="chips">';
         D.rank(data, 'did', D.fam(m), C.FIRST[D.fam(m)]).filter(function (id) { return !(ui.no && ui.no.id === m.id && ui.no.v === id); }).slice(0, 3).forEach(function (id) { out += '<button class="chip" data-do="did" data-id="' + m.id + '" data-v="' + id + '">' + esc(D.past(id, 'you')) + '</button>'; });
-        return out + '<button class="chip" data-do="moredid" data-id="' + m.id + '">More</button><button class="chip skip" data-do="close" data-id="' + m.id + '">Skip</button></div>';
+        return out + '<button class="chip aside" data-do="moredid" data-id="' + m.id + '">More</button><button class="chip aside" data-do="close" data-id="' + m.id + '">Skip</button></div>';
       }
       // From yesterday it also says what it was about, because by now that's easy to mix up.
       var then = D.of(m) === today() ? ' you ' : ' ' + html(D.feelParts(m.word, 'you', true).concat(D.aboutParts(m.about, 'you', m.word)), true).replace(/^You/, 'you') + ', and you ';
-      return '<p class="q">' + whenText(m.ts) + then + D.join(m.did.map(function (d) { return esc(D.past(d, 'you')); })) + '. After that, you felt…</p><div class="chips">' + ['lighter', 'same', 'heavier'].map(function (a) { return '<button class="chip" data-do="after" data-id="' + m.id + '" data-v="' + a + '">' + C.AFTER[a][0] + '</button>'; }).join('') + '<button class="chip skip" data-do="close" data-id="' + m.id + '">Skip</button></div>';
+      return '<p class="q">' + whenText(m.ts) + then + D.join(m.did.map(function (d) { return esc(D.past(d, 'you')); })) + '. After that, you felt…</p><div class="chips">' + ['lighter', 'same', 'heavier'].map(function (a) { return '<button class="chip" data-do="after" data-id="' + m.id + '" data-v="' + a + '">' + C.AFTER[a][0] + '</button>'; }).join('') + '<button class="chip aside" data-do="close" data-id="' + m.id + '">Skip</button></div>';
     }
-    if (o.type === 'evening') return '<p class="q">Look back at today? It takes half a minute.</p><div class="chips"><button class="chip" data-do="evening">Look back</button><button class="chip skip" data-do="noevening">Not today</button></div>';
-    if (o.type === 'week') return '<p class="q">Your week is complete. Want to see it?</p><div class="chips"><button class="chip" data-do="week">Show my week</button><button class="chip skip" data-do="noweek">Not now</button></div>';
-    if (o.type === 'two') return '<p class="q">The last two weeks look heavy. Two short questions, the ones doctors ask too?</p><div class="chips"><button class="chip" data-do="two">Ask me</button><button class="chip skip" data-do="notwo">Not now</button></div>';
-    if (o.type === 'save') return '<p class="q">Your diary is only on this ' + DEV + '. Save a copy somewhere safe?</p><div class="chips"><button class="chip" data-do="backup">Save a backup</button><button class="chip skip" data-do="nobackup">Not now</button></div>';
+    if (o.type === 'evening') return '<p class="q">Look back at today? It takes half a minute.</p><div class="chips"><button class="chip" data-do="evening">Look back</button><button class="chip aside" data-do="noevening">Not today</button></div>';
+    if (o.type === 'week') return '<p class="q">Your week is complete. Want to see it?</p><div class="chips"><button class="chip" data-do="week">Show my week</button><button class="chip aside" data-do="noweek">Not now</button></div>';
+    if (o.type === 'two') return '<p class="q">The last two weeks look heavy. Two short questions, the ones doctors ask too?</p><div class="chips"><button class="chip" data-do="two">Ask me</button><button class="chip aside" data-do="notwo">Not now</button></div>';
+    if (o.type === 'save') return '<p class="q">Your diary is only on this ' + DEV + '. Save a copy somewhere safe?</p><div class="chips"><button class="chip" data-do="backup">Save a backup</button><button class="chip aside" data-do="nobackup">Not now</button></div>';
     return '';
   }
 
@@ -240,7 +240,7 @@
     return { html: bar('<button class="link" data-do="cancel">Cancel</button>') + '<div class="head"><h1 class="h">How are you?</h1></div>' +
       '<div class="pad" id="pad" tabindex="0" role="application" aria-label="Drag the sphere, or use the arrow keys. Left is not good, right is good, up is more energy, down is less energy.">' + [['t', 'More energy'], ['b', 'Less energy'], ['l', 'Not good'], ['r', 'Good']].map(function (x) { return '<span class="ax ' + x[0] + '" aria-hidden="true">' + x[1] + '</span>'; }).join('') + '</div>' +
       '<div class="vh"><label>From not good to good<input type="range" id="rp" min="0" max="100" tabindex="-1"></label><label>From less to more energy<input type="range" id="re" min="0" max="100" tabindex="-1"></label></div>' +
-      '<div class="wordbox"><p class="hint"' + (draft.moved ? ' hidden' : '') + ' id="hint">Drag the sphere to match how you feel.</p><div class="words' + (draft.moved ? '' : ' wait') + '" id="words"></div></div><div class="foot" style="padding-top:4px;text-align:center"><button class="link" data-do="allwords">' + (draft.moved ? 'More words' : 'Choose a word instead') + '</button></div>' };
+      '<div class="wordbox"><p class="hint"' + (draft.moved ? ' hidden' : '') + ' id="hint">Drag the sphere to match how you feel.</p><div class="words' + (draft.moved ? '' : ' wait') + '" id="words"></div></div><div class="foot" style="padding-top:11px;text-align:center"><button class="chip aside" data-do="allwords">' + (draft.moved ? 'More words' : 'Choose a word instead') + '</button></div>' };
   };
   function padBox() { var r = $('#pad').getBoundingClientRect(), b = clamp(Math.min(r.width * 0.165, r.height * 0.17), 42, 74); return { l: r.left + b * 0.8, r: r.right - b * 0.8, t: r.top + 40 + b, b: r.bottom - b - 50, ball: b, floor: r.bottom - 50 }; }
   // The ball lies where the feeling is. Right after you've picked it up, it's simply where your finger is.
@@ -270,7 +270,7 @@
   };
   function setMood(p, e) {
     var first = !draft.moved; draft.p = p; draft.e = e; draft.moved = true; draft.tense = nearest(1)[0][3]; var l = L.look([[p, e, draft.soft = (draft.soft == null ? draft.tense : draft.soft + (draft.tense - draft.soft) * 0.12)]]), n = S.now; l.id = 0; l.key = 'live';
-    if (first) { n.become(l, 0.5); $('#words').classList.remove('wait'); $('#hint').hidden = true; $('.foot .link').textContent = 'More words'; } else if (n.next) n.next = l; else n.look = l;
+    if (first) { n.become(l, 0.5); $('#words').classList.remove('wait'); $('#hint').hidden = true; $('.foot [data-do=allwords]').textContent = 'More words'; } else if (n.next) n.next = l; else n.look = l;
     room(l); padPlace(150); words();
   }
   function nearest(k) { return C.FEEL.map(function (w) { return [w, Math.hypot((draft.p - w[1]), (draft.e - w[2]) * 0.9)]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, k).map(function (x) { return x[0]; }); }
@@ -293,8 +293,19 @@
   function glue(h) { return h.replace(/(<span class="slot none[^>]*><\/span>)([.,])/g, '<span class="nb">$1$2</span>'); }
   // A feeling you have right now: nothing has been done about it yet, so the third part looks ahead. Something from before, or something you’ve already done, stays in the past.
   function ahead() { return !draft.ts && !draft.id && !draft.past && !draft.did.length; }
+  // Only a feeling from right now can look ahead or back, so only there the switch stands above the answers.
+  function bothWays() { return draft.slot === 'did' && !draft.ts && !draft.id; }
+  // The other side of the switch: the same answer in the other tense. A costly habit is nothing to plan, so that one stays behind.
+  function turned() { return ahead() ? { past: true, did: draft.will ? [draft.will] : [], will: null, how: '' } : { past: false, did: [], after: null, will: draft.did.filter(function (id) { return C.COSTS.indexOf(id) < 0 && D.offered('did', id); })[0] || null }; }
   function asMoment() { return Object.assign({}, draft, { id: 'draft', ts: draft.ts || now() }); }
   function sentence(mark) {
+    var x = $('#sent'), mine = draft, text = said(mark), other = '', room; if (!x) return;
+    var put = function (h) { x.innerHTML = glue(h); return x; }, long = function (h) { return put(h).textContent.length > 84; }, high = function (h) { return parseFloat(getComputedStyle(put(h)).height); };
+    if (bothWays()) { draft = Object.assign({}, mine, turned()); other = said(); draft = mine; }
+    // Both sides of the switch get letters of the same size and the same room, so the switch doesn’t jump away from the finger.
+    x.style.minHeight = ''; x.classList.toggle('long', (other && long(other)) || long(text)); room = other ? high(other) : 0; if (high(text) < room) x.style.minHeight = room + 'px';
+  }
+  function said(mark) {
     var then = !!draft.ts || !!draft.id, f = D.feelParts(draft.word, 'I', then), hole = function (k, label) { return '<span class="slot none' + (draft.slot === k ? ' on' : '') + '" role="button" tabindex="0" data-do="slot" data-v="' + k + '" aria-label="' + label + '"></span>'; };
     var fill = function (k, t, label) { return '<span class="slot' + (draft.slot === k ? ' on' : '') + (mark === k ? ' new' : '') + '" role="button" tabindex="0" data-do="slot" data-v="' + k + '" aria-label="' + label + ': ' + esc(t) + '. Change">' + esc(t) + '</span>'; };
     var out = f.map(function (p) { return p.k ? fill('feel', p.t, 'The feeling') : esc(p.t); }).join(''), rest = draft.slot === 'did' || draft.did.length || draft.will, gap = draft.slot === 'about' && !draft.about.length;
@@ -303,26 +314,30 @@
     if (rest && ahead()) out += ', and now I’ll ' + (draft.will ? fill('did', D.now(draft.will, 'I'), 'What you’ll do') : hole('did', 'What will you do?'));
     else if (rest && draft.will && !draft.did.length && draft.slot !== 'did') out += ', and wanted to ' + fill('did', D.now(draft.will, 'I'), 'What you wanted to do');
     else if (rest) out += ', and I ' + (draft.did.length ? D.didParts(draft.did, 'I').map(function (p) { return p.k ? fill('did', p.t, 'What you did') : esc(p.t); }).join('') : hole('did', 'What did you do?'));
-    out += gap && !rest ? '' : '.';
-    var x = $('#sent'); if (!x) return; x.innerHTML = glue(out); x.classList.toggle('long', x.textContent.length > 84);
+    return out + (gap && !rest ? '' : '.');
   }
+  // The answers. What isn't one stands below them, outlined, in a row of its own.
+  function aside(b) { b = b.filter(Boolean); return b.length ? '<div class="adds">' + b.map(function (x) { return '<button class="chip aside" data-do="' + x[0] + '"' + (x[2] ? ' data-v="' + x[2] + '"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' : ''; }
   function options(more) {
-    var k = draft.slot, f = D.wordOf(draft.word).fam, box = $('#opts'), out = '', list = [], label = {}, chosen = [], plan = k === 'did' && ahead(), act = plan ? D.now : D.past; if (!box) return;
+    var k = draft.slot, f = D.wordOf(draft.word).fam, box = $('#opts'), both = bothWays(), out = '', list = [], label = {}, chosen = [], plan = k === 'did' && ahead(), act = plan ? D.now : D.past; if (!box) return;
     if (k === 'feel') { list = nearest(7).map(function (w) { label[w[0]] = w[0].toLowerCase(); return w[0]; }); chosen = [draft.word]; }
     if (k === 'about') { list = D.rank(data, 'about', f, C.REASONS[D.light(draft) ? 'good' : 'hard']); if (!more) list = list.slice(0, 8); else C.ABOUT.forEach(function (a) { if (list.indexOf(a[0]) < 0) list.push(a[0]); }); list.forEach(function (id) { label[id] = D.aboutOf(id).chip; }); chosen = draft.about; }
     if (k === 'did') { list = plan ? D.next(data, asMoment(), late22()) : D.rank(data, 'did', f, C.FIRST[f]).slice(0, 7); chosen = plan ? (draft.will ? [draft.will] : []) : draft.did; if (!plan && draft.will) list = [draft.will].concat(list.filter(function (id) { return id !== draft.will; })); list.forEach(function (id) { label[id] = act(id, 'I'); }); }
     if (k) {
       chosen.forEach(function (id) { if (list.indexOf(id) < 0) { list.unshift(id); label[id] = k === 'did' ? act(id, 'I') : k === 'about' ? D.aboutOf(id).chip : id.toLowerCase(); } });
-      out = '<div class="chips">' + list.map(function (id) { return '<button class="chip" data-do="pick" data-v="' + esc(id) + '" aria-pressed="' + (chosen.indexOf(id) >= 0) + '">' + esc(label[id]) + '</button>'; }).join('') + (more ? '' : '<button class="chip" data-do="more">More</button>') + ((k === 'about' && !draft.about.length && !draft.did.length) || (k === 'did' && !draft.did.length && !(plan && draft.will)) ? '<button class="chip skip" data-do="skip">Skip</button>' : '') + '</div>';
-      if (more && k === 'about') out += ownForm('about', 'Write your own reason');
-      if (plan) out += whyFirst() + '<div class="adds">' + (D.light(draft) ? '' : '<button class="link" data-do="helpme">Help me choose</button>') + '<button class="link" data-do="past" aria-label="I already did something">I already did</button></div>';
-      else if (k === 'did' && !draft.did.length) out += draft.past && !draft.ts ? '<div class="adds"><button class="link" data-do="notyet">Nothing yet</button></div>' : '<p class="small" style="margin-top:16px">You can also leave this open.</p>';
+      out = '<div class="chips">' + list.map(function (id) { return '<button class="chip" data-do="pick" data-v="' + esc(id) + '" aria-pressed="' + (chosen.indexOf(id) >= 0) + '">' + esc(label[id]) + '</button>'; }).join('') + '</div>' + (more && k === 'about' ? ownForm('about', 'Write your own reason') : '') +
+        aside([!more && ['more', 'More'], plan && !D.light(draft) && ['helpme', 'Help me choose'], ((k === 'about' && !draft.about.length && !draft.did.length) || (k === 'did' && !draft.did.length && !(plan && draft.will))) && ['skip', 'Skip']]);
+      if (plan) out += whyFirst(); else if (k === 'did' && !both && !draft.did.length) out += '<p class="small" style="margin-top:16px">You can also leave this open.</p>';
     } else {
       if (D.hard(draft) && (draft.ts || draft.id) && draft.did.length) out += '<p style="margin-bottom:10px">After that, I felt…</p><div class="chips">' + ['lighter', 'same', 'heavier'].map(function (a) { return '<button class="chip" data-do="dafter" data-v="' + a + '" aria-pressed="' + (draft.after === a) + '">' + C.AFTER[a][0] + '</button>'; }).join('') + '</div>';
       if (draft.noting || draft.note) out += '<label style="display:block;margin-top:14px"><span class="vh">A note for yourself</span><textarea id="note" rows="3" maxlength="280" placeholder="A note for yourself">' + esc(draft.note || '') + '</textarea></label>';
-      out += '<div class="adds">' + (draft.about.length ? '' : '<button class="link" data-do="slot" data-v="about">Add a reason</button>') + (draft.did.length || draft.will ? '' : '<button class="link" data-do="slot" data-v="did">' + (ahead() ? 'Add what I’ll do' : 'Add what I did') + '</button>') + (draft.noting || draft.note ? '' : '<button class="link" data-do="note">Add a note</button>') + '</div>';
+      out += aside([!draft.about.length && ['slot', 'Add a reason', 'about'], !draft.did.length && !draft.will && ['slot', ahead() ? 'Add what I’ll do' : 'Add what I did', 'did'], !draft.noting && !draft.note && ['note', 'Add a note']]);
     }
-    box.innerHTML = '<div class="swap">' + out + '</div>'; box.scrollTop = 0;
+    out = '<div class="swap">' + out + '</div>';
+    // The switch stays where it is. Only what's below it changes.
+    if (both && $('.seg', box)) $('.swap', box).outerHTML = out;
+    else box.innerHTML = (both ? '<div class="seg rise" role="group" aria-label="What you’ll do now, or what you did"><button data-do="notyet">What I’ll do</button><button data-do="past">What I did</button></div>' : '') + out;
+    $$('.seg button', box).forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.do === 'notyet') === plan); }); box.scrollTop = 0;
   }
   // Why the first choice comes first, when it’s from your own diary.
   function whyFirst() {
@@ -473,7 +488,7 @@
     var own = (hard ? D.helpers(data, famOf(q), q.about || '', q.did) : []).slice(0, 3), rest = opts.filter(function (id) { return own.indexOf(id) < 0; });
     var chip = function (id) { return '<button class="chip popt" aria-pressed="false" data-do="planpick" data-v="' + id + '">' + esc(D.now(id, 'I')) + '</button>'; }; ui.plan = { q: q, did: null, ask: sw ? sw[0] + (hard ? ' What could give you the same?' : ' What would you like to try instead?') : 'What would you like to do instead?' };
     return { cls: 'long', html: bar(BACK) + '<div class="mini left" data-ball="hero"></div><h1 class="me sent long tone" id="plansent"></h1><div id="planwhy" aria-live="polite"></div>' +
-      '<div class="picks">' + (own.length ? '<h2 class="small">Helped you before</h2><div class="chips">' + own.map(chip).join('') + '</div>' : '') + '<h2 class="small">' + (own.length ? 'Worth a try' : 'Some ideas') + '</h2><div class="chips">' + rest.map(chip).join('') + '<button class="chip" id="planelse" aria-pressed="false" data-do="planown">Something else</button></div><div id="planown"></div></div>' +
+      '<div class="picks">' + (own.length ? '<h2 class="small">Helped you before</h2><div class="chips">' + own.map(chip).join('') + '</div>' : '') + '<h2 class="small">' + (own.length ? 'Worth a try' : 'Some ideas') + '</h2><div class="chips">' + rest.map(chip).join('') + '<button class="chip aside" id="planelse" aria-pressed="false" data-do="planown">Something else</button></div><div id="planown"></div></div>' +
       '<div class="foot stick"><button class="main" data-do="plansave" id="plansave" disabled>Make it my plan</button></div>' };
   };
   // Why it can work: first what your own diary says, then the research.
@@ -485,7 +500,7 @@
   function planText() {
     var p = ui.plan, f = famOf(p.q), nm = p.name = p.q.name || D.nameFor(p.q.all.map(byId).filter(function (m) { return m && D.fam(m) === f; }), f), parts = [{ t: 'When I feel ' }, { t: nm, k: 'feel' }].concat(D.aboutParts(p.q.about ? [p.q.about] : [], 'I', nm, f), [{ t: ', I’ll ' }]);
     $('#plansent').innerHTML = html(parts) + (p.did ? '<span class="w new">' + esc(D.now(p.did, 'I')) + '</span>.' : glue('<span class="slot none on"></span>.')); $('#plansave').disabled = !p.did;
-    $$('.popt').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === p.did); }); $('#planelse').setAttribute('aria-pressed', !!p.did && !C.did[p.did]); if (p.did) $('#planown').innerHTML = ''; if (ui.planSaid === p.did && $('#planwhy').innerHTML) return; ui.planSaid = p.did;
+    $$('.popt').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === p.did); }); var mine = !!p.did && !C.did[p.did]; $('#planelse').setAttribute('aria-pressed', mine); $('#planelse').classList.toggle('aside', !mine); if (p.did) $('#planown').innerHTML = ''; if (ui.planSaid === p.did && $('#planwhy').innerHTML) return; ui.planSaid = p.did;
     $('#planwhy').innerHTML = '<div class="swap">' + (p.did ? planWhy(p.did, f) || '<p class="soft">' + (C.did[p.did] ? '' : 'Your own idea. ') + 'It comes up the next time you feel this.</p>' : '<p class="soft">' + esc(p.ask) + '</p>') + '</div>';
     if (p.did && $('#plansent').getBoundingClientRect().top < 56) $('.view:not(.out)').scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   }
@@ -547,7 +562,7 @@
     if (!o.step) {
       // What you often did comes first, also when you added it yourself.
       var used = D.count(Object.keys(data.days).map(function (k) { return data.days[k]; }), function (x) { return x.acts; }), base = C.EVENING.concat(Object.keys(used).filter(function (a) { return C.EVENING.indexOf(a) < 0; })).filter(function (a) { return D.offered('did', a) && (then || late22() || ['late', 'bedtime', 'bed'].indexOf(a) < 0); }).sort(function (a, b) { return (used[b] ? used[b].length : 0) - (used[a] ? used[a].length : 0); }); list = d.acts.concat(base.filter(function (a) { return d.acts.indexOf(a) < 0; })).slice(0, Math.max(8, d.acts.length)); if (ui.eveList) list = ui.eveList.concat(list.filter(function (a) { return d.acts.indexOf(a) >= 0 && ui.eveList.indexOf(a) < 0; })); ui.eveList = list;
-      out = '<h1 class="h">What else did you do ' + (then ? 'yesterday' : 'today') + '?</h1><div class="chips" style="margin-top:20px">' + list.map(function (a) { return '<button class="chip" data-do="act" data-v="' + a + '" aria-pressed="' + (d.acts.indexOf(a) >= 0) + '">' + esc(D.past(a, 'I')) + '</button>'; }).join('') + '<button class="chip" data-do="moreacts">More</button></div>';
+      out = '<h1 class="h">What else did you do ' + (then ? 'yesterday' : 'today') + '?</h1><div class="chips" style="margin-top:20px">' + list.map(function (a) { return '<button class="chip" data-do="act" data-v="' + a + '" aria-pressed="' + (d.acts.indexOf(a) >= 0) + '">' + esc(D.past(a, 'I')) + '</button>'; }).join('') + '<button class="chip aside" data-do="moreacts">More</button></div>';
       return { cls: 'long', html: bar('<button class="link" data-do="evecancel">Cancel</button>') + '<div class="mini tall" data-ball="hero"></div>' + out + '<div class="foot stick"><button class="main" data-do="evenext">' + (d.quick ? 'Save' : 'Next') + '</button></div>' };
     }
     list = eveList();
@@ -635,8 +650,8 @@
     // Skipping what you did means: don't ask me later either. Just saving leaves it open.
     skip: function () { if (draft.slot === 'did') draft.skip = true; draft.slot = draft.slot === 'about' ? 'did' : ''; sentence(); options(); },
     slot: function (b) { var k = b.dataset.v, full = k === 'did' ? draft.did.length || draft.will : draft[k] && draft[k].length; draft.slot = draft.slot === k && full ? '' : k; sentence(); options(); },
-    // Only one thing at a time: that’s easier to really do.
-    past: function () { draft.past = true; draft.will = null; draft.slot = 'did'; sentence(); options(); }, notyet: function () { draft.past = false; sentence(); options(); },
+    // The switch above the answers: what I did, or what I’ll do. Only one thing is planned at a time: that’s easier to really do.
+    past: function () { if (ahead()) A.flip(); }, notyet: function () { if (!ahead()) A.flip(); }, flip: function () { Object.assign(draft, turned()); buzz(6); sentence(); options(); },
     // Late at night the answer to “can you do anything about it?” is sleep, so it isn’t asked then.
     helpme: function () { trail = [{ view: 'say', o: {} }]; S.now.a.to(0, 160); go('idea', late22() ? nextIdea({ id: 'draft', can: 'n' }) : { id: 'draft', keepBack: true }); },
     more: function () { if (draft.slot === 'about') options(true); else if (draft.slot === 'feel') A.allwords(); else allActs('draft', D.light(draft) ? 'good' : 'hard'); },
@@ -736,7 +751,7 @@
     window.addEventListener('popstate', function () { if (!ui.guard) return; ui.guard = false; if ($('#panel').open) { shut(); guard(); } else leave(); });
     document.addEventListener('input', function (e) { if (e.target.id === 'note' && draft) draft.note = e.target.value; if (e.target.id === 'wtext') ui.typed = e.target.value; });
     // While you're writing on Me it's only the keyboard that comes and goes, so the calendar stays as it is.
-    var rs = function () { var same = ui.w === window.innerWidth, x = document.activeElement; ui.w = window.innerWidth; S.size(); if (same && ui.view === 'me' && x && x.id === 'wtext') { reach(); return; } if (ui.view === 'me') { var g = $('#grid'); AFTER.me($('.view:not(.out)'), {}); S.day.a.set(0); } else place(true); reach(); }; window.addEventListener('resize', rs);
+    var rs = function () { var same = ui.w === window.innerWidth, x = document.activeElement; ui.w = window.innerWidth; S.size(); if (same && ui.view === 'me' && x && x.id === 'wtext') { reach(); return; } if (ui.view === 'me') { var g = $('#grid'); AFTER.me($('.view:not(.out)'), {}); S.day.a.set(0); } else { if (ui.view === 'say' && draft) sentence(); place(true); } reach(); }; window.addEventListener('resize', rs);
     var wake = function () { if (document.hidden) return; rejoin(); S.last = 0; S.touched = performance.now(); S.wake(); fresh(); later(); };
     document.addEventListener('visibilitychange', function () { if (document.hidden) { var n = $('#note'); if (n && draft) draft.note = n.value; park(); } else wake(); });
     window.addEventListener('focus', wake); window.addEventListener('pageshow', wake); window.addEventListener('pagehide', park); window.addEventListener('storage', function (e) { if (!e.key || e.key === K.KEY) fresh(); });
@@ -758,7 +773,7 @@
     shade(); S.dark.set(root.classList.contains('dark') ? 1 : 0); S.day.look = mixLook(D.onDay(data, today())); wire();
     // The typeface never holds up the first page. Until it's here, the phone's own one is used, and then everything finds its place again.
     var face = document.getElementById('face'), here = function () { face.media = 'all'; }; if (face) { if (face.sheet) here(); else face.addEventListener('load', here); }
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (ui.view === 'me') window.dispatchEvent(new Event('resize')); else place(); });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (ui.view === 'me') window.dispatchEvent(new Event('resize')); else { if (ui.view === 'say' && draft) sentence(); place(); } });
     if (keep.lost) ui.note = (keep.lost === 1 ? 'One entry' : keep.lost + ' entries') + ' couldn’t be read, so ' + (keep.lost === 1 ? 'it isn’t' : 'they aren’t') + ' shown. The original is kept on this ' + DEV + '.';
     if (keep.state === 'copy') ui.note = 'Your diary couldn’t be read. This is the copy from the last day before. The damaged one is kept too.'; if (keep.state === 'broken') ui.note = 'Your diary couldn’t be read, and there’s no copy of it here. The damaged one is kept. If you have a backup, you can bring it back in Me, under Settings.'; if (keep.state === 'newer') ui.note = 'This diary was saved by a newer version of the app. Close the app and open it again.'; if (keep.state === 'nostore') ui.note = 'This browser can’t keep a diary, so nothing will be saved. Open the app in ' + BROWSER + ', not in a private tab.';
     if (keep.state === 'new' || !unpark()) go(keep.state === 'new' ? window.App.first() : 'today'); S.cur = null; S.first(); if (window.App.ready) window.App.ready();

@@ -32,6 +32,7 @@ If version 1 is on the same phone and in the same browser, the app offers to cop
 - **Today** shows how you've felt through the day. You can add something, change it or open yesterday.
 - **Me** shows everything: the last weeks, what keeps coming back and your own sentences.
 - Pressing Today or Me once more leads back to the sphere, and so does the phone's own Back.
+- Where you answer something, a filled shape is an answer. An outlined one isn't: it shows more, helps you choose or skips the question.
 
 ## How it counts
 
@@ -44,6 +45,7 @@ If version 1 is on the same phone and in the same browser, the app offers to cop
 
 When you feel something right now, you haven't done anything about it yet. So the sentence ends with what comes next: "I feel stressed about work, and now I'll take a break." You can always skip it.
 
+- Above the answers there's a switch: **What I'll do** or **What I did**. It changes the end of the sentence and the answers with it. What you've already picked comes along, in the other tense.
 - What helped you before with that feeling comes first, with its count. After that come ideas from research that fit the feeling. Late at night there are only quiet ones.
 - Habits that often cost more than they help, such as scrolling, aren't offered here. If you did one of them, you can still say so.
 - About an hour later the app asks: "You wanted to take a break. Did you?" Only what you really did is counted.
