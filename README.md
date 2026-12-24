@@ -46,7 +46,8 @@ If version 1 is on the same phone and in the same browser, the app offers to cop
 When you feel something right now, you haven't done anything about it yet. So the sentence ends with what comes next: "I feel stressed about work, and now I'll take a break." You can always skip it.
 
 - Above the answers there's a switch: **What I'll do** or **What I did**. It changes the end of the sentence and the answers with it. What you've already picked comes along, in the other tense.
-- What helped you before with that feeling comes first, with its count. After that come ideas from research that fit the feeling. Late at night there are only quiet ones.
+- What helped you before with that feeling comes first, with its count. What helped with other feelings never pushes in front, and where a tip mentions it, it says so. After that come ideas from research that fit the feeling and what it's about: drained because of work needs something else than drained for no clear reason. Every tip and every action has a rule for when it fits (`FITS`, `DOFITS` and `BY` in `src/js/content.js`), every note too (`no` in `src/js/notes.js`), so a new one always needs its rule. Late at night there are only quiet ones. The six answers are put into as few rows as the phone's width allows, and the first one always stays first.
+- “Can you do anything about it right now?” isn't asked when there's nothing to act on, like the weather or a short night.
 - Habits that often cost more than they help, such as scrolling, aren't offered here. If you did one of them, you can still say so.
 - About an hour later the app asks: "You wanted to take a break. Did you?" Only what you really did is counted.
 - For a moment from earlier today or from yesterday it asks what you did, as before.
@@ -100,4 +101,4 @@ Two addresses mean two repositories, [selfhood](https://github.com/AshMikela/sel
 | `js/places.js` | Emergency numbers, made by `node tools/places.js` |
 | `sw.js` | Opening without internet, and looking for new versions |
 
-Checks: `node tests/diary.js` (counting), `node tests/ahead.js` (what's offered for “and now I'll…”), `node tests/words.js` (which words bring the question about help), `node tests/store.js` (saving and backups), `node tests/notes.js` (the notes and when they appear), `node tests/contrast.js` (readable text).
+Checks: `node tests/diary.js` (counting), `node tests/ahead.js` (what's offered for “and now I'll…”), `node tests/fit.js` (whether every tip, action and note fits, for every hard feeling with every reason, pair of reasons and time of day), `node tests/words.js` (which words bring the question about help), `node tests/store.js` (saving and backups), `node tests/notes.js` (the notes and when they appear), `node tests/contrast.js` (readable text).

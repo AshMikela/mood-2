@@ -8,6 +8,8 @@ var read = function (f) { return fs.readFileSync(path.join(S, f), 'utf8'); }, sh
 var JS = ['look', 'paint', 'field', 'stage', 'content', 'notes', 'diary', 'store', 'places', 'app', 'setup'], LINK = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,380..600,0..100&display=swap';
 var css = read('css/app.css'), js = JS.map(function (f) { return read('js/' + f + '.js'); }).join('\n'), page = read('index.html');
 if (/<\/script/i.test(js)) throw new Error('the code must not contain a closing script tag');
+// Two functions with the same name in one file: the second one silently takes the place of the first.
+JS.forEach(function (f) { var seen = {}; (read('js/' + f + '.js').match(/^  function \w+/gm) || []).forEach(function (x) { if (seen[x]) throw new Error(f + '.js has two of these:' + x.slice(10)); seen[x] = 1; }); });
 
 // With the typeface's files in src/fonts it becomes part of the app, and nothing is asked from Google any more.
 // Until then it's asked for as if for printing, so a slow connection never holds up the first page. app.js switches it on when it's there.
